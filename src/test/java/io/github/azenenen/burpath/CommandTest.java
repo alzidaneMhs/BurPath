@@ -161,7 +161,7 @@ class CommandTest extends PluginTestBase {
 
     @Test
     void completionsFitTheSender() {
-        assertEquals(List.of("abilities", "choose", "help", "profile", "progress"),
+        assertEquals(List.of("abilities", "choose", "guide", "help", "profile", "progress"),
                 server.getCommandTabComplete(player, "burpath "));
         assertEquals(List.of("profile", "progress"), server.getCommandTabComplete(player, "burpath pro"));
         assertEquals(List.of(), server.getCommandTabComplete(player, "burpath admin "));

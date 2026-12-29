@@ -6,14 +6,28 @@ prefix: '<#C9A6FF>BurPath</#C9A6FF> <dark_gray>»</dark_gray> '
 introduction:
   - ''
   - '<#C9A6FF><bold>Something in this world has noticed you.</bold>'
-  - '<gray>Every player walks one Path. It gives you abilities from the first day, and it grows with your'
-  - '<gray>experience level until you become a <white>Beyonder</white>.'
-  - '<gray>Look at all of them before you decide: <white>the choice is permanent.</white>'
+  - '<gray>Choose a Path. It gives you abilities at once,'
+  - '<gray>and it grows with your experience level.'
+  - '<gray>Look at all of them first: <white>the choice is permanent.</white>'
+  - ''
+# Sent after the introduction. Closing the menu by accident is no problem, this stays in the chat.
+how-to-choose:
+  - '<gray>1. Open the Paths with <white><click:run_command:/burpath choose><hover:show_text:"Open the selection">/burpath choose</hover></click></white>.'
+  - '<gray>2. Click a Path to see what it can do.'
+  - '<gray>3. Click <green>Choose this Path</green>, then <green>Confirm</green>.'
+  - ''
+  - '<green><click:run_command:/burpath choose><hover:show_text:"Open the selection">[Choose a Path]</hover></click></green>  <aqua><click:run_command:/burpath guide><hover:show_text:"How Paths, abilities and Tiers work">[Read the guide]</hover></click></aqua>'
   - ''
 
-pending: '<prefix><gray>You have not chosen a Path yet. Open the selection with <white><click:run_command:/burpath choose><hover:show_text:"Open the selection">/burpath choose</hover></click></white>.'
+# Sent when a player closes the selection without choosing.
+pending: '<prefix><gray>You have no Path yet. Click <white><click:run_command:/burpath choose><hover:show_text:"Open the selection">/burpath choose</hover></click></white>.'
 chosen: '<prefix><gray>You now walk the <path>. Your first ability is <white><ability></white>.'
 chosen-without-ability: '<prefix><gray>You now walk the <path>.'
+# Sent to a player who has just chosen.
+next-steps:
+  - '<gray>Abilities work on their own, you do not press anything.'
+  - '<gray>Reach experience level <white><level></white> to advance to <white>Tier <tier></white>.'
+  - '<green><click:run_command:/burpath><hover:show_text:"Your Path, Tier and rewards">[My profile]</hover></click></green>  <aqua><click:run_command:/burpath abilities><hover:show_text:"What you can do and what comes next">[My abilities]</hover></click></aqua>  <yellow><click:run_command:/burpath guide><hover:show_text:"How Paths, abilities and Tiers work">[Guide]</hover></click></yellow>'
 chosen-title: '<path>'
 chosen-subtitle: '<gray>Your Path begins'
 
@@ -40,6 +54,52 @@ ability:
     below: below you
 
 chat-prefix: '<dark_gray>[</dark_gray><title><dark_gray>]</dark_gray> '
+
+# The book of /burpath guide. A page has room for 14 lines of about 20 letters. <tiers> is a list with the line
+# "tier" for every Tier, and <levels> is one of the two texts about levels.
+guide:
+  tier: 'Tier <tier>: level <level>'
+  levels-kept: You keep your levels.
+  levels-taken: These levels are used up.
+  pages:
+    - |-
+      <dark_purple><bold>Your Path</bold></dark_purple>
+
+      A Path gives you abilities from the start. Every Tier adds more, and makes you stronger.
+
+      You can only choose once, so look at all of them first.
+
+      <dark_green><u><click:run_command:/burpath><hover:show_text:"Choose a Path, or see your profile">Open the menu</hover></click></u></dark_green>
+    - |-
+      <dark_purple><bold>Abilities</bold></dark_purple>
+
+      They work on their own. You do not press anything.
+
+      Some always help you. Others start when something happens, for example when you are hurt, and then need a rest.
+
+      <dark_green><u><click:run_command:/burpath abilities><hover:show_text:"What you can do and what comes next">My abilities</hover></click></u></dark_green>
+    - |-
+      <dark_purple><bold>Tiers</bold></dark_purple>
+
+      Collect experience:
+      <tiers>
+
+      <levels> Then confirm in the menu.
+
+      <dark_green><u><click:run_command:/burpath progress><hover:show_text:"What it needs and gives">My next Tier</hover></click></u></dark_green>
+    - |-
+      <dark_purple><bold>Commands</bold></dark_purple>
+
+      <dark_green><click:run_command:/burpath><hover:show_text:"Click to use it">/burpath</hover></click></dark_green>
+      Your profile
+      <dark_green><click:run_command:/burpath abilities><hover:show_text:"Click to use it">/burpath abilities</hover></click></dark_green>
+      What you can do
+      <dark_green><click:run_command:/burpath progress><hover:show_text:"Click to use it">/burpath progress</hover></click></dark_green>
+      Your next Tier
+      <dark_green><click:run_command:/burpath guide><hover:show_text:"Click to use it">/burpath guide</hover></click></dark_green>
+      This book
+
+      /bp is shorter.
 
 result:
   not-loaded: '<prefix><red>Your data is not loaded yet. Please try again in a moment.'
@@ -78,6 +138,7 @@ command:
     profile: See your profile or that of another player
     abilities: See your abilities
     progress: See what the next Tier needs and gives
+    guide: Read how Paths, abilities and Tiers work
     help: Show this list
     admin: Open the administrator menu
     setpath: Set the Path of a player
@@ -130,6 +191,7 @@ menu:
       - '<gray>abilities and titles.'
       - ''
       - '<white>You can only choose once.'
+    guide: '<yellow>Click to read the guide.'
     first-ability: '<gray>From the start: <white><ability></white>'
     later-abilities: '<gray>Later:'
     later-ability: '<dark_gray>  Tier <tier>: <gray><ability>'

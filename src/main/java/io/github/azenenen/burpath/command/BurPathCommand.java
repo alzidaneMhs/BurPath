@@ -40,6 +40,7 @@ public final class BurPathCommand implements TabExecutor {
             new Sub("profile", "[player]", "burpath.profile", false),
             new Sub("abilities", "", "burpath.profile", true),
             new Sub("progress", "", "burpath.use", true),
+            new Sub("guide", "", "burpath.use", true),
             new Sub("help", "", "burpath.use", false));
     private static final List<Sub> ADMIN = List.of(
             new Sub("setpath", "<player> <path>", "burpath.admin.setpath", false),
@@ -99,6 +100,7 @@ public final class BurPathCommand implements TabExecutor {
                 case "choose" -> menus.select((Player) sender);
                 case "abilities" -> menus.abilities((Player) sender);
                 case "progress" -> menus.progress((Player) sender);
+                case "guide" -> menus.guide((Player) sender);
                 case "profile" -> profile(sender, label, sub, args);
                 default -> help(sender, label);
             }

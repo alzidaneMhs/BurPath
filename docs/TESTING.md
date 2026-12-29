@@ -4,7 +4,7 @@ Use a test server, not one that people already play on. If time is short, do par
 
 ## What has been tested so far
 
-168 automated tests run the plugin with its real files and a real database on a simulated server
+176 automated tests run the plugin with its real files and a real database on a simulated server
 (MockBukkit). **BurPath has not been started on a real server yet.** The simulation does not have real physics,
 clients or other plugins, so everything about looks, sounds, feeling and balance is open.
 
@@ -59,8 +59,11 @@ Cooldowns end when the server restarts.
 - [ ] Every Path has its own icon. The texts fit on the screen, and nothing looks broken.
 - [ ] Click a Path. Every Tier has its own item that fits the Path, and Tier 5 glows. Pointing at one shows its
       abilities. Back works.
+- [ ] The chat explains in three steps how to choose. Click both buttons: one opens the selection, the other the guide.
+- [ ] Close the selection with Esc. The chat tells you how to open it again.
+- [ ] Click the book in the selection. The guide opens, every page fits, and its links work.
 - [ ] Choose it and cancel. You still have no Path. Close the menu, `/burpath choose` opens it again.
-- [ ] Choose and confirm. A title, a sound, particles and a message appear.
+- [ ] Choose and confirm. A title, a sound, particles and a message with the next steps appear.
 - [ ] `/burpath choose` now refuses.
 - [ ] Try to take items out of a menu: click, shift-click, number keys, drag, double-click, drop with Q.
 - [ ] Leave and join, then restart the server. The Path is still there and the selection does not open.

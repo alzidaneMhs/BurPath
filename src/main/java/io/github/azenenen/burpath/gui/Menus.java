@@ -63,6 +63,10 @@ public final class Menus {
         }
     }
 
+    public void guide(Player player) {
+        Guide.open(services.configuration().get(), player);
+    }
+
     public void progress(Player player) {
         AdvanceMenu.open(services, player);
     }

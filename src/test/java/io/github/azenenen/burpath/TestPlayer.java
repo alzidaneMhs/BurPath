@@ -1,6 +1,7 @@
 package io.github.azenenen.burpath;
 
 import java.util.Map;
+import net.kyori.adventure.inventory.Book;
 import org.bukkit.attribute.Attribute;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.attribute.AttributeInstanceMock;
@@ -21,9 +22,17 @@ public class TestPlayer extends PlayerMock {
             Attribute.SUBMERGED_MINING_SPEED, 0.2,
             Attribute.WATER_MOVEMENT_EFFICIENCY, 0.0);
 
+    /** The last book that was opened, or {@code null}. */
+    Book book;
+
     public TestPlayer(ServerMock server, String name) {
         super(server, name);
         MISSING.forEach((attribute, value) ->
                 attributes.putIfAbsent(attribute, new AttributeInstanceMock(attribute, value)));
+    }
+
+    @Override
+    public void openBook(Book opened) {
+        book = opened;
     }
 }

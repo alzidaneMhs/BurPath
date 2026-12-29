@@ -98,6 +98,7 @@ entry instead, they stay saved but get nothing until it is back or you give them
 | `/burpath profile [player]` | `burpath.profile`, `burpath.profile.others` | A profile. Also for players who are offline |
 | `/burpath abilities` | `burpath.profile` | Your abilities and cooldowns |
 | `/burpath progress` | `burpath.use` | What the next Tier needs and gives |
+| `/burpath guide` | `burpath.use` | A book that explains Paths, abilities and Tiers |
 | `/burpath help` | `burpath.use` | The commands you can use |
 | `/burpath admin` | `burpath.admin` | Administrator menu |
 | `/burpath admin setpath <player> <path>` | `burpath.admin.setpath` | Set the Path. The Tier stays |
@@ -109,6 +110,20 @@ entry instead, they stay saved but get nothing until it is back or you give them
 
 Everybody has `burpath.use`, `burpath.profile` and `burpath.profile.others`. Operators have the others, and
 `burpath.admin` includes all of them. A player without `burpath.use` gets no abilities and no rewards.
+
+## How players learn about it
+
+- New players get an introduction with three steps and buttons in the chat, and the selection opens. The same happens
+  every time they join until they have chosen.
+- Whoever closes the selection without choosing is told how to open it again.
+- After choosing, players are told how to go on.
+- `/burpath guide` and the book in the selection open the guide.
+
+All of it is in `messages.yml`: `introduction`, `how-to-choose`, `pending`, `next-steps` and `guide`. Set a text to
+`''` to turn it off. The levels in the guide come from `tiers.yml`.
+
+Texts you already have in `messages.yml` are never changed by a new version. To get all texts of the new version,
+stop the server, delete the file and start again.
 
 ## Titles in chat
 

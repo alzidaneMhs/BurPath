@@ -103,13 +103,12 @@ public final class ConnectionListener implements Listener {
         }
         Messages messages = configuration.get().messages();
         messages.send(player, "introduction");
+        messages.send(player, "how-to-choose");
         // Do not close what the player is looking at, for example the menu of another plugin.
         InventoryType open = player.getOpenInventory().getType();
         if (configuration.get().settings().openOnJoin() && !player.isDead()
                 && (open == InventoryType.CRAFTING || open == InventoryType.CREATIVE)) {
             selection.accept(player);
-        } else {
-            messages.send(player, "pending");
         }
     }
 

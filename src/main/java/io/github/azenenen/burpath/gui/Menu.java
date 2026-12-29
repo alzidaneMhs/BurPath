@@ -71,6 +71,18 @@ abstract class Menu implements InventoryHolder {
         }
     }
 
+    /** Whether this menu is a step on the way to a Path. */
+    protected boolean isChoosing() {
+        return false;
+    }
+
+    /** Called when the player closes the menu, not when a button does. */
+    final void closed() {
+        if (isChoosing() && services.data().get(player.getUniqueId()).filter(data -> !data.hasPath()).isPresent()) {
+            configuration().messages().send(player, "pending");
+        }
+    }
+
     final void click(int slot) {
         Button button = buttons.get(slot);
         if (button != null && allowed(permission) && allowed(button.permission())) {

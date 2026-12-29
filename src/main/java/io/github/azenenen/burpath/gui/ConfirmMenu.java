@@ -10,18 +10,30 @@ final class ConfirmMenu extends Menu {
     private final ItemStack question;
     private final Runnable confirm;
     private final Runnable cancel;
+    private final boolean choosing;
 
     private ConfirmMenu(Services services, Player player, String permission, ItemStack question, Runnable confirm,
-                        Runnable cancel) {
+                        Runnable cancel, boolean choosing) {
         super(services, player, permission, 3, services.configuration().get().messages().text("menu.title.confirm"));
         this.question = question;
         this.confirm = confirm;
         this.cancel = cancel;
+        this.choosing = choosing;
     }
 
     static void open(Services services, Player player, String permission, ItemStack question, Runnable confirm,
                      Runnable cancel) {
-        new ConfirmMenu(services, player, permission, question, confirm, cancel).open();
+        new ConfirmMenu(services, player, permission, question, confirm, cancel, false).open();
+    }
+
+    static void openToChoose(Services services, Player player, String permission, ItemStack question,
+                             Runnable confirm, Runnable cancel) {
+        new ConfirmMenu(services, player, permission, question, confirm, cancel, true).open();
+    }
+
+    @Override
+    protected boolean isChoosing() {
+        return choosing;
     }
 
     @Override

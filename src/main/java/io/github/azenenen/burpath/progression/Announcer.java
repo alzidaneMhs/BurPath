@@ -41,6 +41,7 @@ public final class Announcer {
         } else {
             messages.send(player, "chosen", "path", path.displayName(), "ability", first.getFirst().name());
         }
+        messages.send(player, "next-steps", "tier", 1, "level", configuration.get().tiers().tier(1).level());
         player.showTitle(Title.title(messages.text("chosen-title", "path", path.displayName()),
                 messages.text("chosen-subtitle", "path", path.displayName())));
         play(player, configuration.get().settings().selectionSound());

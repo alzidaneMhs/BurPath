@@ -43,6 +43,11 @@ final class PathMenu extends Menu {
     }
 
     @Override
+    protected boolean isChoosing() {
+        return tier < 0;
+    }
+
+    @Override
     protected void draw() {
         List<Component> about = new ArrayList<>();
         about.add(text("menu.path.theme", "theme", path.theme()));
@@ -114,7 +119,7 @@ final class PathMenu extends Menu {
     }
 
     private void confirm() {
-        ConfirmMenu.open(services, player, "burpath.use",
+        ConfirmMenu.openToChoose(services, player, "burpath.use",
                 item(path.icon(), text("menu.confirm-choice.question", "path", path.displayName()),
                         lines("menu.confirm-choice.lore")),
                 this::choose, () -> openToChoose(services, player, path));

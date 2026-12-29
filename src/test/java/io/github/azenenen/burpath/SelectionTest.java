@@ -5,8 +5,16 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.azenenen.burpath.api.PathSelectEvent;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.ComponentIteratorType;
+import net.kyori.adventure.text.event.ClickEvent;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
@@ -44,6 +52,122 @@ class SelectionTest extends PluginTestBase {
         assertEquals(0, data(player).tier());
         assertTrue(chat(player).contains("Your first ability is Ember Skin."));
         assertEquals(InventoryType.CRAFTING, player.getOpenInventory().getType());
+    }
+
+    /** What a player does with Esc or E. Other plugins and buttons close menus for another reason. */
+    private String close() {
+        chat(player);
+        player.closeInventory(InventoryCloseEvent.Reason.PLAYER);
+        return chat(player);
+    }
+
+    @Test
+    void newPlayersAreToldHowToChoose() {
+        ticks(45);
+        String shown = chat(player);
+        assertTrue(shown.contains("1. Open the Paths with /burpath choose."), shown);
+        assertTrue(shown.contains("[Choose a Path]") && shown.contains("[Read the guide]"), shown);
+    }
+
+    @Test
+    void closingWithoutAChoiceTellsHowToComeBack() {
+        ticks(45);
+        assertTrue(close().contains("/burpath choose"));
+        player.performCommand("burpath choose");
+        click(player, "Path of the Sun");
+        assertTrue(close().contains("/burpath choose"));
+        player.performCommand("burpath choose");
+        click(player, "Path of the Sun");
+        click(player, "Choose this Path");
+        assertTrue(close().contains("/burpath choose"));
+    }
+
+    @Test
+    void onlyThoseWhoCouldChooseAreReminded() {
+        PlayerMock other = join("Other");
+        give(other, "sun", 0);
+        player.setOp(true);
+        ticks(45);
+        // From one menu to the next.
+        chat(player);
+        click(player, "Path of the Sun");
+        click(player, "Back");
+        assertEquals("", chat(player));
+        // An administrator without a Path, in menus that have nothing to do with it.
+        for (String command : new String[]{"burpath admin", "burpath profile Other"}) {
+            run(player, command);
+            assertEquals("", close(), command);
+        }
+        // Chosen in the meantime.
+        player.performCommand("burpath choose");
+        give(player, "tide", 0);
+        assertEquals("", close());
+    }
+
+    @Test
+    void thoseWhoHaveChosenAreToldWhatComesNext() {
+        ticks(45);
+        click(player, "Path of the Sun");
+        click(player, "Choose this Path");
+        chat(player);
+        click(player, "Confirm");
+        String shown = chat(player);
+        assertTrue(shown.contains("Reach experience level 100 to advance to Tier 1."), shown);
+        assertTrue(shown.contains("[My abilities]"), shown);
+        assertFalse(shown.contains("/burpath choose"), shown);
+    }
+
+    @Test
+    void theGuideKnowsTheRequirements() throws Exception {
+        configure("tiers.yml", "level: 150", "level: 175");
+        run(player, "burpath guide");
+        String text = guide();
+        assertTrue(text.contains("Tier 1: level 100\nTier 2: level 175\nTier 3: level 200"), text);
+        assertTrue(text.contains("You keep your levels."), text);
+        assertFalse(text.contains("<"), text);
+        configure("tiers.yml", "consume-levels: false", "consume-levels: true");
+        run(player, "burpath guide");
+        assertTrue(guide().contains("These levels are used up."));
+    }
+
+    @Test
+    void theSelectionLeadsToTheGuide() {
+        ticks(45);
+        chat(player);
+        click(player, "Choose your Path");
+        assertTrue(guide().contains("You can only choose once"));
+        assertEquals(InventoryType.CRAFTING, player.getOpenInventory().getType());
+        assertEquals("", chat(player));
+    }
+
+    private String guide() {
+        return String.join("\n\n", ((TestPlayer) player).book.pages().stream().map(PluginTestBase::plain).toList());
+    }
+
+    /** Every command behind a button exists and can be used by everybody. */
+    @Test
+    void theButtonsWork() {
+        ticks(45);
+        List<Component> texts = new ArrayList<>();
+        for (Component line = player.nextComponentMessage(); line != null; line = player.nextComponentMessage()) {
+            texts.add(line);
+        }
+        run(player, "burpath guide");
+        texts.addAll(((TestPlayer) player).book.pages());
+        Set<String> commands = new HashSet<>();
+        for (Component text : texts) {
+            for (Component part : text.iterable(ComponentIteratorType.DEPTH_FIRST)) {
+                if (part.clickEvent() != null) {
+                    commands.add(((ClickEvent.Payload.Text) part.clickEvent().payload()).value());
+                }
+            }
+        }
+        assertEquals(Set.of("/burpath", "/burpath choose", "/burpath guide", "/burpath abilities",
+                "/burpath progress"), commands);
+        for (String command : commands) {
+            String answer = run(player, command.substring(1));
+            assertFalse(answer.contains("Unknown") || answer.contains("permission"), command + ": " + answer);
+        }
     }
 
     @Test

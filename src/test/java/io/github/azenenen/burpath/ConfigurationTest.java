@@ -151,6 +151,21 @@ class ConfigurationTest extends PluginTestBase {
         assertEquals(Material.LIME_DYE, configuration().icons().get(GuiIcon.TIER_MARK_REACHED));
     }
 
+    /** The same for texts: new ones are shown although the file does not have them. */
+    @Test
+    void messagesFromBeforeTheGuideStillWork() throws Exception {
+        String text = Files.readString(file("messages.yml")).replace("\r\n", "\n");
+        for (String block : List.of("how-to-choose", "next-steps", "guide")) {
+            text = text.replaceFirst("(?m)^" + block + ":\n(?:(?: .*)?\n)+?(?=[a-z#])", "");
+        }
+        text = text.replaceAll("(?m)^ +guide: .*\n", "");
+        assertFalse(text.contains("guide:") || text.contains("next-steps:"), text);
+        Files.writeString(file("messages.yml"), text);
+        assertEquals(List.of(), plugin.configuration().reload());
+        assertTrue(configuration().messages().lines("how-to-choose").size() > 1);
+        assertEquals(4, configuration().messages().lines("guide.pages").size());
+    }
+
     @Test
     void tierIconsAreSixDifferentItems() {
         for (PathDefinition path : configuration().paths().values()) {

@@ -26,8 +26,16 @@ final class SelectMenu extends Menu {
     }
 
     @Override
+    protected boolean isChoosing() {
+        return true;
+    }
+
+    @Override
     protected void draw() {
-        show(4, icon(GuiIcon.INFORMATION, text("menu.select.information"), lines("menu.select.information-lore")));
+        List<Component> information = new ArrayList<>(lines("menu.select.information-lore"));
+        information.add(text("menu.select.guide"));
+        button(4, icon(GuiIcon.INFORMATION, text("menu.select.information"), information),
+                () -> Guide.open(configuration(), player));
         List<Integer> slots = centered(paths.size(), size() / 9 - 1 - (paths.size() + 6) / 7);
         for (int i = 0; i < paths.size(); i++) {
             PathDefinition path = paths.get(i);
