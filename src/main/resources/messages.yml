@@ -1,0 +1,230 @@
+# BurPath: every text. Colors and formats use MiniMessage: https://docs.papermc.io/adventure/minimessage/format/
+# Words in <angle brackets> that are not colors, such as <player>, are filled in by BurPath.
+
+prefix: '<#C9A6FF>BurPath</#C9A6FF> <dark_gray>»</dark_gray> '
+
+introduction:
+  - ''
+  - '<#C9A6FF><bold>Something in this world has noticed you.</bold>'
+  - '<gray>Every player walks one Path. It gives you abilities from the first day, and it grows with your'
+  - '<gray>experience level until you become a <white>Beyonder</white>.'
+  - '<gray>Look at all of them before you decide: <white>the choice is permanent.</white>'
+  - ''
+
+pending: '<prefix><gray>You have not chosen a Path yet. Open the selection with <white><click:run_command:/burpath choose><hover:show_text:"Open the selection">/burpath choose</hover></click></white>.'
+chosen: '<prefix><gray>You now walk the <path>. Your first ability is <white><ability></white>.'
+chosen-without-ability: '<prefix><gray>You now walk the <path>.'
+chosen-title: '<path>'
+chosen-subtitle: '<gray>Your Path begins'
+
+available: '<prefix><white>Tier <tier></white> <gray>is within reach. <white><click:run_command:/burpath progress><hover:show_text:"Show the rewards">Click here</hover></click></white> or use /burpath to advance.'
+advanced: '<prefix><gray>You reached <white>Tier <tier></white> and are now <title><gray>.'
+advanced-ability: '<prefix><gray>New ability: <white><ability></white>'
+advanced-title: '<title>'
+advanced-subtitle: '<gray>Tier <tier>'
+final-announcement: '<prefix><white><player></white> <gray>reached the end of the <path> <gray>and is now <title><gray>.'
+levels-taken: '<prefix><gray><levels> levels were used for the advancement.'
+levels-returned: '<prefix><gray>Your <levels> levels were returned.'
+
+ability:
+  activated: '<ability>'
+  cooldown: '<gray><ability> is ready in <white><time></white>'
+  sense: '<count> <gray>nearby · closest: <white><name></white>, <distance> m <direction>'
+  warn: '<white><name></white> <gray>is hunting you · <distance> m <direction>'
+  directions:
+    front: in front of you
+    right: to your right
+    behind: behind you
+    left: to your left
+    above: above you
+    below: below you
+
+chat-prefix: '<dark_gray>[</dark_gray><title><dark_gray>]</dark_gray> '
+
+result:
+  not-loaded: '<prefix><red>Your data is not loaded yet. Please try again in a moment.'
+  storage-failed: '<prefix><red>This could not be saved, so nothing was changed. Please tell an administrator.'
+  busy: '<prefix><red>Please wait, the last change is still being saved.'
+  has-path: '<prefix><red>You have already chosen a Path. The choice is permanent.'
+  no-path: '<prefix><red>You have not chosen a Path yet. Use /burpath choose.'
+  unknown-path: '<prefix><red>This Path does not exist any more. Please tell an administrator.'
+  max-tier: '<prefix><gray>You have reached the highest Tier.'
+  level-too-low: '<prefix><red>You need experience level <level> for this.'
+  level-not-exact: '<prefix><red>You need exactly experience level <level> for this.'
+  cancelled: '<prefix><red>This is not possible right now.'
+  changed: '<prefix><red>Your Path or Tier has changed in the meantime. Please look again.'
+
+command:
+  no-permission: '<prefix><red>You do not have permission to do this.'
+  players-only: '<prefix><red>Only players can do this.'
+  unknown: '<prefix><red>Unknown command. See /<label> help.'
+  usage: '<prefix><red>Usage: <usage>'
+  unknown-player: '<prefix><red>No player named <white><player></white> has been on this server.'
+  unknown-path: '<prefix><red>There is no Path <white><path></white>. Paths: <paths>'
+  unknown-ability: '<prefix><red>There is no ability <white><ability></white>.'
+  invalid-tier: '<prefix><red>The Tier must be a number from 0 to <max>.'
+  target-no-path: '<prefix><red><player> has not chosen a Path yet. Set one with /burpath admin setpath.'
+  profile-none: '<prefix><gray><player> has not chosen a Path yet.'
+  profile:
+    - '<prefix><white><player></white>'
+    - '<gray>Path: <path>'
+    - '<gray>Tier: <white><tier></white>'
+    - '<gray>Title: <title>'
+  help-header: '<prefix><gray>Commands:'
+  help-entry: '<white><usage></white> <dark_gray>-</dark_gray> <gray><description>'
+  help:
+    menu: Open your profile
+    choose: Choose a Path
+    profile: See your profile or that of another player
+    abilities: See your abilities
+    progress: See what the next Tier needs and gives
+    help: Show this list
+    admin: Open the administrator menu
+    setpath: Set the Path of a player
+    settier: Set the Tier of a player
+    reset: Remove the Path and Tier of a player
+    disable: Turn an ability off for everybody
+    enable: Turn an ability on again
+    reload: Reload the configuration
+
+admin:
+  path-set: '<prefix><gray>Path of <white><player></white>: <path>'
+  tier-set: '<prefix><gray>Tier of <white><player></white>: <white><tier></white>'
+  reset: '<prefix><gray><white><player></white> can now choose a Path again.'
+  reset-confirm: '<prefix><yellow>This removes the Path and Tier of <white><player></white>. To confirm, use <white><command></white> within 30 seconds.'
+  nothing-to-reset: '<prefix><gray><white><player></white> has no Path.'
+  failed: '<prefix><red>This could not be saved, so nothing was changed. See the server log.'
+  changed-path: '<prefix><gray>An administrator changed your Path to <path><gray>.'
+  changed-tier: '<prefix><gray>An administrator set your Tier to <white><tier></white>.'
+  changed-reset: '<prefix><gray>An administrator reset your Path. You can choose again.'
+  ability-off: '<prefix><gray><white><ability></white> is now off for everybody.'
+  ability-on: '<prefix><gray><white><ability></white> is now on.'
+  ability-off-in-file: '<prefix><yellow><ability> is turned off in abilities.yml ("enabled: false"). Change it there.'
+  reloaded: '<prefix><green>Configuration reloaded: <paths> Paths, <abilities> abilities.'
+  reload-failed: '<prefix><red>Nothing was changed because of <count> mistakes:'
+  problem: '<red>- <white><problem></white>'
+  problems-more: '<gray>... and <count> more in the server log.'
+
+menu:
+  title:
+    select: Choose your Path
+    path: '<path>'
+    confirm: Are you sure?
+    profile: 'Profile of <player>'
+    advance: 'Advance to Tier <tier>'
+    admin: BurPath administration
+    admin-player: 'Manage <player>'
+    admin-path: 'New Path for <player>'
+    admin-abilities: Turn abilities on or off
+  common:
+    confirm: '<green>Confirm'
+    cancel: '<red>Cancel'
+    back: '<gray>Back'
+    previous: '<gray>Previous page'
+    next: '<gray>Next page'
+    click-details: '<yellow>Click for details'
+  select:
+    information: '<#C9A6FF>Choose your Path'
+    information-lore:
+      - '<gray>Click a Path to see all of its'
+      - '<gray>abilities and titles.'
+      - ''
+      - '<white>You can only choose once.'
+    first-ability: '<gray>From the start: <white><ability></white>'
+    later-abilities: '<gray>Later:'
+    later-ability: '<dark_gray>  Tier <tier>: <gray><ability>'
+    permanent: '<white>The choice is permanent.'
+  path:
+    theme: '<gray><theme>'
+    tier: '<white>Tier <tier></white> <dark_gray>·</dark_gray> <title>'
+    level: '<gray>Needs experience level <white><level></white>'
+    reached: '<green>Reached'
+    current: '<yellow>Your current Tier'
+    locked: '<gray>Not reached yet'
+    ability: '<white><ability></white>'
+    ability-off: '<dark_gray><ability> (turned off)'
+    ability-replaced: '<dark_gray><ability> (replaced)'
+    description: '<gray><line>'
+    cooldown: '<dark_gray>Cooldown: <time>'
+    interval: '<dark_gray>Every <time>'
+    ready-in: '<yellow>Ready in <time>'
+    choose: '<green>Choose this Path'
+    choose-lore: '<gray>You are asked once more.'
+  confirm-choice:
+    question: '<white>Walk the <path>?'
+    lore:
+      - '<gray>This choice is permanent.'
+      - '<gray>Dying, leaving or a restart'
+      - '<gray>will not change it.'
+  profile:
+    head: '<white><player>'
+    title: '<gray>Title: <title>'
+    path: '<gray>Path: <path>'
+    tier: '<gray>Tier: <white><tier></white>'
+    since: '<gray>Chosen on <white><date></white>'
+    level: '<white>Experience level <level>'
+    next: '<gray>Tier <tier> needs level <white><required></white>'
+    next-exact: '<gray>Tier <tier> needs exactly level <white><required></white>'
+    finished: '<gray>You have reached the highest Tier.'
+    progress: '<bar> <gray><percent>%'
+    rewards: '<white>Rewards of your Tiers'
+    abilities: '<white>Active abilities'
+    abilities-none: '<gray>None'
+    ability: '<gray>- <white><ability></white>'
+    advance-ready: '<green>Advance to Tier <tier>'
+    advance-ready-lore: '<gray>Click to see the rewards.'
+    advance-locked: '<gray>Tier <tier>'
+    advance-locked-lore: '<gray><missing> more levels. Click to see the rewards.'
+    advance-locked-lore-exact: '<gray>You need exactly level <level>. Click to see the rewards.'
+    advance-finished: '<#C9A6FF>The end of the Path'
+  reward:
+    health: '<gray>+<value> maximum health <dark_gray>(<hearts> ❤)'
+    mining: '<gray>+<value> mining speed'
+    speed: '<gray>Permanent Speed <value>'
+    damage: '<gray>+<value> melee damage'
+    title: '<gray>Title: <title>'
+    ability: '<gray>Ability: <white><ability></white>'
+    none: '<gray>None yet'
+  advance:
+    from: '<gray>Now: <white>Tier <tier></white>'
+    rewards: '<white>What you get'
+    requirement: '<white>Requirement'
+    required: '<gray>Experience level: <white><required></white>'
+    required-exact: '<gray>Experience level: exactly <white><required></white>'
+    yours: '<gray>Yours: <white><level></white>'
+    met: '<green>You can advance.'
+    not-met: '<red>You cannot advance yet.'
+    kept: '<gray>Your levels are not used up.'
+    taken: '<yellow><levels> of your levels are used up.'
+  admin:
+    player: '<white><player>'
+    player-path: '<gray>Path: <path>'
+    player-none: '<gray>No Path yet'
+    player-tier: '<gray>Tier: <white><tier></white>'
+    player-not-loaded: '<red>The data could not be loaded'
+    reload: '<white>Reload the configuration'
+    integrations: '<white>Other plugins'
+    integration: '<gray><name>: <status>'
+    abilities: '<white>Turn abilities on or off'
+    set-tier: '<white>Set to Tier <tier>'
+    set-path: '<white>Change the Path'
+    reset: '<red>Reset'
+    reset-lore: '<gray>Removes Path and Tier. You are asked once more.'
+    reset-question: '<white>Reset <player>?'
+    ability: '<white><ability></white>'
+    ability-id: '<dark_gray><id>'
+    ability-on: '<green>On</green> <gray>· click to turn off'
+    ability-off: '<red>Off</red> <gray>· click to turn on'
+    ability-off-in-file: '<red>Off in abilities.yml'
+
+integration:
+  connected: '<green>connected'
+  detected: '<green>found'
+  missing: '<dark_gray>not installed'
+  disabled: '<dark_gray>turned off in integrations.yml'
+  incompatible: '<red>installed, but this version does not fit'
+
+unit:
+  hours: h
+  minutes: m
+  seconds: s

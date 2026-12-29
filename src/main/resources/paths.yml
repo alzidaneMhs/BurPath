@@ -1,0 +1,133 @@
+# BurPath: the Paths that players choose from.
+#
+#   name         Shown everywhere.
+#   color        Any color as #RRGGBB.
+#   icon         A Minecraft item.
+#   item-model   Optional. An item model from your own resource pack, for example mypack:sun.
+#   theme        One line.
+#   description  Shown when choosing.
+#   particle     Used when choosing the Path and advancing.
+#   melee-multiplier  Multiplied with the melee damage bonus from tiers.yml.
+#   selectable   false hides the Path from the selection. Players who already have it keep it.
+#
+# The ID (sun, tide, ...) is saved for every player, so do not rename it. Abilities are in abilities.yml and
+# titles in titles.yml.
+
+sun:
+  name: Path of the Sun
+  color: '#FFB627'
+  icon: SUNFLOWER
+  theme: Light, warmth and fire
+  description: >-
+    A spark settled behind your ribs the first morning you survived. Fire knows its own, and one day
+    it will not touch you at all.
+  particle: FLAME
+  melee-multiplier: 1.0
+  selectable: true
+
+tide:
+  name: Path of the Tide
+  color: '#2E9BDA'
+  icon: HEART_OF_THE_SEA
+  theme: Oceans, currents and deep water
+  description: >-
+    You heard the ocean monument hum from the beach. Water makes room for you, and the deep is only
+    another place to build.
+  particle: SPLASH
+  melee-multiplier: 1.0
+  selectable: true
+
+echo:
+  name: Path of the Echo
+  color: '#1FB5A8'
+  icon: ECHO_SHARD
+  theme: Sound, vibration and awareness
+  description: >-
+    Sculk listens, and it taught you how. Every footstep in the dark draws a line that ends at you.
+  particle: SCULK_SOUL
+  melee-multiplier: 1.0
+  selectable: true
+
+end:
+  name: Path of the End
+  color: '#B45CFF'
+  icon: ENDER_PEARL
+  theme: Pearls, rifts and folded space
+  description: >-
+    Distance is a habit the Overworld taught you. Pearls stop biting, and when it matters most you are
+    already somewhere else.
+  particle: PORTAL
+  melee-multiplier: 1.0
+  selectable: true
+
+nether:
+  name: Path of the Nether
+  color: '#E2432A'
+  icon: MAGMA_CREAM
+  theme: Ash, magma and hostile dimensions
+  description: >-
+    You came back through the portal with ash under your skin. The things that live down there have
+    started to hesitate.
+  particle: LAVA
+  melee-multiplier: 1.0
+  selectable: true
+
+wild:
+  name: Path of the Wild
+  color: '#5DBB3F'
+  icon: OAK_SAPLING
+  theme: Forests, animals and survival
+  description: >-
+    Something green took root in you and never asked for much. Under open leaves you heal, and the
+    animals no longer look up.
+  particle: HAPPY_VILLAGER
+  melee-multiplier: 1.0
+  selectable: true
+
+stone:
+  name: Path of the Stone
+  color: '#9AA3AD'
+  icon: DEEPSLATE
+  theme: Earth, endurance and mining
+  description: >-
+    Rock is patient, and it recognizes patience. It opens faster under your hands, and you stand where
+    others are thrown.
+  particle: WAX_OFF
+  melee-multiplier: 1.0
+  selectable: true
+
+storm:
+  name: Path of the Storm
+  color: '#F2E85C'
+  icon: LIGHTNING_ROD
+  theme: Lightning, wind and speed
+  description: >-
+    You were on the hill when the lightning came down, and you kept running. You have not really
+    stopped since.
+  particle: ELECTRIC_SPARK
+  melee-multiplier: 1.0
+  selectable: true
+
+frost:
+  name: Path of the Frost
+  color: '#A8E3F5'
+  icon: PACKED_ICE
+  theme: Ice, snow and controlled movement
+  description: >-
+    The powder snow closed over you once and then thought better of it. Whatever strikes you now learns
+    how slow the cold can be.
+  particle: SNOWFLAKE
+  melee-multiplier: 1.0
+  selectable: true
+
+void:
+  name: Path of the Void
+  color: '#7A5CA8'
+  icon: OBSIDIAN
+  theme: Darkness, silence and dangerous places
+  description: >-
+    Below the last torch there is a quiet that most people run from. You stayed, and now it covers for
+    you.
+  particle: SQUID_INK
+  melee-multiplier: 1.0
+  selectable: true

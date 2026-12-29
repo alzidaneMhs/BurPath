@@ -1,0 +1,40 @@
+# BurPath: requirements and rewards of the Tiers.
+# All levels are Minecraft experience levels, the green number above the experience bar.
+
+# The last Tier that can be reached, from 1 to 5. Lowering it does not change saved Tiers: players above it
+# are treated as if they were at this Tier until it is raised again.
+max-tier: 5
+
+# at-least: the player needs the level or more. exact: the player needs exactly this level.
+level-rule: at-least
+
+# Take the required levels away when a player advances. The player is told before and afterwards.
+consume-levels: false
+
+# Ask for confirmation before advancing.
+require-confirmation: true
+
+# Rewards of a Tier are added to those of the Tiers before it.
+#   max-health    Added health points. 1 is half a heart, 2 is a heart.
+#   mining-speed  Share of extra block breaking speed. 0.05 is 5% faster.
+#   speed         Level of the permanent Speed effect, 2 is Speed II. The highest one reached counts. 0 is none.
+#   melee-damage  Added damage points for direct hits, before armor. 2 is a heart.
+tiers:
+  1:
+    level: 100
+    max-health: 1
+    mining-speed: 0.05
+  2:
+    level: 150
+    max-health: 2
+    speed: 2
+  3:
+    level: 200
+    max-health: 2
+  4:
+    level: 300
+    max-health: 5
+    melee-damage: 2
+  5:
+    level: 400
+    max-health: 2

@@ -1,0 +1,1137 @@
+# BurPath: the abilities of every Path. docs/ABILITIES.md explains every setting.
+#
+# An ability is available from its Tier on. "replaces" turns weaker versions off once this one is unlocked.
+#
+#   type  passive      always on
+#         conditional  on while all "conditions" are met; they are checked once per second
+#         periodic     runs every "interval" while all "conditions" are met
+#         triggered    runs when "trigger" happens, then waits for "cooldown"
+#
+# In descriptions, %amount% is the "amount" of the first effect, %amount-2% of the second and so on.
+# Damage types, entities, blocks and biomes use Minecraft names. "#" starts a tag, for example '#minecraft:is_forest'.
+
+# ---------------------------------------------------------------------------------------------- Path of the Sun
+
+sun-ember-skin:
+  path: sun
+  tier: 0
+  type: passive
+  name: Ember Skin
+  description: Fire, lava and hot blocks hurt %amount% less.
+  effects:
+    - type: damage-reduction
+      damage-types: [in_fire, on_fire, lava, hot_floor, campfire]
+      amount: 0.25
+
+sun-ash-ward:
+  path: sun
+  tier: 1
+  type: passive
+  name: Ash Ward
+  description: Fire, lava and hot blocks hurt %amount% less, and you stop burning sooner.
+  replaces: [sun-ember-skin]
+  effects:
+    - type: damage-reduction
+      damage-types: [in_fire, on_fire, lava, hot_floor, campfire]
+      amount: 0.5
+    - type: attribute
+      attribute: burning_time
+      operation: share
+      amount: -0.5
+
+sun-flameborn:
+  path: sun
+  tier: 2
+  type: passive
+  name: Flameborn
+  description: Fire, lava and hot blocks hurt %amount% less, and you do not keep burning.
+  replaces: [sun-ash-ward]
+  effects:
+    # An amount of 1 is immunity. Lower it, or set balance.allow-immunity in config.yml to false, to prevent that.
+    - type: damage-reduction
+      damage-types: [in_fire, on_fire, lava, hot_floor, campfire]
+      amount: 1.0
+    - type: attribute
+      attribute: burning_time
+      operation: share
+      amount: -1.0
+
+sun-radiant-pulse:
+  path: sun
+  tier: 3
+  type: periodic
+  name: Radiant Pulse
+  description: Your light regularly makes hostile creatures around you glow, even behind walls.
+  interval: 20s
+  sound: block.amethyst_block.chime 0.6 0.8
+  particle: END_ROD
+  effects:
+    - type: aura
+      radius: 10
+      potions:
+        - {effect: glowing, level: 1, duration: 4s}
+
+sun-high-noon:
+  path: sun
+  tier: 4
+  type: periodic
+  name: High Noon
+  description: A stronger pulse with a wider reach. The undead in it catch fire.
+  replaces: [sun-radiant-pulse]
+  interval: 16s
+  sound: block.amethyst_block.chime 0.6 1.0
+  particle: END_ROD
+  effects:
+    - type: aura
+      radius: 14
+      potions:
+        - {effect: glowing, level: 1, duration: 6s}
+    - type: aura
+      radius: 14
+      undead-only: true
+      ignite: 3s
+
+sun-corona:
+  path: sun
+  tier: 4
+  type: passive
+  name: Corona
+  description: Fireballs hurt %amount% less.
+  effects:
+    - type: damage-reduction
+      damage-types: [fireball, unattributed_fireball]
+      amount: 0.3
+
+sun-eternal-dawn:
+  path: sun
+  tier: 5
+  type: periodic
+  name: Eternal Dawn
+  description: Your pulse becomes a sunrise. Hostile creatures glow and slow down, and the undead burn.
+  replaces: [sun-high-noon]
+  interval: 12s
+  sound: block.amethyst_block.chime 0.6 1.2
+  particle: END_ROD
+  effects:
+    - type: aura
+      radius: 18
+      potions:
+        - {effect: glowing, level: 1, duration: 6s}
+        - {effect: slowness, level: 1, duration: 3s}
+    - type: aura
+      radius: 18
+      undead-only: true
+      ignite: 5s
+
+sun-daybreak:
+  path: sun
+  tier: 5
+  type: conditional
+  name: Daybreak
+  description: In bright light, creatures and their projectiles hurt %amount% less.
+  conditions:
+    min-light: 12
+  effects:
+    - type: damage-reduction
+      damage-types: [mob_attack, mob_attack_no_aggro, mob_projectile, arrow]
+      amount: 0.1
+
+# --------------------------------------------------------------------------------------------- Path of the Tide
+
+tide-held-breath:
+  path: tide
+  tier: 0
+  type: passive
+  name: Held Breath
+  description: Your air lasts longer under water.
+  effects:
+    - type: attribute
+      attribute: oxygen_bonus
+      operation: add
+      amount: 1
+
+tide-deep-breath:
+  path: tide
+  tier: 1
+  type: passive
+  name: Deep Breath
+  description: Your air lasts much longer under water.
+  replaces: [tide-held-breath]
+  effects:
+    - type: attribute
+      attribute: oxygen_bonus
+      operation: add
+      amount: 3
+
+tide-clear-water:
+  path: tide
+  tier: 1
+  type: conditional
+  name: Clear Water
+  description: You see clearly while your head is under water.
+  conditions:
+    underwater: true
+  effects:
+    - type: potion
+      effect: night_vision
+      level: 1
+
+tide-gills:
+  path: tide
+  tier: 2
+  type: passive
+  name: Gills
+  description: You breathe under water.
+  effects:
+    - type: potion
+      effect: water_breathing
+      level: 1
+
+tide-swift-current:
+  path: tide
+  tier: 2
+  type: passive
+  name: Swift Current
+  description: Water slows you down less.
+  effects:
+    - type: attribute
+      attribute: water_movement_efficiency
+      operation: add
+      amount: 0.33
+
+tide-wet-stone:
+  path: tide
+  tier: 3
+  type: passive
+  name: Wet Stone
+  description: You mine faster while your head is under water.
+  effects:
+    # Minecraft's base value is 0.2 of the normal speed, so this makes it 0.6.
+    - type: attribute
+      attribute: submerged_mining_speed
+      operation: share
+      amount: 2.0
+
+tide-riptide-stride:
+  path: tide
+  tier: 4
+  type: passive
+  name: Riptide Stride
+  description: Water hardly slows you down.
+  replaces: [tide-swift-current]
+  effects:
+    - type: attribute
+      attribute: water_movement_efficiency
+      operation: add
+      amount: 0.66
+
+tide-pressure-hide:
+  path: tide
+  tier: 4
+  type: passive
+  name: Pressure Hide
+  description: Drowned and guardians hurt %amount% less.
+  effects:
+    - type: damage-reduction
+      attackers: [drowned, guardian, elder_guardian]
+      amount: 0.25
+
+tide-heart-of-the-tide:
+  path: tide
+  tier: 5
+  type: conditional
+  name: Heart of the Tide
+  description: In water you move with the grace of a dolphin.
+  conditions:
+    in-water: true
+  effects:
+    - type: potion
+      effect: dolphins_grace
+      level: 1
+
+tide-sunken-quarry:
+  path: tide
+  tier: 5
+  type: passive
+  name: Sunken Quarry
+  description: Under water you mine as fast as on land.
+  replaces: [tide-wet-stone]
+  effects:
+    - type: attribute
+      attribute: submerged_mining_speed
+      operation: share
+      amount: 4.0
+
+# --------------------------------------------------------------------------------------------- Path of the Echo
+
+echo-faint-tremor:
+  path: echo
+  tier: 0
+  type: periodic
+  name: Faint Tremor
+  description: Now and then you feel hostile creatures close to you.
+  interval: 20s
+  effects:
+    - type: sense
+      radius: 8
+      targets: [hostile]
+      particles: false
+
+echo-sharp-ear:
+  path: echo
+  tier: 1
+  type: periodic
+  name: Sharp Ear
+  description: You feel hostile creatures from further away.
+  replaces: [echo-faint-tremor]
+  interval: 15s
+  effects:
+    - type: sense
+      radius: 14
+      targets: [hostile]
+      particles: false
+
+echo-awareness-pulse:
+  path: echo
+  tier: 2
+  type: periodic
+  name: Awareness Pulse
+  description: A pulse that only you can see marks hostile creatures.
+  replaces: [echo-sharp-ear]
+  interval: 12s
+  effects:
+    - type: sense
+      radius: 16
+      targets: [hostile]
+      particles: true
+
+echo-wide-hearing:
+  path: echo
+  tier: 3
+  type: periodic
+  name: Wide Hearing
+  description: The pulse also marks animals.
+  replaces: [echo-awareness-pulse]
+  interval: 12s
+  effects:
+    # Players are only found if balance.detect-players in config.yml is true.
+    - type: sense
+      radius: 18
+      targets: [hostile, animals, players]
+      particles: true
+
+echo-resonance:
+  path: echo
+  tier: 4
+  type: periodic
+  name: Resonance
+  description: The pulse reaches further and comes more often.
+  replaces: [echo-wide-hearing]
+  interval: 8s
+  effects:
+    - type: sense
+      radius: 24
+      targets: [hostile, animals, players]
+      particles: true
+
+echo-perfect-pitch:
+  path: echo
+  tier: 5
+  type: periodic
+  name: Perfect Pitch
+  description: Nothing around you moves unheard.
+  replaces: [echo-resonance]
+  interval: 6s
+  effects:
+    - type: sense
+      radius: 32
+      targets: [hostile, animals, players]
+      particles: true
+
+echo-sixth-sense:
+  path: echo
+  tier: 5
+  type: triggered
+  name: Sixth Sense
+  description: You notice the moment a creature starts to hunt you, and where it is.
+  trigger: targeted
+  cooldown: 10s
+  sound: block.sculk_sensor.clicking 0.8 1.2
+  effects:
+    - type: warn
+
+# ---------------------------------------------------------------------------------------------- Path of the End
+
+end-soft-landing:
+  path: end
+  tier: 0
+  type: passive
+  name: Soft Landing
+  description: Ender pearls hurt %amount% less.
+  effects:
+    - type: damage-reduction
+      damage-types: [ender_pearl]
+      amount: 0.4
+
+end-quick-hand:
+  path: end
+  tier: 1
+  type: passive
+  name: Quick Hand
+  description: Ender pearls hurt %amount% less and are ready %amount-2% sooner.
+  replaces: [end-soft-landing]
+  effects:
+    - type: damage-reduction
+      damage-types: [ender_pearl]
+      amount: 0.6
+    - type: pearl-cooldown
+      amount: 0.2
+
+end-pearl-mastery:
+  path: end
+  tier: 2
+  type: passive
+  name: Pearl Mastery
+  description: Ender pearls hurt %amount% less and are ready %amount-2% sooner.
+  replaces: [end-quick-hand]
+  effects:
+    - type: damage-reduction
+      damage-types: [ender_pearl]
+      amount: 0.8
+    - type: pearl-cooldown
+      amount: 0.4
+
+end-rift-step:
+  path: end
+  tier: 3
+  type: triggered
+  name: Rift Step
+  description: When an attack leaves you badly hurt, you slip through a rift to a safe spot in sight.
+  trigger: attacked
+  below-health: 0.35
+  cooldown: 2m
+  sound: entity.enderman.teleport 1 1
+  particle: PORTAL
+  effects:
+    - type: blink
+      distance: 8
+
+end-rift-stride:
+  path: end
+  tier: 4
+  type: triggered
+  name: Rift Stride
+  description: Your rift reaches further and recovers sooner.
+  replaces: [end-rift-step]
+  trigger: attacked
+  below-health: 0.35
+  cooldown: 80s
+  sound: entity.enderman.teleport 1 1
+  particle: PORTAL
+  effects:
+    - type: blink
+      distance: 12
+
+end-riftborn:
+  path: end
+  tier: 5
+  type: triggered
+  name: Riftborn
+  description: Your rift reaches even further, and you leave it with Resistance.
+  replaces: [end-rift-stride]
+  trigger: attacked
+  below-health: 0.4
+  cooldown: 1m
+  sound: entity.enderman.teleport 1 0.8
+  particle: PORTAL
+  effects:
+    - type: blink
+      distance: 16
+    - type: potion-burst
+      effect: resistance
+      level: 1
+      duration: 3s
+
+end-pearl-ascendant:
+  path: end
+  tier: 5
+  type: passive
+  name: Pearl Ascendant
+  description: Ender pearls hurt %amount% less and are ready %amount-2% sooner.
+  replaces: [end-pearl-mastery]
+  effects:
+    - type: damage-reduction
+      damage-types: [ender_pearl]
+      amount: 1.0
+    - type: pearl-cooldown
+      amount: 0.6
+
+# ------------------------------------------------------------------------------------------- Path of the Nether
+
+nether-magma-walker:
+  path: nether
+  tier: 0
+  type: passive
+  name: Magma Walker
+  description: Magma blocks hurt %amount% less.
+  effects:
+    - type: damage-reduction
+      damage-types: [hot_floor]
+      amount: 0.5
+
+nether-scorched-hide:
+  path: nether
+  tier: 1
+  type: passive
+  name: Scorched Hide
+  description: Fire and hot blocks hurt %amount% less, and magma blocks even less than before.
+  effects:
+    - type: damage-reduction
+      damage-types: [hot_floor, in_fire, on_fire, campfire]
+      amount: 0.3
+
+nether-blazing-marrow:
+  path: nether
+  tier: 2
+  type: passive
+  name: Blazing Marrow
+  description: Fire, lava and hot blocks hurt %amount% less. Unlike the Sun, you are never immune.
+  replaces: [nether-scorched-hide]
+  effects:
+    - type: damage-reduction
+      damage-types: [hot_floor, in_fire, on_fire, campfire, lava]
+      amount: 0.6
+
+nether-old-grudge:
+  path: nether
+  tier: 3
+  type: passive
+  name: Old Grudge
+  description: Creatures of the Nether hurt %amount% less.
+  effects:
+    - type: damage-reduction
+      attackers: [blaze, ghast, magma_cube, wither_skeleton, piglin, piglin_brute, zombified_piglin, hoglin, zoglin]
+      amount: 0.15
+
+nether-ashen-mantle:
+  path: nether
+  tier: 4
+  type: triggered
+  name: Ashen Mantle
+  description: When an attack leaves you hurt, hot ash shields you and throws hostile creatures back.
+  trigger: attacked
+  below-health: 0.5
+  cooldown: 1m
+  sound: entity.blaze.shoot 0.7 0.6
+  particle: ASH
+  effects:
+    - type: potion-burst
+      effect: resistance
+      level: 1
+      duration: 5s
+    - type: aura
+      radius: 4
+      knockback: 0.8
+      ignite: 3s
+
+nether-infernal-mantle:
+  path: nether
+  tier: 5
+  type: triggered
+  name: Infernal Mantle
+  description: The mantle comes back sooner, lasts longer and keeps fire away from you.
+  replaces: [nether-ashen-mantle]
+  trigger: attacked
+  below-health: 0.5
+  cooldown: 45s
+  sound: entity.blaze.shoot 0.7 0.5
+  particle: ASH
+  effects:
+    - type: potion-burst
+      effect: resistance
+      level: 1
+      duration: 8s
+    - type: potion-burst
+      effect: fire_resistance
+      level: 1
+      duration: 10s
+    - type: aura
+      radius: 5
+      knockback: 1.0
+      ignite: 5s
+
+nether-sovereign:
+  path: nether
+  tier: 5
+  type: passive
+  name: Sovereign of Ash
+  description: Creatures of the Nether hurt %amount% less, and fire, lava and hot blocks %amount-2% less.
+  replaces: [nether-old-grudge, nether-blazing-marrow]
+  effects:
+    - type: damage-reduction
+      attackers: [blaze, ghast, magma_cube, wither_skeleton, piglin, piglin_brute, zombified_piglin, hoglin, zoglin]
+      amount: 0.25
+    - type: damage-reduction
+      damage-types: [hot_floor, in_fire, on_fire, campfire, lava]
+      amount: 0.75
+
+# --------------------------------------------------------------------------------------------- Path of the Wild
+
+wild-green-blood:
+  path: wild
+  tier: 0
+  type: conditional
+  name: Green Blood
+  description: In forests, plains and other green places, food heals you %amount% more.
+  conditions:
+    biomes: &green ['#minecraft:is_forest', '#minecraft:is_taiga', '#minecraft:is_jungle', '#minecraft:is_savanna',
+      plains, sunflower_plains, meadow, cherry_grove, swamp, mangrove_swamp, lush_caves]
+  effects:
+    - type: regeneration
+      amount: 0.15
+
+wild-forager:
+  path: wild
+  tier: 1
+  type: passive
+  name: Forager
+  description: You get hungry %amount% slower.
+  effects:
+    - type: hunger
+      amount: 0.15
+
+wild-kinship:
+  path: wild
+  tier: 2
+  type: periodic
+  name: Kinship
+  description: Sneak to feel where animals are.
+  interval: 5s
+  conditions:
+    sneaking: true
+  effects:
+    - type: sense
+      radius: 20
+      targets: [animals]
+      particles: true
+
+wild-thorn-friend:
+  path: wild
+  tier: 3
+  type: conditional
+  name: Thorn Friend
+  description: In green places, thorns, stings and falls hurt %amount% less.
+  conditions:
+    biomes: *green
+  effects:
+    - type: damage-reduction
+      damage-types: [cactus, sweet_berry_bush, sting, fall]
+      amount: 0.4
+
+wild-bark-mend:
+  path: wild
+  tier: 4
+  type: triggered
+  name: Bark Mend
+  description: When you are badly hurt, your wounds close quickly for a moment.
+  trigger: damaged
+  below-health: 0.4
+  cooldown: 90s
+  sound: block.azalea_leaves.place 1 0.8
+  particle: HAPPY_VILLAGER
+  effects:
+    - type: potion-burst
+      effect: regeneration
+      level: 1
+      duration: 6s
+
+wild-heartwood:
+  path: wild
+  tier: 5
+  type: triggered
+  name: Heartwood
+  description: Your wounds close faster and more often, and your skin hardens like bark.
+  replaces: [wild-bark-mend]
+  trigger: damaged
+  below-health: 0.4
+  cooldown: 1m
+  sound: block.azalea_leaves.place 1 0.6
+  particle: HAPPY_VILLAGER
+  effects:
+    - type: potion-burst
+      effect: regeneration
+      level: 2
+      duration: 6s
+    - type: potion-burst
+      effect: resistance
+      level: 1
+      duration: 4s
+
+wild-evergreen:
+  path: wild
+  tier: 5
+  type: passive
+  name: Evergreen
+  description: Food heals you %amount% more in every place, and you get hungry %amount-2% slower.
+  replaces: [wild-green-blood, wild-forager]
+  effects:
+    - type: regeneration
+      amount: 0.3
+    - type: hunger
+      amount: 0.3
+
+# -------------------------------------------------------------------------------------------- Path of the Stone
+
+stone-steady-hand:
+  path: stone
+  tier: 0
+  type: passive
+  name: Steady Hand
+  description: You break blocks %amount% faster.
+  effects:
+    - type: attribute
+      attribute: block_break_speed
+      operation: share
+      amount: 0.03
+
+stone-quarrier:
+  path: stone
+  tier: 1
+  type: passive
+  name: Quarrier
+  description: You break blocks %amount% faster.
+  replaces: [stone-steady-hand]
+  effects:
+    - type: attribute
+      attribute: block_break_speed
+      operation: share
+      amount: 0.08
+
+stone-deep-miner:
+  path: stone
+  tier: 2
+  type: passive
+  name: Deep Miner
+  description: You break blocks %amount% faster and have %amount-2% more armor.
+  replaces: [stone-quarrier]
+  effects:
+    - type: attribute
+      attribute: block_break_speed
+      operation: share
+      amount: 0.12
+    - type: attribute
+      attribute: armor
+      operation: add
+      amount: 1
+
+stone-bedrock-bones:
+  path: stone
+  tier: 3
+  type: passive
+  name: Bedrock Bones
+  description: Falls, falling blocks, dripstone and being buried hurt %amount% less.
+  effects:
+    - type: damage-reduction
+      damage-types: [fall, falling_block, falling_anvil, falling_stalactite, stalagmite, in_wall]
+      amount: 0.3
+
+stone-mountain-stance:
+  path: stone
+  tier: 4
+  type: passive
+  name: Mountain Stance
+  description: You break blocks %amount% faster, have %amount-2% more armor and are harder to push.
+  replaces: [stone-deep-miner]
+  effects:
+    - type: attribute
+      attribute: block_break_speed
+      operation: share
+      amount: 0.16
+    - type: attribute
+      attribute: armor
+      operation: add
+      amount: 1
+    - type: attribute
+      attribute: knockback_resistance
+      operation: add
+      amount: 0.15
+
+stone-living-mountain:
+  path: stone
+  tier: 5
+  type: passive
+  name: Living Mountain
+  description: You break blocks %amount% faster, have %amount-2% more armor and are very hard to push.
+  replaces: [stone-mountain-stance]
+  effects:
+    - type: attribute
+      attribute: block_break_speed
+      operation: share
+      amount: 0.22
+    - type: attribute
+      attribute: armor
+      operation: add
+      amount: 2
+    - type: attribute
+      attribute: armor_toughness
+      operation: add
+      amount: 2
+    - type: attribute
+      attribute: knockback_resistance
+      operation: add
+      amount: 0.3
+
+stone-blast-shell:
+  path: stone
+  tier: 5
+  type: passive
+  name: Blast Shell
+  description: Explosions hurt %amount% less.
+  effects:
+    - type: damage-reduction
+      damage-types: [explosion, player_explosion]
+      amount: 0.2
+
+# -------------------------------------------------------------------------------------------- Path of the Storm
+
+storm-light-step:
+  path: storm
+  tier: 0
+  type: passive
+  name: Light Step
+  description: You move %amount% faster.
+  effects:
+    - type: attribute
+      attribute: movement_speed
+      operation: share
+      amount: 0.03
+
+storm-tailwind:
+  path: storm
+  tier: 1
+  type: passive
+  name: Tailwind
+  description: You move %amount% faster.
+  replaces: [storm-light-step]
+  effects:
+    - type: attribute
+      attribute: movement_speed
+      operation: share
+      amount: 0.06
+
+# The permanent Speed effect of Tier 2 is a reward for every Path, see tiers.yml. This comes on top of it.
+storm-gale-stride:
+  path: storm
+  tier: 2
+  type: passive
+  name: Gale Stride
+  description: You move %amount% faster and can fall a little further without getting hurt.
+  replaces: [storm-tailwind]
+  effects:
+    - type: attribute
+      attribute: movement_speed
+      operation: share
+      amount: 0.08
+    - type: attribute
+      attribute: safe_fall_distance
+      operation: add
+      amount: 1
+
+storm-feather-fall:
+  path: storm
+  tier: 3
+  type: passive
+  name: Carried by Wind
+  description: Falls hurt %amount% less.
+  effects:
+    - type: damage-reduction
+      damage-types: [fall]
+      amount: 0.4
+
+storm-slipstream:
+  path: storm
+  tier: 4
+  type: triggered
+  name: Slipstream
+  description: Starting to sprint gives you a burst of speed.
+  trigger: sprint
+  cooldown: 30s
+  sound: entity.breeze.jump 0.5 1.2
+  particle: CLOUD
+  effects:
+    - type: potion-burst
+      effect: speed
+      level: 3
+      duration: 4s
+
+storm-thunderhead:
+  path: storm
+  tier: 5
+  type: triggered
+  name: Thunderhead
+  description: The burst of speed lasts longer and comes back sooner.
+  replaces: [storm-slipstream]
+  trigger: sprint
+  cooldown: 20s
+  sound: entity.breeze.jump 0.5 1.0
+  particle: ELECTRIC_SPARK
+  effects:
+    - type: potion-burst
+      effect: speed
+      level: 3
+      duration: 6s
+
+storm-eye-of-the-storm:
+  path: storm
+  tier: 5
+  type: passive
+  name: Eye of the Storm
+  description: You move %amount% faster. Falls hurt %amount-3% less and lightning %amount-4% less.
+  replaces: [storm-gale-stride, storm-feather-fall]
+  effects:
+    - type: attribute
+      attribute: movement_speed
+      operation: share
+      amount: 0.12
+    - type: attribute
+      attribute: safe_fall_distance
+      operation: add
+      amount: 2
+    - type: damage-reduction
+      damage-types: [fall]
+      amount: 0.7
+    - type: damage-reduction
+      damage-types: [lightning_bolt]
+      amount: 0.75
+
+# -------------------------------------------------------------------------------------------- Path of the Frost
+
+frost-cold-blood:
+  path: frost
+  tier: 0
+  type: passive
+  name: Cold Blood
+  description: Freezing hurts %amount% less.
+  effects:
+    - type: damage-reduction
+      damage-types: [freeze]
+      amount: 0.5
+
+frost-snowstride:
+  path: frost
+  tier: 1
+  type: conditional
+  name: Snowstride
+  description: You move %amount% faster on ice and snow.
+  conditions:
+    standing-on: ['#minecraft:ice', snow, snow_block, powder_snow]
+  effects:
+    - type: attribute
+      attribute: movement_speed
+      operation: share
+      amount: 0.1
+
+frost-winterborn:
+  path: frost
+  tier: 2
+  type: passive
+  name: Winterborn
+  description: Freezing hurts %amount% less.
+  replaces: [frost-cold-blood]
+  effects:
+    - type: damage-reduction
+      damage-types: [freeze]
+      amount: 1.0
+
+frost-rime-guard:
+  path: frost
+  tier: 3
+  type: triggered
+  name: Rime Guard
+  description: When you are attacked, frost slows hostile creatures around you.
+  trigger: attacked
+  cooldown: 30s
+  sound: block.powder_snow.break 1 0.7
+  particle: SNOWFLAKE
+  effects:
+    - type: aura
+      radius: 4
+      potions:
+        - {effect: slowness, level: 1, duration: 3s}
+
+frost-glacial-ward:
+  path: frost
+  tier: 4
+  type: triggered
+  name: Glacial Ward
+  description: Your frost reaches further, slows more and comes back sooner.
+  replaces: [frost-rime-guard]
+  trigger: attacked
+  cooldown: 25s
+  sound: block.powder_snow.break 1 0.6
+  particle: SNOWFLAKE
+  effects:
+    - type: aura
+      radius: 6
+      freeze: 4s
+      potions:
+        - {effect: slowness, level: 2, duration: 4s}
+
+frost-heart-of-winter:
+  path: frost
+  tier: 5
+  type: triggered
+  name: Heart of Winter
+  description: Your frost turns into a blizzard, and ice protects you from the next blows.
+  replaces: [frost-glacial-ward]
+  trigger: attacked
+  cooldown: 20s
+  sound: block.powder_snow.break 1 0.5
+  particle: SNOWFLAKE
+  effects:
+    - type: aura
+      radius: 8
+      freeze: 6s
+      potions:
+        - {effect: slowness, level: 2, duration: 5s}
+        - {effect: weakness, level: 1, duration: 5s}
+    - type: potion-burst
+      effect: resistance
+      level: 1
+      duration: 3s
+
+frost-permafrost-stride:
+  path: frost
+  tier: 5
+  type: conditional
+  name: Permafrost Stride
+  description: You move %amount% faster on ice and snow.
+  replaces: [frost-snowstride]
+  conditions:
+    standing-on: ['#minecraft:ice', snow, snow_block, powder_snow]
+  effects:
+    - type: attribute
+      attribute: movement_speed
+      operation: share
+      amount: 0.2
+
+# --------------------------------------------------------------------------------------------- Path of the Void
+
+void-dim-eyes:
+  path: void
+  tier: 0
+  type: passive
+  name: Dim Eyes
+  description: Darkness and Blindness wear off %amount% sooner.
+  effects:
+    - type: potion-resistance
+      potions: [darkness, blindness]
+      amount: 0.5
+
+void-underdark:
+  path: void
+  tier: 1
+  type: conditional
+  name: Underdark
+  description: Deep underground, creatures and their projectiles hurt %amount% less.
+  conditions:
+    below-y: 40
+  effects:
+    - type: damage-reduction
+      damage-types: [mob_attack, mob_attack_no_aggro, mob_projectile, arrow]
+      amount: 0.1
+
+void-hushed-step:
+  path: void
+  tier: 2
+  type: conditional
+  name: Hushed Step
+  description: Out of combat you sneak faster, and creatures notice you from %amount-2% less far away.
+  conditions:
+    sneaking: true
+    out-of-combat: 10s
+  effects:
+    - type: attribute
+      attribute: sneaking_speed
+      operation: add
+      amount: 0.15
+    - type: stealth
+      amount: 0.3
+
+void-unseen:
+  path: void
+  tier: 3
+  type: passive
+  name: Unseen
+  description: Creatures notice you from %amount% less far away.
+  effects:
+    - type: stealth
+      amount: 0.25
+
+void-shadow-veil:
+  path: void
+  tier: 4
+  type: triggered
+  name: Shadow Veil
+  description: When an attack leaves you badly hurt, creatures lose sight of you for a moment. Players do not.
+  trigger: attacked
+  below-health: 0.35
+  cooldown: 90s
+  sound: entity.warden.heartbeat 1 0.8
+  particle: SQUID_INK
+  effects:
+    - type: hide
+      radius: 12
+      duration: 4s
+    - type: potion-burst
+      effect: resistance
+      level: 1
+      duration: 3s
+
+void-lightless-veil:
+  path: void
+  tier: 5
+  type: triggered
+  name: Lightless Veil
+  description: The veil reaches further, lasts longer and comes back sooner.
+  replaces: [void-shadow-veil]
+  trigger: attacked
+  below-health: 0.4
+  cooldown: 1m
+  sound: entity.warden.heartbeat 1 0.6
+  particle: SQUID_INK
+  effects:
+    - type: hide
+      radius: 16
+      duration: 6s
+    - type: potion-burst
+      effect: resistance
+      level: 1
+      duration: 5s
+
+void-one-with-the-dark:
+  path: void
+  tier: 5
+  type: passive
+  name: One with the Dark
+  description: Creatures notice you from %amount% less far away. Darkness and Blindness wear off %amount-2% sooner.
+  replaces: [void-unseen, void-dim-eyes]
+  effects:
+    - type: stealth
+      amount: 0.4
+    - type: potion-resistance
+      potions: [darkness, blindness]
+      amount: 0.8
+
+void-night-eyes:
+  path: void
+  tier: 5
+  type: conditional
+  name: Night Eyes
+  description: You see clearly where there is almost no light.
+  conditions:
+    max-light: 4
+  effects:
+    - type: potion
+      effect: night_vision
+      level: 1

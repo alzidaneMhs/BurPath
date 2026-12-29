@@ -1,0 +1,245 @@
+package io.github.azenenen.burpath;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.Map;
+import java.util.Objects;
+import org.bukkit.Material;
+import org.bukkit.event.inventory.ClickType;
+import org.bukkit.event.inventory.InventoryAction;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.inventory.InventoryType;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
+import org.junit.jupiter.api.Test;
+import org.mockbukkit.mockbukkit.entity.PlayerMock;
+
+class MenuTest extends PluginTestBase {
+
+    private boolean isBlocked(ClickType click, int rawSlot) {
+        InventoryClickEvent event = new InventoryClickEvent(player.getOpenInventory(),
+                InventoryType.SlotType.CONTAINER, rawSlot, click, InventoryAction.UNKNOWN, 3);
+        event.callEvent();
+        ticks(1);
+        return event.isCancelled();
+    }
+
+    private boolean isDragBlocked() {
+        ItemStack item = new ItemStack(Material.DIAMOND);
+        InventoryDragEvent event = new InventoryDragEvent(player.getOpenInventory(), null, item, false,
+                Map.of(0, item));
+        event.callEvent();
+        return event.isCancelled();
+    }
+
+    private void assertClosed() {
+        assertEquals(InventoryType.CRAFTING, player.getOpenInventory().getType());
+    }
+
+    @Test
+    void nothingCanBeTakenOrPutIn() {
+        player.performCommand("burpath choose");
+        for (ClickType click : ClickType.values()) {
+            assertTrue(isBlocked(click, 0), click + " in the menu");
+            assertTrue(isBlocked(click, menu(player).getSize() + 5), click + " in the inventory of the player");
+        }
+        assertTrue(isDragBlocked());
+        assertEquals("Choose your Path", title(player));
+        assertFalse(data(player).hasPath());
+    }
+
+    @Test
+    void otherChestsWorkAsAlways() {
+        Inventory chest = server.createInventory(null, 27);
+        player.openInventory(chest);
+        assertFalse(isBlocked(ClickType.LEFT, 0));
+        assertFalse(isDragBlocked());
+    }
+
+    @Test
+    void anOpenMenuDoesNotReplaceTheLevel() {
+        give(player, "sun", 0);
+        player.setLevel(100);
+        player.performCommand("burpath progress");
+        player.setLevel(20);
+        chat(player);
+        click(player, "Confirm");
+        assertEquals(0, data(player).tier());
+        assertTrue(chat(player).contains("You need experience level 100"));
+    }
+
+    @Test
+    void anOpenMenuDoesNotReplaceThePermission() {
+        give(player, "sun", 0);
+        player.setLevel(100);
+        player.performCommand("burpath progress");
+        player.addAttachment(plugin, "burpath.use", false);
+        click(player, "Confirm");
+        assertEquals(0, data(player).tier());
+        assertClosed();
+    }
+
+    @Test
+    void theWayFromTheProfileToTheNextTier() {
+        give(player, "sun", 0);
+        player.setLevel(40);
+        player.performCommand("burpath");
+        assertEquals("Profile of Tester", title(player));
+        assertTrue(texts(player).contains("40%"), texts(player));
+        assertTrue(texts(player).contains("60 more levels"), texts(player));
+        click(player, "Tier 1");
+        assertEquals("Advance to Tier 1", title(player));
+        assertThrows(AssertionError.class, () -> click(player, "Confirm"));
+        player.closeInventory();
+
+        player.setLevel(100);
+        player.performCommand("burpath");
+        click(player, "Advance to Tier 1");
+        String shown = texts(player);
+        assertTrue(shown.contains("+1 maximum health"), shown);
+        assertTrue(shown.contains("+5% mining speed"), shown);
+        assertTrue(shown.contains("Ability: Ash Ward"), shown);
+        assertTrue(shown.contains("Your levels are not used up."), shown);
+        click(player, "Confirm");
+        assertEquals(1, data(player).tier());
+        assertTrue(chat(player).contains("You reached Tier 1 and are now Initiate of the Sun"));
+    }
+
+    @Test
+    void withoutConfirmationOneClickIsEnough() throws Exception {
+        configure("tiers.yml", "require-confirmation: true", "require-confirmation: false");
+        give(player, "sun", 0);
+        player.setLevel(100);
+        player.performCommand("burpath");
+        click(player, "Advance to Tier 1");
+        assertEquals(1, data(player).tier());
+    }
+
+    @Test
+    void theDetailsShowTiersAndCooldowns() {
+        give(player, "frost", 3);
+        player.performCommand("burpath abilities");
+        String shown = texts(player);
+        assertTrue(shown.contains("Your current Tier"), shown);
+        assertTrue(shown.contains("Cold Blood (replaced)"), shown);
+        assertTrue(shown.contains("Rime Guard"), shown);
+        assertTrue(shown.contains("Needs experience level 400"), shown);
+        assertTrue(shown.contains("Cooldown: 30s"), shown);
+    }
+
+    @Test
+    void profilesOfOthersHaveNoButtonToAdvance() {
+        PlayerMock other = join("Other");
+        give(other, "sun", 0);
+        other.setLevel(100);
+        run(player, "burpath profile Other");
+        assertFalse(texts(player).contains("Advance"));
+        assertFalse(texts(player).contains("Experience level"));
+    }
+
+    @Test
+    void administratorsCanUseMenus() {
+        PlayerMock other = join("Other");
+        player.setOp(true);
+        player.performCommand("burpath admin");
+        click(player, "Other");
+        assertEquals("Manage Other", title(player));
+        click(player, "Change the Path");
+        click(player, "Path of the Storm");
+        assertEquals("storm", data(other).path());
+        assertEquals("Manage Other", title(player));
+        click(player, "Set to Tier 5");
+        assertEquals(5, data(other).tier());
+        click(player, "Reset");
+        assertEquals("Are you sure?", title(player));
+        assertTrue(data(other).hasPath());
+        click(player, "Confirm");
+        assertFalse(data(other).hasPath());
+    }
+
+    @Test
+    void administratorsCanTurnAbilitiesOffInTheMenu() {
+        player.setOp(true);
+        player.performCommand("burpath admin");
+        click(player, "Turn abilities on or off");
+        click(player, "Ember Skin");
+        assertTrue(configuration().disabled().contains("sun-ember-skin"));
+        assertTrue(texts(player).contains("Off · click to turn on"));
+        click(player, "Ember Skin");
+        assertTrue(configuration().disabled().isEmpty());
+        click(player, "Next page");
+        assertThrows(AssertionError.class, () -> click(player, "Ember Skin"));
+        click(player, "Previous page");
+        click(player, "Ember Skin");
+    }
+
+    @Test
+    void menusCloseWithThePlugin() {
+        player.performCommand("burpath choose");
+        server.getPluginManager().disablePlugin(plugin);
+        assertClosed();
+    }
+
+    /** No text of any menu is missing something or shows a tag. */
+    @Test
+    void everyTextIsComplete() {
+        player.setOp(true);
+        player.performCommand("burpath choose");
+        assertComplete();
+        for (var path : configuration().paths().values()) {
+            player.performCommand("burpath choose");
+            click(player, path.name());
+            assertComplete();
+            player.closeInventory();
+        }
+        for (String path : configuration().paths().keySet()) {
+            for (int tier = 0; tier <= 5; tier += 5) {
+                give(player, path, tier);
+                for (String command : new String[]{"", " abilities", " progress", " admin"}) {
+                    player.performCommand("burpath" + command);
+                    if (player.getOpenInventory().getType() == InventoryType.CHEST) {
+                        assertComplete();
+                    }
+                    player.closeInventory();
+                }
+                String messages = chat(player);
+                assertFalse(messages.contains("<") || messages.contains("%"), messages);
+            }
+        }
+    }
+
+    private void assertComplete() {
+        String shown = title(player) + "\n" + texts(player);
+        assertFalse(shown.contains("<") || shown.contains("%amount") || shown.contains("menu."), shown);
+    }
+
+    /** All names and descriptions in the open menu. */
+    private static String texts(PlayerMock of) {
+        StringBuilder text = new StringBuilder();
+        for (ItemStack item : menu(of).getContents()) {
+            if (item == null || item.getType() == Material.BLACK_STAINED_GLASS_PANE) {
+                continue;
+            }
+            text.append(plain(Objects.requireNonNull(item.getItemMeta().displayName()))).append('\n');
+            if (item.lore() != null) {
+                item.lore().forEach(line -> text.append(plain(line)).append('\n'));
+            }
+        }
+        return text.toString();
+    }
+
+    @Test
+    void namesAreNotCursive() {
+        player.performCommand("burpath choose");
+        ItemStack sun = java.util.Arrays.stream(menu(player).getContents())
+                .filter(item -> item != null && item.getType() == Material.SUNFLOWER).findFirst().orElseThrow();
+        assertEquals(net.kyori.adventure.text.format.TextDecoration.State.FALSE,
+                sun.getItemMeta().displayName().decoration(net.kyori.adventure.text.format.TextDecoration.ITALIC));
+        assertNull(menu(player).getItem(0) == null ? null : menu(player).getItem(0).getItemMeta().lore());
+    }
+}

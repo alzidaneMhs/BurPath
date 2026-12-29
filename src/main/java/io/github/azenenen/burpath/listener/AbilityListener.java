@@ -1,0 +1,192 @@
+package io.github.azenenen.burpath.listener;
+
+import com.destroystokyo.paper.event.player.PlayerPostRespawnEvent;
+import io.github.azenenen.burpath.ability.AbilityService;
+import io.github.azenenen.burpath.ability.EffectKeeper;
+import io.github.azenenen.burpath.ability.Lasting;
+import io.github.azenenen.burpath.ability.Trigger;
+import io.papermc.paper.event.player.PlayerItemCooldownEvent;
+import org.bukkit.Material;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
+import org.bukkit.entity.Enemy;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Mob;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityExhaustionEvent;
+import org.bukkit.event.entity.EntityPotionEffectEvent;
+import org.bukkit.event.entity.EntityRegainHealthEvent;
+import org.bukkit.event.entity.EntityRegainHealthEvent.RegainReason;
+import org.bukkit.event.entity.EntityTargetEvent.TargetReason;
+import org.bukkit.event.entity.EntityTargetLivingEntityEvent;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
+import org.bukkit.event.player.PlayerRespawnEvent.RespawnReason;
+import org.bukkit.event.player.PlayerToggleSprintEvent;
+import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.potion.PotionEffect;
+
+/** Turns what happens on the server into abilities. */
+public final class AbilityListener implements Listener {
+
+    /** The cooldown of ender pearls in Minecraft. Longer ones come from other plugins, for example in combat. */
+    private static final int PEARL_COOLDOWN = 20;
+
+    private final JavaPlugin plugin;
+    private final AbilityService abilities;
+
+    public AbilityListener(JavaPlugin plugin, AbilityService abilities) {
+        this.plugin = plugin;
+        this.abilities = abilities;
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onDamage(EntityDamageEvent event) {
+        if (!(event.getEntity() instanceof Player player)) {
+            return;
+        }
+        double left = abilities.damageLeft(player, event.getDamageSource());
+        if (left <= 0) {
+            event.setCancelled(true);
+        } else if (left < 1) {
+            event.setDamage(event.getDamage() * left);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void afterDamage(EntityDamageEvent event) {
+        Entity attacker = event.getDamageSource().getCausingEntity();
+        if (attacker instanceof Player player && event.getEntity() instanceof LivingEntity
+                && !attacker.equals(event.getEntity())) {
+            abilities.markCombat(player);
+        }
+        if (!(event.getEntity() instanceof Player player)) {
+            return;
+        }
+        abilities.markCombat(player);
+        boolean attacked = attacker instanceof LivingEntity && !attacker.equals(player);
+        if (abilities.reactsTo(player, Trigger.DAMAGED) || attacked && abilities.reactsTo(player, Trigger.ATTACKED)) {
+            // The health changes only after this event. Whoever dies from the hit is not saved by an ability.
+            plugin.getServer().getScheduler().runTask(plugin, () -> {
+                abilities.trigger(player, Trigger.DAMAGED, attacker);
+                if (attacked) {
+                    abilities.trigger(player, Trigger.ATTACKED, attacker);
+                }
+            });
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onNotice(EntityTargetLivingEntityEvent event) {
+        // Only creatures that notice somebody on their own. One that was hit knows who did it.
+        if (event.getReason() != TargetReason.CLOSEST_PLAYER || !(event.getTarget() instanceof Player player)
+                || !(event.getEntity() instanceof LivingEntity creature)) {
+            return;
+        }
+        double stealth = abilities.lasting(player, Lasting.Stealth.class).mapToDouble(Lasting.Stealth::amount).max()
+                .orElse(0);
+        AttributeInstance range = creature.getAttribute(Attribute.FOLLOW_RANGE);
+        double noticed = range == null ? Double.MAX_VALUE : range.getValue() * (1 - stealth);
+        if (abilities.isHidden(player)
+                || stealth > 0 && creature.getLocation().distance(player.getLocation()) > noticed) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void afterNotice(EntityTargetLivingEntityEvent event) {
+        if (event.getTarget() instanceof Player player && event.getEntity() instanceof Enemy
+                && !(event.getEntity() instanceof Mob mob && player.equals(mob.getTarget()))
+                && abilities.reactsTo(player, Trigger.TARGETED)) {
+            abilities.trigger(player, Trigger.TARGETED, event.getEntity());
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onSprint(PlayerToggleSprintEvent event) {
+        if (event.isSprinting() && abilities.reactsTo(event.getPlayer(), Trigger.SPRINT)) {
+            abilities.trigger(event.getPlayer(), Trigger.SPRINT, null);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onPotion(EntityPotionEffectEvent event) {
+        PotionEffect effect = event.getNewEffect();
+        // Effects given by plugins, among them the shortened one from here, are what somebody wanted them to be.
+        if (!(event.getEntity() instanceof Player player) || effect == null || effect.isInfinite()
+                || event.getCause() == EntityPotionEffectEvent.Cause.PLUGIN
+                || event.getCause() == EntityPotionEffectEvent.Cause.COMMAND) {
+            return;
+        }
+        double resistance = abilities.lasting(player, Lasting.PotionResistance.class)
+                .filter(entry -> entry.types().contains(effect.getType()))
+                .mapToDouble(Lasting.PotionResistance::amount).max().orElse(0);
+        if (resistance > 0) {
+            event.setCancelled(true);
+            int duration = (int) (effect.getDuration() * (1 - resistance));
+            if (duration > 0) {
+                player.addPotionEffect(effect.withDuration(duration));
+            }
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void afterPotion(EntityPotionEffectEvent event) {
+        if (event.getEntity() instanceof Player player) {
+            abilities.potionChanged(player, event.getModifiedType());
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onExhaustion(EntityExhaustionEvent event) {
+        if (event.getEntity() instanceof Player player) {
+            double saved = abilities.lasting(player, Lasting.HungerReduction.class)
+                    .mapToDouble(Lasting.HungerReduction::amount).max().orElse(0);
+            if (saved > 0) {
+                event.setExhaustion((float) (event.getExhaustion() * (1 - saved)));
+            }
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onHeal(EntityRegainHealthEvent event) {
+        if (event.getEntity() instanceof Player player && event.getRegainReason() == RegainReason.SATIATED) {
+            double more = abilities.lasting(player, Lasting.Regeneration.class)
+                    .mapToDouble(Lasting.Regeneration::amount).max().orElse(0);
+            if (more > 0) {
+                event.setAmount(event.getAmount() * (1 + more));
+            }
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onPearl(PlayerItemCooldownEvent event) {
+        if (event.getType() == Material.ENDER_PEARL && event.getCooldown() <= PEARL_COOLDOWN) {
+            double saved = abilities.lasting(event.getPlayer(), Lasting.PearlCooldown.class)
+                    .mapToDouble(Lasting.PearlCooldown::amount).max().orElse(0);
+            if (saved > 0) {
+                event.setCooldown((int) Math.round(event.getCooldown() * (1 - saved)));
+            }
+        }
+    }
+
+    @EventHandler
+    public void onWorldChange(PlayerChangedWorldEvent event) {
+        abilities.refresh(event.getPlayer());
+    }
+
+    /** Minecraft gives a new body without our effects, both after dying and after leaving the End. */
+    @EventHandler
+    public void onRespawn(PlayerPostRespawnEvent event) {
+        Player player = event.getPlayer();
+        abilities.refresh(player);
+        if (event.getRespawnReason() == RespawnReason.DEATH && !player.isDead()) {
+            // Respawning with full health is normal, and full includes the bonus.
+            player.setHealth(EffectKeeper.maxHealth(player));
+        }
+    }
+}

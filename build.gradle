@@ -1,0 +1,110 @@
+import java.time.Duration
+
+plugins {
+    id 'java'
+}
+
+repositories {
+    mavenCentral()
+    maven {
+        name = 'papermc'
+        url = 'https://repo.papermc.io/repository/maven-public/'
+    }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'enginehub'
+                url = 'https://maven.enginehub.org/repo/'
+            }
+        }
+        filter {
+            includeGroupByRegex 'com\\.sk89q.*'
+        }
+    }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'placeholderapi'
+                url = 'https://repo.extendedclip.com/releases/'
+            }
+        }
+        filter {
+            includeGroup 'me.clip'
+        }
+    }
+}
+
+dependencies {
+    compileOnly "io.papermc.paper:paper-api:${paperApiVersion}"
+    // Optional at runtime. Only the classes in the integration package may use them.
+    compileOnly files('libs/BurEnchant-0.1.0.jar')
+    compileOnly("me.clip:placeholderapi:${placeholderApiVersion}") { transitive = false }
+    compileOnly("com.sk89q.worldguard:worldguard-bukkit:${worldGuardVersion}") { transitive = false }
+    compileOnly("com.sk89q.worldguard:worldguard-core:${worldGuardVersion}") { transitive = false }
+    compileOnly('com.sk89q.worldedit:worldedit-core:7.3.9') { transitive = false }
+    compileOnly('com.sk89q.worldedit:worldedit-bukkit:7.3.9') { transitive = false }
+
+    testImplementation platform("org.junit:junit-bom:${junitVersion}")
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation "io.papermc.paper:paper-api:${paperApiVersion}"
+    testImplementation "org.mockbukkit.mockbukkit:mockbukkit-v1.21:${mockBukkitVersion}"
+    testImplementation files('libs/BurEnchant-0.1.0.jar')
+    testImplementation("me.clip:placeholderapi:${placeholderApiVersion}") { transitive = false }
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testRuntimeOnly "org.xerial:sqlite-jdbc:${sqliteVersion}"
+    // The version MockBukkit brings in does not support Java 25.
+    testRuntimeOnly "net.bytebuddy:byte-buddy:${byteBuddyVersion}"
+}
+
+// Minecraft 1.21.11 servers run on Java 21 or newer.
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.encoding = 'UTF-8'
+    options.compilerArgs.add('-Xlint:all,-processing,-classfile')
+}
+
+processResources {
+    def properties = [version: project.version]
+    inputs.properties(properties)
+    filteringCharset = 'UTF-8'
+    filesMatching('plugin.yml') {
+        expand(properties)
+    }
+}
+
+test {
+    useJUnitPlatform()
+    // MockBukkit skips a test that reaches something it does not simulate. Count that as a failure.
+    afterTest { descriptor, result ->
+        if (result.resultType == TestResult.ResultType.SKIPPED) {
+            throw new GradleException("${descriptor.className}.${descriptor.name} was skipped")
+        }
+    }
+    maxParallelForks = Math.clamp(Runtime.runtime.availableProcessors().intdiv(2), 1, 4)
+    systemProperty 'junit.jupiter.execution.timeout.default', '30s'
+    // Stops tests that hang without reacting to the limit above.
+    timeout = Duration.ofMinutes(3)
+}
+
+// Recompiles the main sources against a newer API to catch removed or changed API early.
+// This is a source check only; it does not replace starting the plugin on a real server.
+def newerApi = configurations.create('compatibilityApi') {
+    canBeConsumed = false
+    attributes {
+        attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, 25)
+        attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage, Usage.JAVA_API))
+    }
+}
+dependencies.add(newerApi.name, 'io.papermc.paper:paper-api:26.4.1.build.89-beta')
+
+tasks.register('apiCompatibility', JavaCompile) {
+    description = 'Compiles the main sources against a newer Paper API.'
+    group = 'verification'
+    source = sourceSets.main.java
+    classpath = newerApi + configurations.compileClasspath.filter { !it.name.startsWith('paper-api') }
+    destinationDirectory = layout.buildDirectory.dir('compatibility')
+}
+
+tasks.named('check') {
+    dependsOn 'apiCompatibility'
+}

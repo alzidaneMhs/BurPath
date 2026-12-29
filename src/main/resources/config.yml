@@ -1,0 +1,68 @@
+# BurPath: general settings.
+# Durations are written as 10s, 2m or 1h. Shares go from 0 to 1, so 0.25 is 25%.
+# "/burpath admin reload" applies changes. If a file has a mistake, nothing changes and the mistake is shown.
+
+selection:
+  # Open the Path selection for players who have not chosen yet.
+  open-on-join: true
+  # Wait this long after joining, so that the player can load the world first.
+  delay: 2s
+
+# BurPath does nothing in these worlds: no abilities, no health, speed or damage rewards.
+disabled-worlds: []
+
+abilities:
+  # IDs from abilities.yml that are off for everybody. "/burpath admin disable <ability>" edits this list.
+  disabled: []
+  # Show a short text above the hotbar when an ability is triggered.
+  activation-messages: true
+  # Show the remaining time if an ability would have been triggered but is not ready yet.
+  cooldown-messages: true
+  # Without giving or taking damage for this long, a player counts as out of combat.
+  combat-time: 10s
+
+balance:
+  # false: no ability can prevent damage completely, for example the fire immunity of the Sun.
+  # The limit below then applies to those abilities as well.
+  allow-immunity: true
+  # The most damage that all abilities of a player together may take away, except for immunities.
+  max-damage-reduction: 0.8
+  # Let abilities such as those of the Echo find players, also through walls.
+  detect-players: false
+  # When the damage comes from another player:
+  pvp:
+    # Multiplied with every damage reduction. 0 turns them off, 1 is the same as against mobs.
+    damage-reduction-multiplier: 0.5
+    # Multiplied with the melee damage bonus from tiers.yml.
+    melee-damage-multiplier: 1.0
+    # Whether a hit by a player can trigger abilities.
+    triggered-abilities: true
+
+melee-damage:
+  # Weaken the bonus if the swing was not fully charged, as Minecraft does with weapon damage.
+  scale-with-charge: true
+  # The bonus is for direct hits by hand, tool or weapon. Add damage causes here to include more, for example
+  # ENTITY_SWEEP_ATTACK or PROJECTILE.
+  additional-causes: []
+
+titles:
+  # Put the title in front of chat messages.
+  chat-prefix: true
+  # short or full, see titles.yml.
+  chat-style: short
+
+presentation:
+  # Turn off all sounds or particles of BurPath, including those of abilities.
+  sounds: true
+  particles: true
+  # Sounds are written as: name volume pitch
+  selection-sound: block.enchantment_table.use 1 1
+  advancement-sound: ui.toast.challenge_complete 0.7 1.2
+  final-sound: entity.ender_dragon.growl 0.5 1.4
+  available-sound: block.note_block.chime 1 1.4
+  # Tell the whole server when somebody reaches the final Tier.
+  announce-final-tier: true
+
+logging:
+  # Write chosen Paths, advancements and changes by administrators to plugins/BurPath/logs/.
+  progression: true

@@ -1,0 +1,14 @@
+# BurPath: other plugins. All of them are optional. Changes need a server restart.
+
+burenchant:
+  enabled: true
+
+akashic:
+  enabled: true
+
+placeholderapi:
+  enabled: true
+
+# Adds the region flag "burpath-abilities". "/rg flag <region> burpath-abilities deny" turns abilities off there.
+worldguard:
+  enabled: true

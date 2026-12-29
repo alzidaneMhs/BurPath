@@ -1,0 +1,10 @@
+# BurPath: where Paths and Tiers are saved. Changes need a server restart.
+
+# Only sqlite in this version.
+type: sqlite
+
+# Inside plugins/BurPath/.
+file: data/burpath.db
+
+# If a player could not be loaded, try again after this time.
+retry-delay: 30s

@@ -1,0 +1,190 @@
+package io.github.azenenen.burpath;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.azenenen.burpath.ability.Ability;
+import io.github.azenenen.burpath.config.Configuration;
+import io.github.azenenen.burpath.path.PathDefinition;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.util.List;
+import java.util.Set;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+class ConfigurationTest extends PluginTestBase {
+
+    @Test
+    void theIncludedFilesHaveNoMistakes() {
+        assertEquals(List.of(), plugin.configuration().reload());
+        assertEquals(Set.of("sun", "tide", "echo", "end", "nether", "wild", "stone", "storm", "frost", "void"),
+                configuration().paths().keySet());
+    }
+
+    @Test
+    void everyPathGetsSomethingNewAtEveryTier() {
+        Configuration configuration = configuration();
+        for (PathDefinition path : configuration.paths().values()) {
+            for (int tier = 0; tier <= 5; tier++) {
+                List<Ability> added = configuration.addedAt(path.id(), tier);
+                assertFalse(added.isEmpty(), path.id() + " " + tier);
+                assertTrue(configuration.unlocked(path.id(), tier).containsAll(added), path.id() + " " + tier);
+            }
+            for (int tier = 4; tier <= 5; tier++) {
+                assertTrue(plain(path.title(tier).full()).contains("Beyonder"));
+                assertTrue(plain(path.title(tier).brief()).contains("Beyonder"));
+            }
+        }
+    }
+
+    @Test
+    void replacedAbilitiesAreWeakerOnesOfTheSamePath() {
+        for (Ability ability : configuration().abilities().values()) {
+            for (String id : ability.replaces()) {
+                Ability replaced = configuration().abilities().get(id);
+                assertEquals(ability.path(), replaced.path(), ability.id());
+                assertTrue(replaced.tier() < ability.tier(), ability.id());
+            }
+        }
+    }
+
+    @Test
+    void descriptionsAreComplete() {
+        for (Ability ability : configuration().abilities().values()) {
+            assertFalse(ability.description().isBlank(), ability.id());
+            assertFalse(ability.description().contains("%amount"), ability.id() + ": " + ability.description());
+        }
+        assertEquals("Fire, lava and hot blocks hurt 25% less.",
+                configuration().abilities().get("sun-ember-skin").description());
+        assertEquals("You break blocks 12% faster and have 1 more armor.",
+                configuration().abilities().get("stone-deep-miner").description());
+    }
+
+    /** Every mistake is found and named, and nothing of the new configuration is used. */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "tiers.yml     | level: 150              | level: 50            | tiers.2.level",
+        "tiers.yml     | level: 150              | level: many          | tiers.2.level",
+        "tiers.yml     | max-health: 5           | max-health: -5       | tiers.4.max-health",
+        "tiers.yml     | max-tier: 5             | max-tier: 9          | max-tier",
+        "tiers.yml     | level-rule: at-least    | level-rule: maybe    | level-rule",
+        "tiers.yml     | consume-levels: false   | consume-level: false | consume-level",
+        "paths.yml     | icon: SUNFLOWER         | icon: SUN            | sun.icon",
+        "paths.yml     | color: '#FFB627'        | color: yellowish     | sun.color",
+        "paths.yml     | name: Path of the Sun   | title: Sun           | sun.name",
+        "titles.yml    | Solar Beyonder, short   | Solar Lord, short    | sun.4",
+        "titles.yml    | short: Riftbound Beyonder | short: Riftbound   | end.4",
+        "abilities.yml | path: sun               | path: moon           | sun-ember-skin.path",
+        "abilities.yml | type: damage-reduction  | type: laser          | sun-ember-skin.effects",
+        "abilities.yml | campfire]               | campfires]           | damage-types",
+        "abilities.yml | amount: 0.25            | amount: 25           | sun-ember-skin.effects",
+        "abilities.yml | interval: 20s           | interval: soon       | sun-radiant-pulse.interval",
+        "abilities.yml | trigger: targeted       | trigger: bored       | echo-sixth-sense.trigger",
+        "abilities.yml | replaces: [sun-ash-ward] | replaces: [ash]     | sun-flameborn.replaces",
+        "config.yml    | delay: 2s               | delay: x             | selection.delay",
+        "config.yml    | disabled: []            | disabled: [nothing]  | abilities.disabled",
+        "config.yml    | chat-style: short       | chat-style: loud     | titles.chat-style",
+        "config.yml    | sounds: true            | sounds: perhaps      | presentation.sounds",
+        "gui.yml       | confirm: LIME_CONCRETE  | confirm: LIME        | icons.confirm",
+        "messages.yml  | pending: '              | pendin: '            | pendin",
+    })
+    void mistakesAreReportedAndNothingChanges(String file, String from, String to, String place) throws Exception {
+        Configuration before = configuration();
+        change(file, from, to);
+        console("burpath admin reload");
+        assertSame(before, configuration());
+        assertTrue(warnings.stream().anyMatch(line -> line.contains(file) && line.contains(place)),
+                () -> place + " is not in " + warnings);
+    }
+
+    @Test
+    void unreadableFilesAreNotOverwritten() throws Exception {
+        String broken = "tiers: [\n  oops";
+        Files.writeString(file("tiers.yml"), broken);
+        Configuration before = configuration();
+        console("burpath admin reload");
+        assertSame(before, configuration());
+        assertEquals(broken, Files.readString(file("tiers.yml")));
+        assertTrue(warnings.getFirst().contains("tiers.yml"));
+    }
+
+    @Test
+    void afterARestartAMistakeOnlyCostsTheAbilityItIsIn() throws Exception {
+        change("abilities.yml", "campfire]\n      amount: 0.25", "campfire]\n      amount: 25");
+        server.getPluginManager().disablePlugin(plugin);
+        server.getPluginManager().enablePlugin(plugin);
+        settle();
+        assertEquals(1, warnings.size(), warnings.toString());
+        assertFalse(configuration().abilities().containsKey("sun-ember-skin"));
+        // The one that replaces it still works.
+        assertTrue(configuration().abilities().containsKey("sun-ash-ward"));
+    }
+
+    @Test
+    void missingSettingsKeepTheirDefault() throws Exception {
+        Files.writeString(file("config.yml"), "titles:\n  chat-prefix: false\n");
+        assertEquals(List.of(), plugin.configuration().reload());
+        assertFalse(configuration().settings().chatPrefix());
+        assertTrue(configuration().settings().openOnJoin());
+        assertEquals(0.8, configuration().settings().maxReduction());
+    }
+
+    @Test
+    void missingFilesAreCreatedAgain() throws Exception {
+        Files.delete(file("titles.yml"));
+        assertEquals(List.of(), plugin.configuration().reload());
+        assertTrue(Files.exists(file("titles.yml")));
+    }
+
+    @Test
+    void turningAnAbilityOffLastsAndWorksDespiteOtherMistakes() throws Exception {
+        change("gui.yml", "confirm: LIME_CONCRETE", "confirm: LIME");
+        console("burpath admin disable sun-ember-skin");
+        Ability ability = configuration().abilities().get("sun-ember-skin");
+        assertFalse(configuration().isOn(ability));
+        assertTrue(Files.readString(file("config.yml")).contains("- sun-ember-skin"));
+        change("gui.yml", "confirm: LIME", "confirm: LIME_CONCRETE");
+        assertEquals(List.of(), plugin.configuration().reload());
+        assertFalse(configuration().isOn(configuration().abilities().get("sun-ember-skin")));
+        console("burpath admin enable sun-ember-skin");
+        assertEquals(List.of(), plugin.configuration().reload());
+        assertTrue(configuration().isOn(configuration().abilities().get("sun-ember-skin")));
+    }
+
+    @Test
+    void commentsStayWhenAnAbilityIsTurnedOff() throws IOException {
+        console("burpath admin disable sun-ember-skin");
+        String text = Files.readString(file("config.yml"));
+        assertTrue(text.contains("# Wait this long after joining"), text);
+    }
+
+    /** Server owners can change numbers, names and requirements without code. */
+    @Test
+    void anotherPathOnlyNeedsConfiguration() throws Exception {
+        Files.writeString(file("paths.yml"), Files.readString(file("paths.yml"))
+                + "\nmoon:\n  name: Path of the Moon\n  icon: CLOCK\n  description: Quiet light.\n");
+        StringBuilder titles = new StringBuilder("\nmoon:\n");
+        for (int tier = 0; tier <= 5; tier++) {
+            titles.append("  ").append(tier).append(": {full: Lunar Beyonder}\n");
+        }
+        Files.writeString(file("titles.yml"), Files.readString(file("titles.yml")) + titles);
+        Files.writeString(file("abilities.yml"), Files.readString(file("abilities.yml")) + """
+
+                moon-glow:
+                  path: moon
+                  tier: 0
+                  type: passive
+                  name: Glow
+                  description: Everything hurts %amount% less.
+                  effects:
+                    - {type: damage-reduction, damage-types: [magic], amount: 0.5}
+                """);
+        assertEquals(List.of(), plugin.configuration().reload());
+        give(player, "moon", 0);
+        assertEquals(5, hurt(player, org.bukkit.damage.DamageType.MAGIC, null, 10));
+    }
+}

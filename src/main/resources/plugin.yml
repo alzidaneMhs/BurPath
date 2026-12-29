@@ -1,0 +1,50 @@
+name: BurPath
+version: '${version}'
+main: io.github.azenenen.burpath.BurPathPlugin
+api-version: '1.21.11'
+description: Supernatural Paths with six Tiers of permanent abilities.
+softdepend: [BurEnchant, Akashic, PlaceholderAPI, WorldGuard]
+
+commands:
+  burpath:
+    description: BurPath commands.
+    usage: /<command> help
+    aliases: [bp]
+
+permissions:
+  burpath.use:
+    description: Choose a Path, advance and use its abilities.
+    default: true
+  burpath.profile:
+    description: See your own profile.
+    default: true
+  burpath.profile.others:
+    description: See the profiles of other players.
+    default: true
+  burpath.admin.setpath:
+    description: Set the Path of a player.
+    default: op
+  burpath.admin.settier:
+    description: Set the Tier of a player.
+    default: op
+  burpath.admin.reset:
+    description: Reset a player.
+    default: op
+  burpath.admin.abilities:
+    description: Turn abilities on and off for the whole server.
+    default: op
+  burpath.admin.reload:
+    description: Reload the configuration.
+    default: op
+  burpath.admin:
+    description: The administrator menu and every other BurPath permission.
+    default: op
+    children:
+      burpath.use: true
+      burpath.profile: true
+      burpath.profile.others: true
+      burpath.admin.setpath: true
+      burpath.admin.settier: true
+      burpath.admin.reset: true
+      burpath.admin.abilities: true
+      burpath.admin.reload: true

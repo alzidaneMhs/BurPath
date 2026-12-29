@@ -1,0 +1,83 @@
+# BurPath: the title of every Tier. "full" is shown in profiles, "short" in chat unless config.yml says otherwise.
+# The titles of Tier 4 and 5 must contain the word Beyonder. Colors come from the Path; you can also use
+# MiniMessage tags such as <bold> or <gradient:#FFB627:#FF6A00>.
+
+sun:
+  0: {full: Path of the Sun, short: Sun}
+  1: {full: Initiate of the Sun, short: Sun Initiate}
+  2: {full: Sunbearer, short: Sunbearer}
+  3: {full: Radiant Adept, short: Radiant}
+  4: {full: Solar Beyonder, short: Solar Beyonder}
+  5: {full: '<bold>Eternal Solar Beyonder</bold>', short: '<bold>Eternal Beyonder</bold>'}
+
+tide:
+  0: {full: Path of the Tide, short: Tide}
+  1: {full: Tidewader, short: Tidewader}
+  2: {full: Brineborn, short: Brineborn}
+  3: {full: Warden of the Reef, short: Reefwarden}
+  4: {full: Deepwater Beyonder, short: Deepwater Beyonder}
+  5: {full: '<bold>Tidal Beyonder</bold>', short: '<bold>Tidal Beyonder</bold>'}
+
+echo:
+  0: {full: Path of the Echo, short: Echo}
+  1: {full: Hushed Ear, short: Hushed Ear}
+  2: {full: Sculk-Touched, short: Sculk-Touched}
+  3: {full: Reader of Tremors, short: Tremor Reader}
+  4: {full: Resonant Beyonder, short: Resonant Beyonder}
+  5: {full: '<bold>Echo Beyonder</bold>', short: '<bold>Echo Beyonder</bold>'}
+
+end:
+  0: {full: Path of the End, short: End}
+  1: {full: Pearlhand, short: Pearlhand}
+  2: {full: Chorus-Touched, short: Chorus-Touched}
+  3: {full: Rift Stepper, short: Rift Stepper}
+  4: {full: Riftbound Beyonder, short: Riftbound Beyonder}
+  5: {full: '<bold>Ender Beyonder</bold>', short: '<bold>Ender Beyonder</bold>'}
+
+nether:
+  0: {full: Path of the Nether, short: Nether}
+  1: {full: Ashfoot, short: Ashfoot}
+  2: {full: Cinderblood, short: Cinderblood}
+  3: {full: Basalt Reaver, short: Basalt Reaver}
+  4: {full: Infernal Beyonder, short: Infernal Beyonder}
+  5: {full: '<bold>Nether Beyonder</bold>', short: '<bold>Nether Beyonder</bold>'}
+
+wild:
+  0: {full: Path of the Wild, short: Wild}
+  1: {full: Sworn to the Sapling, short: Sapling-Sworn}
+  2: {full: Mossheart, short: Mossheart}
+  3: {full: Keeper of the Grove, short: Grovekeeper}
+  4: {full: Verdant Beyonder, short: Verdant Beyonder}
+  5: {full: '<bold>Wild Beyonder</bold>', short: '<bold>Wild Beyonder</bold>'}
+
+stone:
+  0: {full: Path of the Stone, short: Stone}
+  1: {full: Gravelhand, short: Gravelhand}
+  2: {full: Reader of Veins, short: Veinreader}
+  3: {full: Deepslate Adept, short: Deepslate}
+  4: {full: Bedrock Beyonder, short: Bedrock Beyonder}
+  5: {full: '<bold>Stone Beyonder</bold>', short: '<bold>Stone Beyonder</bold>'}
+
+storm:
+  0: {full: Path of the Storm, short: Storm}
+  1: {full: Child of the Breeze, short: Breezeling}
+  2: {full: Gale Runner, short: Gale Runner}
+  3: {full: Skybreaker, short: Skybreaker}
+  4: {full: Tempest Beyonder, short: Tempest Beyonder}
+  5: {full: '<bold>Storm Beyonder</bold>', short: '<bold>Storm Beyonder</bold>'}
+
+frost:
+  0: {full: Path of the Frost, short: Frost}
+  1: {full: Snowstrider, short: Snowstrider}
+  2: {full: Rimebound, short: Rimebound}
+  3: {full: Warden of Icicles, short: Icewarden}
+  4: {full: Glacial Beyonder, short: Glacial Beyonder}
+  5: {full: '<bold>Frost Beyonder</bold>', short: '<bold>Frost Beyonder</bold>'}
+
+void:
+  0: {full: Path of the Void, short: Void}
+  1: {full: Duskling, short: Duskling}
+  2: {full: Stalker in the Gloom, short: Gloomstalker}
+  3: {full: Umbral Adept, short: Umbral}
+  4: {full: Lightless Beyonder, short: Lightless Beyonder}
+  5: {full: '<bold>Void Beyonder</bold>', short: '<bold>Void Beyonder</bold>'}
