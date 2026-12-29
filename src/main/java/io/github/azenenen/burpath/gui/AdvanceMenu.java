@@ -49,7 +49,7 @@ final class AdvanceMenu extends Menu {
         TierTable tiers = configuration().tiers();
         int required = tiers.tier(next).level();
         boolean ready = services.progression().check(player) == Outcome.DONE;
-        show(4, glowing(item(path, List.of(text("menu.advance.from", "tier", next - 1),
+        show(4, glowing(item(path.tierIcon(next), path.displayName(), List.of(text("menu.advance.from", "tier", next - 1),
                 text("menu.path.tier", "tier", next, "title", path.title(next).full()))), ready));
 
         List<Component> requirement = new ArrayList<>();

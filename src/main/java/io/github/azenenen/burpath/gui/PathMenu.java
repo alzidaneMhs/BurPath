@@ -53,7 +53,10 @@ final class PathMenu extends Menu {
         int tiers = configuration().tiers().maxTier() + 1;
         List<Integer> slots = centered(tiers, 2);
         for (int number = 0; number < tiers; number++) {
-            show(slots.get(number), tierItem(number));
+            show(slots.get(number), tierItem(number, tiers - 1));
+            if (tier >= 0) {
+                mark(slots.get(number) + 9, number, tier);
+            }
         }
         if (back != null) {
             back(36, back);
@@ -64,16 +67,13 @@ final class PathMenu extends Menu {
         }
     }
 
-    private ItemStack tierItem(int number) {
-        GuiIcon icon = number > tier ? GuiIcon.TIER_LOCKED : number == tier ? GuiIcon.TIER_CURRENT
-                : GuiIcon.TIER_REACHED;
+    private ItemStack tierItem(int number, int highest) {
         List<Component> lore = new ArrayList<>();
         if (number > tier && number > 0) {
             lore.add(text("menu.path.level", "level", configuration().tiers().tier(number).level()));
         }
         if (tier >= 0) {
-            lore.add(text(number > tier ? "menu.path.locked" : number == tier ? "menu.path.current"
-                    : "menu.path.reached"));
+            lore.add(tierState(number, tier));
         }
         List<Ability> unlocked = configuration().unlocked(path.id(), Math.max(0, tier));
         for (Ability ability : configuration().abilitiesOf(path.id())) {
@@ -82,9 +82,11 @@ final class PathMenu extends Menu {
                 lore.addAll(abilityLines(ability, number <= tier && !unlocked.contains(ability)));
             }
         }
-        ItemStack item = icon(icon, text("menu.path.tier", "tier", number, "title", path.title(number).full()), lore);
+        ItemStack item = item(path.tierIcon(number),
+                text("menu.path.tier", "tier", number, "title", path.title(number).full()), lore);
         item.setAmount(Math.max(1, number));
-        return glowing(item, number == tier);
+        // Without a Tier of their own, players see what they can become.
+        return glowing(item, number == (tier < 0 ? highest : tier));
     }
 
     private List<Component> abilityLines(Ability ability, boolean replaced) {

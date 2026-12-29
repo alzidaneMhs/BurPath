@@ -9,6 +9,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import net.kyori.adventure.text.Component;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
@@ -98,14 +99,17 @@ final class AdminMenus {
             if (!data.get().hasPath()) {
                 return;
             }
+            // null if it was removed from paths.yml.
+            PathDefinition path = configuration().paths().get(data.get().path());
             int tiers = configuration().tiers().maxTier() + 1;
             List<Integer> slots = centered(tiers, 2);
             for (int number = 0; number < tiers; number++) {
                 int tier = number;
-                ItemStack item = icon(number > data.get().tier() ? GuiIcon.TIER_LOCKED
-                        : number == data.get().tier() ? GuiIcon.TIER_CURRENT : GuiIcon.TIER_REACHED,
-                        text("menu.admin.set-tier", "tier", number));
+                ItemStack item = item(path == null ? Material.PAPER : path.tierIcon(number),
+                        text("menu.admin.set-tier", "tier", number), List.of());
                 item.setAmount(Math.max(1, number));
+                glowing(item, number == data.get().tier());
+                mark(slots.get(number) + 9, number, data.get().tier());
                 button(slots.get(number), "burpath.admin.settier", item, () -> services.admin()
                         .setTier(player, target.getUniqueId(), target.getName(), tier).thenRun(this::update));
             }

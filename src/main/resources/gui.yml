@@ -1,4 +1,4 @@
-# BurPath: items used in the menus. The texts are in messages.yml, the icons of the Paths in paths.yml.
+# BurPath: items used in the menus. The texts are in messages.yml, the icons of the Paths and Tiers in paths.yml.
 # Everything is a normal Minecraft item, so no resource pack is needed.
 
 # Fills empty slots. AIR leaves them empty.
@@ -14,9 +14,10 @@ icons:
   level: EXPERIENCE_BOTTLE
   rewards: GOLDEN_APPLE
   abilities: ENCHANTED_BOOK
-  tier-reached: LIME_STAINED_GLASS_PANE
-  tier-current: YELLOW_STAINED_GLASS_PANE
-  tier-locked: GRAY_STAINED_GLASS_PANE
+  # Below the Tiers of a player.
+  tier-mark-reached: LIME_DYE
+  tier-mark-current: NETHER_STAR
+  tier-mark-locked: GRAY_DYE
   advance-ready: NETHER_STAR
   advance-locked: GRAY_DYE
   advance-finished: BEACON

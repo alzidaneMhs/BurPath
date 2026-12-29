@@ -71,6 +71,16 @@ balance:
 This works immediately, for everybody and after restarts. `/burpath admin enable` undoes it. The administrator
 menu has the same switches.
 
+**Other items for the Tiers in the menus**, `paths.yml`. Six items, for Tier 0 to 5. Without this setting, a Path
+of BurPath uses its normal items and your own Path uses its `icon`:
+
+```yaml
+sun:
+  tier-icons: [TORCH, GLOWSTONE_DUST, FIRE_CHARGE, BLAZE_POWDER, GOLD_BLOCK, TOTEM_OF_UNDYING]
+```
+
+The marks below them, which show the Tiers a player has reached, are `tier-mark-...` in `gui.yml`.
+
 **Add a Path**: add an entry to `paths.yml`, one with the same ID to `titles.yml` with all Tiers from 0 to 5,
 and abilities to `abilities.yml`. The titles of Tier 4 and 5 must contain the word Beyonder.
 

@@ -6,8 +6,11 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.nio.file.Files;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.stream.IntStream;
 import org.bukkit.Material;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryAction;
@@ -125,11 +128,83 @@ class MenuTest extends PluginTestBase {
         give(player, "frost", 3);
         player.performCommand("burpath abilities");
         String shown = texts(player);
-        assertTrue(shown.contains("Your current Tier"), shown);
+        assertTrue(shown.contains("Current Tier"), shown);
         assertTrue(shown.contains("Cold Blood (replaced)"), shown);
         assertTrue(shown.contains("Rime Guard"), shown);
         assertTrue(shown.contains("Needs experience level 400"), shown);
         assertTrue(shown.contains("Cooldown: 30s"), shown);
+    }
+
+    private List<Material> items(int... slots) {
+        return IntStream.of(slots).mapToObj(slot -> menu(player).getItem(slot).getType()).toList();
+    }
+
+    private List<Integer> glowing() {
+        return IntStream.range(0, menu(player).getSize()).filter(slot -> {
+            var meta = menu(player).getItem(slot).getItemMeta();
+            return meta.hasEnchantmentGlintOverride() && meta.getEnchantmentGlintOverride();
+        }).boxed().toList();
+    }
+
+    @Test
+    void whileChoosingEveryTierHasItsOwnItemAndTheLastGlows() {
+        for (var path : configuration().paths().values()) {
+            player.performCommand("burpath choose");
+            click(player, path.name());
+            assertEquals(path.tierIcons(), items(19, 20, 21, 23, 24, 25), path.id());
+            assertEquals(List.of(25), glowing(), path.id());
+            assertEquals(Material.BLACK_STAINED_GLASS_PANE, menu(player).getItem(28).getType());
+            player.closeInventory();
+        }
+    }
+
+    @Test
+    void marksShowWhichTiersAreReached() {
+        PlayerMock other = join("Other");
+        give(player, "sun", 2);
+        give(other, "sun", 2);
+        player.setOp(true);
+        List<Material> marks = List.of(Material.LIME_DYE, Material.LIME_DYE, Material.NETHER_STAR,
+                Material.GRAY_DYE, Material.GRAY_DYE, Material.GRAY_DYE);
+        player.performCommand("burpath abilities");
+        assertEquals(marks, items(28, 29, 30, 32, 33, 34));
+        assertEquals(List.of(21), glowing());
+        player.performCommand("burpath admin");
+        click(player, "Other");
+        assertEquals(configuration().paths().get("sun").tierIcons(), items(19, 20, 21, 23, 24, 25));
+        assertEquals(marks, items(28, 29, 30, 32, 33, 34));
+        assertEquals(List.of(21), glowing());
+        click(player, "Set to Tier 5");
+        assertEquals(List.of(25), glowing());
+        assertEquals(List.of(Material.LIME_DYE, Material.NETHER_STAR), items(33, 34));
+    }
+
+    /** A Path that was removed from the configuration can still be managed. */
+    @Test
+    void administratorsCanManageAPathThatIsGone() throws Exception {
+        PlayerMock other = join("Other");
+        give(other, "sun", 2);
+        // The Sun is the first one in every file.
+        for (String name : List.of("paths.yml", "titles.yml", "abilities.yml")) {
+            String text = Files.readString(file(name));
+            Files.writeString(file(name), text.substring(text.indexOf("\ntide")));
+        }
+        assertEquals(List.of(), plugin.configuration().reload());
+        player.setOp(true);
+        player.performCommand("burpath admin");
+        click(player, "Other");
+        assertEquals(Material.PAPER, menu(player).getItem(19).getType());
+        click(player, "Change the Path");
+        click(player, "Path of the Tide");
+        assertEquals("tide", data(other).path());
+    }
+
+    @Test
+    void theMenuToAdvanceShowsTheNextTier() {
+        give(player, "sun", 0);
+        player.setLevel(100);
+        player.performCommand("burpath progress");
+        assertEquals(List.of(Material.GLOWSTONE_DUST), items(4));
     }
 
     @Test

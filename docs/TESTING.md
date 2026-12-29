@@ -4,7 +4,7 @@ Use a test server, not one that people already play on. If time is short, do par
 
 ## What has been tested so far
 
-160 automated tests run the plugin with its real files and a real database on a simulated server
+168 automated tests run the plugin with its real files and a real database on a simulated server
 (MockBukkit). **BurPath has not been started on a real server yet.** The simulation does not have real physics,
 clients or other plugins, so everything about looks, sounds, feeling and balance is open.
 
@@ -57,7 +57,8 @@ Cooldowns end when the server restarts.
 
 - [ ] Join with a new player. After about two seconds the selection opens, with ten Paths.
 - [ ] Every Path has its own icon. The texts fit on the screen, and nothing looks broken.
-- [ ] Click a Path. You see all Tiers with their abilities. Back works.
+- [ ] Click a Path. Every Tier has its own item that fits the Path, and Tier 5 glows. Pointing at one shows its
+      abilities. Back works.
 - [ ] Choose it and cancel. You still have no Path. Close the menu, `/burpath choose` opens it again.
 - [ ] Choose and confirm. A title, a sound, particles and a message appear.
 - [ ] `/burpath choose` now refuses.
@@ -79,6 +80,8 @@ Cooldowns end when the server restarts.
       more than 20. Other weapons are stronger as well. Arrows are not.
 - [ ] Set `consume-levels: true` in `tiers.yml` and reload. The menu says so before you confirm, and the levels are
       taken once.
+- [ ] `/burpath abilities`: below each Tier is a mark. Green is reached, the star is your Tier, gray is not
+      reached yet.
 
 ## 4. Abilities
 

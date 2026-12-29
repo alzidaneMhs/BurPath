@@ -37,6 +37,8 @@ public final class ConfigurationLoader {
     private static final Pattern ID = Pattern.compile("[a-z0-9_-]{1,64}");
     /** As many as fit into the selection menu. */
     private static final int MOST_PATHS = 28;
+    /** Settings of gui.yml that have no use any more. Files that still have them are fine. */
+    private static final List<String> OLD_ICONS = List.of("tier-reached", "tier-current", "tier-locked");
 
     /** @param problems empty if everything is fine */
     public record Result(Configuration configuration, List<Problem> problems) {
@@ -117,6 +119,7 @@ public final class ConfigurationLoader {
         for (GuiIcon icon : GuiIcon.values()) {
             icons.put(icon, item(iconNode, icon.key(), Material.PAPER));
         }
+        OLD_ICONS.forEach(iconNode::has);
         iconNode.reportUnknown();
         gui.reportUnknown();
         return new Result(new Configuration(settings, disabled, tiers, paths, abilities, messages, filler,
@@ -154,6 +157,7 @@ public final class ConfigurationLoader {
     private Map<String, PathDefinition> paths(List<Problem> problems) {
         Node root = new Node(file("paths.yml", problems), "paths.yml", "", problems);
         Node titles = new Node(file("titles.yml", problems), "titles.yml", "", problems);
+        YamlConfiguration included = included("paths.yml");
         Map<String, PathDefinition> paths = new LinkedHashMap<>();
         for (String id : root.keys()) {
             Node node = root.child(id);
@@ -169,8 +173,9 @@ public final class ConfigurationLoader {
             }
             NamespacedKey model = node.has("item-model")
                     ? node.find("item-model", NamespacedKey::fromString, "a model such as mypack:sun") : null;
-            paths.put(id, new PathDefinition(id, name, color, item(node, "icon", Material.PAPER), model,
-                    node.text("theme", ""), node.text("description", ""),
+            Material icon = item(node, "icon", Material.PAPER);
+            paths.put(id, new PathDefinition(id, name, color, icon, model,
+                    tierIcons(node, included.getStringList(id + ".tier-icons"), icon), node.text("theme", ""), node.text("description", ""),
                     node.has("particle") ? node.find("particle", lookup::particle,
                             "a particle without further settings") : null,
                     node.number("melee-multiplier", 1, 0, 10), node.flag("selectable", true),
@@ -185,6 +190,30 @@ public final class ConfigurationLoader {
             root.problem("", "can have at most " + MOST_PATHS + " selectable Paths");
         }
         return paths;
+    }
+
+    /**
+     * One item for every Tier.
+     *
+     * @param included used if the setting is missing, as it is in files of earlier versions
+     * @param icon     used for the rest
+     */
+    private List<Material> tierIcons(Node node, List<String> included, Material icon) {
+        boolean own = node.has("tier-icons");
+        List<String> names = own ? node.texts("tier-icons") : included;
+        if (own && names.size() != TierTable.HIGHEST + 1) {
+            node.problem("tier-icons", "needs " + (TierTable.HIGHEST + 1) + " items, one for every Tier from 0 to "
+                    + TierTable.HIGHEST);
+        }
+        List<Material> icons = new ArrayList<>();
+        for (int tier = 0; tier <= TierTable.HIGHEST; tier++) {
+            Material found = tier < names.size() ? lookup.item(names.get(tier)) : icon;
+            if (found == null) {
+                node.problem("tier-icons", "\"" + names.get(tier) + "\" is not an item");
+            }
+            icons.add(found == null ? icon : found);
+        }
+        return List.copyOf(icons);
     }
 
     private static List<Title> titles(Node node, String pathName, TextColor color) {

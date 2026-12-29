@@ -163,6 +163,16 @@ abstract class Menu implements InventoryHolder {
         return item;
     }
 
+    /** Shows whether a Tier is reached, for the slot below it. */
+    protected final void mark(int slot, int number, int tier) {
+        show(slot, icon(number > tier ? GuiIcon.TIER_MARK_LOCKED : number == tier ? GuiIcon.TIER_MARK_CURRENT
+                : GuiIcon.TIER_MARK_REACHED, tierState(number, tier)));
+    }
+
+    protected final Component tierState(int number, int tier) {
+        return text(number > tier ? "menu.path.locked" : number == tier ? "menu.path.current" : "menu.path.reached");
+    }
+
     protected final void back(int slot, Runnable action) {
         button(slot, icon(GuiIcon.BACK, text("menu.common.back")), action);
     }

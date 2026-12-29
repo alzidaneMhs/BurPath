@@ -139,7 +139,7 @@ menu:
     tier: '<white>Tier <tier></white> <dark_gray>·</dark_gray> <title>'
     level: '<gray>Needs experience level <white><level></white>'
     reached: '<green>Reached'
-    current: '<yellow>Your current Tier'
+    current: '<yellow>Current Tier'
     locked: '<gray>Not reached yet'
     ability: '<white><ability></white>'
     ability-off: '<dark_gray><ability> (turned off)'

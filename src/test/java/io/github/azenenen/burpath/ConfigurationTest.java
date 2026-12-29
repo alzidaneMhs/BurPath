@@ -7,11 +7,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.azenenen.burpath.ability.Ability;
 import io.github.azenenen.burpath.config.Configuration;
+import io.github.azenenen.burpath.config.GuiIcon;
 import io.github.azenenen.burpath.path.PathDefinition;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.util.List;
 import java.util.Set;
+import org.bukkit.Material;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -74,6 +76,8 @@ class ConfigurationTest extends PluginTestBase {
         "tiers.yml     | level-rule: at-least    | level-rule: maybe    | level-rule",
         "tiers.yml     | consume-levels: false   | consume-level: false | consume-level",
         "paths.yml     | icon: SUNFLOWER         | icon: SUN            | sun.icon",
+        "paths.yml     | [TORCH,                 | [TORCHES,            | sun.tier-icons",
+        "paths.yml     | [TORCH,                 | [                    | sun.tier-icons",
         "paths.yml     | color: '#FFB627'        | color: yellowish     | sun.color",
         "paths.yml     | name: Path of the Sun   | title: Sun           | sun.name",
         "titles.yml    | Solar Beyonder, short   | Solar Lord, short    | sun.4",
@@ -133,6 +137,28 @@ class ConfigurationTest extends PluginTestBase {
         assertEquals(0.8, configuration().settings().maxReduction());
     }
 
+    /** Servers that already have files of an earlier version get the new icons without changing anything. */
+    @Test
+    void filesFromBeforeTheTierIconsStillWork() throws Exception {
+        var icons = configuration().paths().get("sun").tierIcons();
+        Files.writeString(file("paths.yml"), Files.readString(file("paths.yml")).replaceAll("  tier-icons: .*\n", ""));
+        Files.writeString(file("gui.yml"), Files.readString(file("gui.yml")).replaceAll("  tier-mark-.*\n", "")
+                + "  tier-reached: LIME_STAINED_GLASS_PANE\n  tier-current: YELLOW_STAINED_GLASS_PANE\n"
+                + "  tier-locked: GRAY_STAINED_GLASS_PANE\n");
+        assertEquals(List.of(), plugin.configuration().reload());
+        assertEquals(icons, configuration().paths().get("sun").tierIcons());
+        assertEquals(Material.TORCH, icons.getFirst());
+        assertEquals(Material.LIME_DYE, configuration().icons().get(GuiIcon.TIER_MARK_REACHED));
+    }
+
+    @Test
+    void tierIconsAreSixDifferentItems() {
+        for (PathDefinition path : configuration().paths().values()) {
+            assertEquals(6, Set.copyOf(path.tierIcons()).size(), path.id());
+            assertFalse(path.tierIcons().contains(path.icon()), path.id());
+        }
+    }
+
     @Test
     void missingFilesAreCreatedAgain() throws Exception {
         Files.delete(file("titles.yml"));
@@ -184,6 +210,7 @@ class ConfigurationTest extends PluginTestBase {
                     - {type: damage-reduction, damage-types: [magic], amount: 0.5}
                 """);
         assertEquals(List.of(), plugin.configuration().reload());
+        assertEquals(Set.of(Material.CLOCK), Set.copyOf(configuration().paths().get("moon").tierIcons()));
         give(player, "moon", 0);
         assertEquals(5, hurt(player, org.bukkit.damage.DamageType.MAGIC, null, 10));
     }
