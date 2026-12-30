@@ -3,7 +3,7 @@ version: '${version}'
 main: io.github.azenenen.burpath.BurPathPlugin
 api-version: '1.21.11'
 description: Supernatural Paths with six Tiers of permanent abilities.
-softdepend: [BurEnchant, Akashic, PlaceholderAPI, WorldGuard]
+softdepend: [BurCore, BurEnchant, Akashic, PlaceholderAPI, WorldGuard]
 
 commands:
   burpath:

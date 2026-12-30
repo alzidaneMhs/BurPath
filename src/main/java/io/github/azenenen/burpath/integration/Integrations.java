@@ -5,6 +5,7 @@ import io.github.azenenen.burpath.config.ConfigurationLoader;
 import io.github.azenenen.burpath.config.Node;
 import io.github.azenenen.burpath.config.Problem;
 import io.github.azenenen.burpath.data.PlayerDataService;
+import io.github.azenenen.burpath.progression.ProgressionService;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -53,7 +54,9 @@ public final class Integrations {
     }
 
     /** Connects to the plugins that are enabled by now. */
-    public void enable(Supplier<Configuration> configuration, PlayerDataService data) {
+    public void enable(Supplier<Configuration> configuration, PlayerDataService data,
+                       ProgressionService progression) {
+        connect("BurCore", () -> BurCoreHook.connect(plugin, progression));
         connect("BurEnchant", () -> {
             BooleanSupplier running = BurEnchantHook.connect(plugin.getServer());
             enchantmentRunning = running == null ? enchantmentRunning : running;

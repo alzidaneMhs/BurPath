@@ -143,7 +143,7 @@ public class BurPathPlugin extends JavaPlugin {
         getServer().getScheduler().runTaskTimer(this, new FinalGlow(getServer(), configuration, progression, abilities),
                 FinalGlow.INTERVAL, FinalGlow.INTERVAL);
         getServer().getScheduler().runTaskTimer(this, data::saveGains, SAVE_INTERVAL, SAVE_INTERVAL);
-        integrations.enable(configuration, data);
+        integrations.enable(configuration, data, progression);
 
         // Only after a plugin manager has enabled the plugin while the server was running.
         getServer().getOnlinePlayers().forEach(data::join);

@@ -57,7 +57,7 @@ abilities.
 
 - Paper or Purpur 1.21.11. See [compatibility](docs/COMPATIBILITY.md) for what was checked.
 - Java 21 or newer.
-- Optional: BurEnchant, Akashic, PlaceholderAPI, WorldGuard.
+- Optional: BurCore, BurEnchant, Akashic, PlaceholderAPI, WorldGuard.
 
 ## Documentation
 

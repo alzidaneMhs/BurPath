@@ -54,3 +54,8 @@ public void onAdvance(TierAdvanceEvent event) {
   it before, BurPath does nothing.
 - Experience is counted from `PlayerExpChangeEvent` at the priority `MONITOR`.
 - BurPath teleports with the cause `ENDER_PEARL`. Cancel `PlayerTeleportEvent` to prevent it.
+
+## Together with BurCore
+
+If BurCore is installed, BurPath announces `BurPathApi` in the version 1.0.0 and tells BurCore the Path and Tier of attacker and victim. Other
+plugins can then use both without checking for BurPath themselves. It does not change damage through BurCore.

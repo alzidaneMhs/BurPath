@@ -67,5 +67,5 @@
   - The outline of an ore stayed for some seconds after it was mined.
   - Abilities that make blows hurt less did not work against maces and spears.
   - Protection plugins could not keep abilities from setting animals on fire.
-- Connections to BurEnchant, PlaceholderAPI and WorldGuard; Akashic is recognized.
+- Connections to BurCore, BurEnchant, PlaceholderAPI and WorldGuard; Akashic is recognized.
 - API for other plugins.

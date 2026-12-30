@@ -1,5 +1,9 @@
 # BurPath: other plugins. All of them are optional. Changes need a server restart.
 
+# Tells other plugins which Paths take part in a hit. It does not change any damage.
+burcore:
+  enabled: true
+
 burenchant:
   enabled: true
 

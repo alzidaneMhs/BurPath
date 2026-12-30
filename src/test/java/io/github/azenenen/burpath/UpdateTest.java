@@ -15,7 +15,7 @@ class UpdateTest extends PluginTestBase {
 
     private static final Path EARLIER = Path.of("src/test/resources/earlier");
     private static final List<String> CHANGED = List.of("abilities.yml", "tiers.yml", "config.yml", "gui.yml",
-            "messages.yml", "paths.yml");
+            "messages.yml", "paths.yml", "integrations.yml");
 
     private static String earlier(String name) throws IOException {
         return Files.readString(EARLIER.resolve(name)).replace("\r\n", "\n");

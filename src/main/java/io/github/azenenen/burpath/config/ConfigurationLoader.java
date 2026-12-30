@@ -77,7 +77,8 @@ public final class ConfigurationLoader {
                     "bfd383a5fd183e0e9b55340e1b5a20f169ef4364e462c9c46d5f091aafc79cea",
                     "3b26b5014b4eb13e069350aae779d06f29c7df36bb024795f3aff928924da875",
                     "32f95c099f92252f0101c89205eaf4958e5cc232f7328cc4dc1bc8cecdd02875",
-                    "0d26fc80a175a0dded17be337536a473e6b3e25d16f283b68d60afb4d18a4707"));
+                    "0d26fc80a175a0dded17be337536a473e6b3e25d16f283b68d60afb4d18a4707"),
+            "integrations.yml", Set.of("250ebe517bb7201cff747932aad7c6386ea9f5a3430a6c246753320611dc3aef"));
     private static final Pattern ID = Pattern.compile("[a-z0-9_-]{1,64}");
     /** As many as fit into the selection menu. */
     private static final int MOST_PATHS = 28;

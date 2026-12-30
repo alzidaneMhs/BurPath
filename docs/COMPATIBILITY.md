@@ -13,6 +13,7 @@ not supported.
 
 | Plugin | What BurPath does | Checked |
 |---|---|---|
+| BurCore | Tells other plugins the Path and Tier of both sides of a hit. Changes no damage | With the plugin on a simulated server, in the tests of BurCore |
 | BurEnchant | Damage caused by an enchantment gets no melee bonus | Against its API, not with the plugin |
 | Akashic | Nothing to connect. It is only shown as found in the administrator menu | No |
 | PlaceholderAPI | Adds `%burpath_...%` | The values, not with the plugin |

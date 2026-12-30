@@ -38,6 +38,7 @@ dependencies {
     compileOnly "io.papermc.paper:paper-api:${paperApiVersion}"
     // Optional at runtime. Only the classes in the integration package may use them.
     compileOnly files('libs/BurEnchant-0.1.0.jar')
+    compileOnly files('libs/burcore-api-1.0.0.jar')
     compileOnly("me.clip:placeholderapi:${placeholderApiVersion}") { transitive = false }
     compileOnly("com.sk89q.worldguard:worldguard-bukkit:${worldGuardVersion}") { transitive = false }
     compileOnly("com.sk89q.worldguard:worldguard-core:${worldGuardVersion}") { transitive = false }
