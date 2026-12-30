@@ -7,7 +7,7 @@ introduction:
   - ''
   - '<#C9A6FF><bold>Something in this world has noticed you.</bold>'
   - '<gray>Choose a Path. It gives you abilities at once,'
-  - '<gray>and it grows with your experience level.'
+  - '<gray>and it grows with the experience you collect.'
   - '<gray>Look at all of them first: <white>the choice is permanent.</white>'
   - ''
 # Sent after the introduction. Closing the menu by accident is no problem, this stays in the chat.
@@ -23,10 +23,11 @@ how-to-choose:
 pending: '<prefix><gray>You have no Path yet. Click <white><click:run_command:/burpath choose><hover:show_text:"Open the selection">/burpath choose</hover></click></white>.'
 chosen: '<prefix><gray>You now walk the <path>. Your first ability is <white><ability></white>.'
 chosen-without-ability: '<prefix><gray>You now walk the <path>.'
-# Sent to a player who has just chosen.
+# Sent to a player who has just chosen. <kind> is one of the two texts below "levels".
+next-quest: '<gray>Quest for <white>Tier <tier></white>: <white><quest></white>.'
 next-steps:
-  - '<gray>Abilities work on their own, you do not press anything.'
-  - '<gray>Reach experience level <white><level></white> to advance to <white>Tier <tier></white>.'
+  - '<gray>Your abilities work on their own. They only harm others <white>while you fight</white>.'
+  - '<gray>Reach <kind> <white><level></white> to advance to <white>Tier <tier></white>.'
   - '<green><click:run_command:/burpath><hover:show_text:"Your Path, Tier and rewards">[My profile]</hover></click></green>  <aqua><click:run_command:/burpath abilities><hover:show_text:"What you can do and what comes next">[My abilities]</hover></click></aqua>  <yellow><click:run_command:/burpath guide><hover:show_text:"How Paths, abilities and Tiers work">[Guide]</hover></click></yellow>'
 chosen-title: '<path>'
 chosen-subtitle: '<gray>Your Path begins'
@@ -34,6 +35,8 @@ chosen-subtitle: '<gray>Your Path begins'
 available: '<prefix><white>Tier <tier></white> <gray>is within reach. <white><click:run_command:/burpath progress><hover:show_text:"Show the rewards">Click here</hover></click></white> or use /burpath to advance.'
 advanced: '<prefix><gray>You reached <white>Tier <tier></white> and are now <title><gray>.'
 advanced-ability: '<prefix><gray>New ability: <white><ability></white>'
+# Sent after the line above if the player has to start the ability.
+advanced-active: '<gray>Sneak and press <white><key:key.swapOffhand></white> to use it.'
 advanced-title: '<title>'
 advanced-subtitle: '<gray>Tier <tier>'
 final-announcement: '<prefix><white><player></white> <gray>reached the end of the <path> <gray>and is now <title><gray>.'
@@ -43,7 +46,17 @@ levels-returned: '<prefix><gray>Your <levels> levels were returned.'
 ability:
   activated: '<ability>'
   cooldown: '<gray><ability> is ready in <white><time></white>'
-  sense: '<count> <gray>nearby · closest: <white><name></white>, <distance> m <direction>'
+  # What a Path does to others on its own begins and ends with a fight.
+  fight-begins: '<path> <red>is awake</red>'
+  fight-ends: '<path> <gray>rests'
+  # An ability that the player started did not find anything to do.
+  no-effect: '<gray><ability> has no effect right now'
+  # The same, because nobody is close enough. It does not matter where the player looks.
+  no-target: '<gray><ability>: no creature or player within <white><radius></white> blocks'
+  # Somebody else's ability keeps the player in place.
+  held: '<aqua>You cannot move for <white><time></white>'
+  # <hostile> is how many of them are monsters.
+  sense: '<count> <gray>nearby, <red><hostile></red> hostile · closest: <white><name></white>, <distance> m <direction>'
   warn: '<white><name></white> <gray>is hunting you · <distance> m <direction>'
   directions:
     front: in front of you
@@ -53,12 +66,22 @@ ability:
     above: above you
     below: below you
 
+# What the levels are called that Tiers need. Which of them it is depends on "level-source" in tiers.yml.
+levels:
+  path: Path level
+  minecraft: experience level
+
+# Above the hotbar, after something was done for a quest.
+quest-progress: '<gray><quest>: <white><done></white> / <amount>'
+quest-done: '<prefix><green>Quest finished: <white><quest></white>'
+
 chat-prefix: '<dark_gray>[</dark_gray><title><dark_gray>]</dark_gray> '
 
 # The book of /burpath guide. A page has room for 14 lines of about 20 letters. <tiers> is a list with the line
-# "tier" for every Tier, and <levels> is one of the two texts about levels.
+# "tier" for every Tier, and <levels> is one of the three texts about levels.
 guide:
   tier: 'Tier <tier>: level <level>'
+  levels-path: Every point counts, and dying does not take them away.
   levels-kept: You keep your levels.
   levels-taken: These levels are used up.
   pages:
@@ -73,20 +96,34 @@ guide:
     - |-
       <dark_purple><bold>Abilities</bold></dark_purple>
 
-      They work on their own. You do not press anything.
+      Most work on their own. Some always help you, others start when something happens, for example when you are hurt.
 
-      Some always help you. Others start when something happens, for example when you are hurt, and then need a rest.
+      One is up to you: <dark_red>sneak and press <key:key.swapOffhand></dark_red>.
 
       <dark_green><u><click:run_command:/burpath abilities><hover:show_text:"What you can do and what comes next">My abilities</hover></click></u></dark_green>
+    - |-
+      <dark_purple><bold>Fights</bold></dark_purple>
+
+      Your Path sleeps until you <dark_red>hit somebody</dark_red>, <dark_red>are hit</dark_red>, or reach somebody with <dark_red>sneak + <key:key.swapOffhand></dark_red>.
+
+      Then it harms everybody around you. It rests <time> after the last blow.
     - |-
       <dark_purple><bold>Tiers</bold></dark_purple>
 
       Collect experience:
       <tiers>
 
-      <levels> Then confirm in the menu.
+      <levels>
 
       <dark_green><u><click:run_command:/burpath progress><hover:show_text:"What it needs and gives">My next Tier</hover></click></u></dark_green>
+    - |-
+      <dark_purple><bold>Quests</bold></dark_purple>
+
+      Every Tier also asks you to do something, for example to defeat certain creatures.
+
+      The menu shows how far you are. When you have done it, confirm there.
+
+      <dark_green><u><click:run_command:/burpath progress><hover:show_text:"What you have to do">My quest</hover></click></u></dark_green>
     - |-
       <dark_purple><bold>Commands</bold></dark_purple>
 
@@ -98,8 +135,8 @@ guide:
       Your next Tier
       <dark_green><click:run_command:/burpath guide><hover:show_text:"Click to use it">/burpath guide</hover></click></dark_green>
       This book
-
-      /bp is shorter.
+      <dark_green><click:run_command:/burpath top><hover:show_text:"Click to use it">/burpath top</hover></click></dark_green>
+      Who got furthest
 
 result:
   not-loaded: '<prefix><red>Your data is not loaded yet. Please try again in a moment.'
@@ -109,8 +146,9 @@ result:
   no-path: '<prefix><red>You have not chosen a Path yet. Use /burpath choose.'
   unknown-path: '<prefix><red>This Path does not exist any more. Please tell an administrator.'
   max-tier: '<prefix><gray>You have reached the highest Tier.'
-  level-too-low: '<prefix><red>You need experience level <level> for this.'
-  level-not-exact: '<prefix><red>You need exactly experience level <level> for this.'
+  level-too-low: '<prefix><red>You need <kind> <level> for this.'
+  level-not-exact: '<prefix><red>You need exactly <kind> <level> for this.'
+  quest-open: '<prefix><red>Finish the quest first: <quest>.'
   cancelled: '<prefix><red>This is not possible right now.'
   changed: '<prefix><red>Your Path or Tier has changed in the meantime. Please look again.'
 
@@ -122,6 +160,7 @@ command:
   unknown-player: '<prefix><red>No player named <white><player></white> has been on this server.'
   unknown-path: '<prefix><red>There is no Path <white><path></white>. Paths: <paths>'
   unknown-ability: '<prefix><red>There is no ability <white><ability></white>.'
+  invalid-number: '<prefix><red>This must be a number from 0 to <max>.'
   invalid-tier: '<prefix><red>The Tier must be a number from 0 to <max>.'
   target-no-path: '<prefix><red><player> has not chosen a Path yet. Set one with /burpath admin setpath.'
   profile-none: '<prefix><gray><player> has not chosen a Path yet.'
@@ -130,6 +169,11 @@ command:
     - '<gray>Path: <path>'
     - '<gray>Tier: <white><tier></white>'
     - '<gray>Title: <title>'
+  top-header: '<prefix><gray>Furthest on their Paths:'
+  top-entry: '<dark_gray><rank>.</dark_gray> <white><player></white> <dark_gray>·</dark_gray> <path> <dark_gray>·</dark_gray> <gray>Tier <white><tier></white>'
+  # Shown when the mouse is over an entry. A click opens the profile.
+  top-details: '<gray>Title: <title><newline><gray>Path level: <white><level></white>'
+  top-none: '<prefix><gray>Nobody has chosen a Path yet.'
   help-header: '<prefix><gray>Commands:'
   help-entry: '<white><usage></white> <dark_gray>-</dark_gray> <gray><description>'
   help:
@@ -138,12 +182,15 @@ command:
     profile: See your profile or that of another player
     abilities: See your abilities
     progress: See what the next Tier needs and gives
+    top: See who got furthest
     guide: Read how Paths, abilities and Tiers work
     help: Show this list
     admin: Open the administrator menu
     setpath: Set the Path of a player
     settier: Set the Tier of a player
-    reset: Remove the Path and Tier of a player
+    setlevel: Set the Path level of a player
+    setquest: Set how much of the next quest a player has done
+    reset: Remove the Path, Tier and Path level of a player
     disable: Turn an ability off for everybody
     enable: Turn an ability on again
     reload: Reload the configuration
@@ -151,12 +198,16 @@ command:
 admin:
   path-set: '<prefix><gray>Path of <white><player></white>: <path>'
   tier-set: '<prefix><gray>Tier of <white><player></white>: <white><tier></white>'
+  level-set: '<prefix><gray>Path level of <white><player></white>: <white><level></white>'
+  quest-set: '<prefix><gray><white><player></white> has now done <white><done></white> for the next quest.'
   reset: '<prefix><gray><white><player></white> can now choose a Path again.'
-  reset-confirm: '<prefix><yellow>This removes the Path and Tier of <white><player></white>. To confirm, use <white><command></white> within 30 seconds.'
+  reset-confirm: '<prefix><yellow>This removes the Path, Tier and Path level of <white><player></white>. To confirm, use <white><command></white> within 30 seconds.'
   nothing-to-reset: '<prefix><gray><white><player></white> has no Path.'
   failed: '<prefix><red>This could not be saved, so nothing was changed. See the server log.'
   changed-path: '<prefix><gray>An administrator changed your Path to <path><gray>.'
   changed-tier: '<prefix><gray>An administrator set your Tier to <white><tier></white>.'
+  changed-level: '<prefix><gray>An administrator set your Path level to <white><level></white>.'
+  changed-quest: '<prefix><gray>An administrator changed how much of your quest is done.'
   changed-reset: '<prefix><gray>An administrator reset your Path. You can choose again.'
   ability-off: '<prefix><gray><white><ability></white> is now off for everybody.'
   ability-on: '<prefix><gray><white><ability></white> is now on.'
@@ -188,7 +239,8 @@ menu:
     information: '<#C9A6FF>Choose your Path'
     information-lore:
       - '<gray>Click a Path to see all of its'
-      - '<gray>abilities and titles.'
+      - '<gray>abilities and titles. Some are'
+      - '<gray>strongest early, others late.'
       - ''
       - '<white>You can only choose once.'
     guide: '<yellow>Click to read the guide.'
@@ -198,8 +250,11 @@ menu:
     permanent: '<white>The choice is permanent.'
   path:
     theme: '<gray><theme>'
+    strongest: '<gold>Strongest: <white><strongest></white>'
+    style: '<gold><line>'
     tier: '<white>Tier <tier></white> <dark_gray>·</dark_gray> <title>'
-    level: '<gray>Needs experience level <white><level></white>'
+    level: '<gray>Needs <kind> <white><level></white>'
+    quest: '<gray>Quest: <white><quest></white>'
     reached: '<green>Reached'
     current: '<yellow>Current Tier'
     locked: '<gray>Not reached yet'
@@ -207,6 +262,7 @@ menu:
     ability-off: '<dark_gray><ability> (turned off)'
     ability-replaced: '<dark_gray><ability> (replaced)'
     description: '<gray><line>'
+    active: '<gold>Sneak and press <key:key.swapOffhand>'
     cooldown: '<dark_gray>Cooldown: <time>'
     interval: '<dark_gray>Every <time>'
     ready-in: '<yellow>Ready in <time>'
@@ -224,7 +280,10 @@ menu:
     path: '<gray>Path: <path>'
     tier: '<gray>Tier: <white><tier></white>'
     since: '<gray>Chosen on <white><date></white>'
-    level: '<white>Experience level <level>'
+    level: '<white>Your <kind>: <level>'
+    level-lore:
+      - '<dark_gray>Every experience point counts.'
+      - '<dark_gray>Nothing takes them away.'
     next: '<gray>Tier <tier> needs level <white><required></white>'
     next-exact: '<gray>Tier <tier> needs exactly level <white><required></white>'
     finished: '<gray>You have reached the highest Tier.'
@@ -238,6 +297,7 @@ menu:
     advance-locked: '<gray>Tier <tier>'
     advance-locked-lore: '<gray><missing> more levels. Click to see the rewards.'
     advance-locked-lore-exact: '<gray>You need exactly level <level>. Click to see the rewards.'
+    advance-locked-lore-quest: '<gray>Finish the quest. Click to see the rewards.'
     advance-finished: '<#C9A6FF>The end of the Path'
   reward:
     health: '<gray>+<value> maximum health <dark_gray>(<hearts> ❤)'
@@ -250,19 +310,26 @@ menu:
   advance:
     from: '<gray>Now: <white>Tier <tier></white>'
     rewards: '<white>What you get'
-    requirement: '<white>Requirement'
-    required: '<gray>Experience level: <white><required></white>'
-    required-exact: '<gray>Experience level: exactly <white><required></white>'
+    requirement: '<white>Experience'
+    required: '<gray>Needs <kind> <white><required></white>'
+    required-exact: '<gray>Needs exactly <kind> <white><required></white>'
     yours: '<gray>Yours: <white><level></white>'
     met: '<green>You can advance.'
     not-met: '<red>You cannot advance yet.'
+    level-met: '<green>Reached'
+    level-not-met: '<red>Not reached yet'
     kept: '<gray>Your levels are not used up.'
     taken: '<yellow><levels> of your levels are used up.'
+  quest:
+    title: '<white>Quest for Tier <tier>'
+    progress: '<bar> <gray><done> / <amount>'
+    done: '<green>Finished'
   admin:
     player: '<white><player>'
     player-path: '<gray>Path: <path>'
     player-none: '<gray>No Path yet'
     player-tier: '<gray>Tier: <white><tier></white>'
+    player-level: '<gray>Path level: <white><level></white>'
     player-not-loaded: '<red>The data could not be loaded'
     reload: '<white>Reload the configuration'
     integrations: '<white>Other plugins'
@@ -271,7 +338,7 @@ menu:
     set-tier: '<white>Set to Tier <tier>'
     set-path: '<white>Change the Path'
     reset: '<red>Reset'
-    reset-lore: '<gray>Removes Path and Tier. You are asked once more.'
+    reset-lore: '<gray>Removes Path, Tier and Path level. You are asked once more.'
     reset-question: '<white>Reset <player>?'
     ability: '<white><ability></white>'
     ability-id: '<dark_gray><id>'

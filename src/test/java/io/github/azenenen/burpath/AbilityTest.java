@@ -25,6 +25,8 @@ import org.bukkit.event.entity.EntityPotionEffectEvent;
 import org.bukkit.event.entity.EntityRegainHealthEvent;
 import org.bukkit.event.entity.EntityTargetEvent.TargetReason;
 import org.bukkit.event.entity.EntityTargetLivingEntityEvent;
+import org.bukkit.event.player.PlayerSwapHandItemsEvent;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.junit.jupiter.api.Test;
@@ -103,9 +105,9 @@ class AbilityTest extends PluginTestBase {
     @Test
     void someReductionsDependOnTheAttacker() {
         give(player, "nether", 3);
-        assertEquals(8.5, hurt(player, DamageType.MOB_ATTACK, spawn(Blaze.class, 2), 10), 1e-9);
+        assertEquals(10 * 0.95 * 0.85, hurt(player, DamageType.MOB_ATTACK, spawn(Blaze.class, 2), 10), 1e-9);
         player.setHealth(20);
-        assertEquals(10, hurt(player, DamageType.MOB_ATTACK, spawn(Zombie.class, 2), 10), 1e-9);
+        assertEquals(9.5, hurt(player, DamageType.MOB_ATTACK, spawn(Zombie.class, 2), 10), 1e-9);
     }
 
     @Test
@@ -150,8 +152,8 @@ class AbilityTest extends PluginTestBase {
         Zombie zombie = attack(20, 1);
         assertEquals("Rime Guard", actionBar(player));
         assertNotNull(zombie.getPotionEffect(PotionEffectType.SLOWNESS));
-        assertNull(cow.getPotionEffect(PotionEffectType.SLOWNESS));
-        assertNull(other.getPotionEffect(PotionEffectType.SLOWNESS), "Players are never affected");
+        assertNotNull(cow.getPotionEffect(PotionEffectType.SLOWNESS));
+        assertNull(other.getPotionEffect(PotionEffectType.SLOWNESS), "They only stand there");
 
         zombie.removePotionEffect(PotionEffectType.SLOWNESS);
         attack(zombie, 20, 1);
@@ -164,20 +166,21 @@ class AbilityTest extends PluginTestBase {
         attack(zombie, 20, 1);
         assertNull(zombie.getPotionEffect(PotionEffectType.SLOWNESS));
 
-        ticks(600);
+        ticks(400);
         attack(zombie, 20, 1);
         assertNotNull(zombie.getPotionEffect(PotionEffectType.SLOWNESS));
         assertEquals(List.of("frost-rime-guard", "frost-rime-guard"), activated);
     }
 
     @Test
-    void anAbilityThatReachesNobodyIsNotUsedUp() {
+    void anAbilityThatReachesNobodyIsNotUsedUp() throws Exception {
+        configure("config.yml", "area-abilities: true", "area-abilities: false");
         give(player, "frost", 3);
         actionBar(player);
         PlayerMock other = join("Other");
         hurt(player, DamageType.PLAYER_ATTACK, other, 1);
         ticks(1);
-        assertEquals("", actionBar(player));
+        assertEquals("Path of the Frost is awake", actionBar(player));
         assertNotNull(attack(20, 1).getPotionEffect(PotionEffectType.SLOWNESS));
     }
 
@@ -260,7 +263,7 @@ class AbilityTest extends PluginTestBase {
         give(player, "storm", 4);
         assertEquals(1, player.getPotionEffect(PotionEffectType.SPEED).getAmplifier());
         simulate(player).simulateSprint(true);
-        assertEquals(2, player.getPotionEffect(PotionEffectType.SPEED).getAmplifier());
+        assertEquals(3, player.getPotionEffect(PotionEffectType.SPEED).getAmplifier());
         // The simulated server forgets weaker effects, so this also shows that the permanent one is repaired.
         player.removePotionEffect(PotionEffectType.SPEED);
         ticks(12);
@@ -306,20 +309,23 @@ class AbilityTest extends PluginTestBase {
     }
 
     @Test
-    void theEchoFeelsCreaturesButNoPlayers() throws Exception {
+    void theEchoFeelsCreaturesAndPlayers() throws Exception {
         give(player, "echo", 3);
         spawn(Cow.class, 9);
-        join("Other");
-        Zombie zombie = spawn(Zombie.class, 4);
+        PlayerMock other = join("Other");
+        spawn(Zombie.class, 4);
         spawn(Zombie.class, 30);
         actionBar(player);
-        ticks(12 * 20 + 20);
+        ticks(10 * 20 + 20);
+        assertTrue(actionBar(player).startsWith("3 nearby, 1 hostile · closest: Other"));
+        other.setSneaking(true);
+        ticks(10 * 20 + 20);
         // The simulated creatures have no names.
-        assertEquals("2 nearby · closest: entity, 4 m to your left", actionBar(player));
-        zombie.remove();
-        configure("config.yml", "detect-players: false", "detect-players: true");
-        ticks(12 * 20 + 20);
-        assertTrue(actionBar(player).startsWith("2 nearby · closest: Other"));
+        assertEquals("2 nearby, 1 hostile · closest: entity, 4 m to your left", actionBar(player));
+        other.setSneaking(false);
+        configure("config.yml", "detect-players: true", "detect-players: false");
+        ticks(10 * 20 + 20);
+        assertEquals("2 nearby, 1 hostile · closest: entity, 4 m to your left", actionBar(player));
     }
 
     @Test
@@ -336,10 +342,11 @@ class AbilityTest extends PluginTestBase {
         give(player, "sun", 5);
         Zombie zombie = spawn(Zombie.class, 5);
         Cow cow = spawn(Cow.class, 5);
-        ticks(12 * 20 + 20);
+        fight(zombie, 8 * 20 + 20);
         assertNotNull(zombie.getPotionEffect(PotionEffectType.GLOWING));
         assertTrue(zombie.getFireTicks() > 0);
-        assertNull(cow.getPotionEffect(PotionEffectType.GLOWING));
+        assertNotNull(cow.getPotionEffect(PotionEffectType.GLOWING));
+        assertTrue(cow.getFireTicks() > 0);
     }
 
     // Stealth
@@ -365,6 +372,7 @@ class AbilityTest extends PluginTestBase {
         zombie.setTarget(player);
         attack(zombie, 12, 6);
         assertNull(zombie.getTarget());
+        assertNotNull(player.getPotionEffect(PotionEffectType.INVISIBILITY), "For players");
         assertFalse(isNoticed(zombie, TargetReason.CLOSEST_PLAYER));
         ticks(80);
         assertTrue(isNoticed(zombie, TargetReason.CLOSEST_PLAYER));
@@ -425,6 +433,7 @@ class AbilityTest extends PluginTestBase {
                 attack(10, 6);
                 simulate(player).simulateSprint(true);
                 simulate(player).simulateSneak(true);
+                new PlayerSwapHandItemsEvent(player, ItemStack.empty(), ItemStack.empty()).callEvent();
                 ticks(21 * 20);
                 simulate(player).simulateSneak(false);
                 simulate(player).simulateSprint(false);

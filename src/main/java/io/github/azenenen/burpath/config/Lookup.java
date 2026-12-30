@@ -5,6 +5,7 @@ import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
 import java.util.Locale;
 import java.util.Set;
+import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Keyed;
 import org.bukkit.Material;
@@ -54,6 +55,11 @@ public final class Lookup {
     public Set<DamageType> damageTypes(String name) {
         NamespacedKey tag = tag(name);
         return tag == null ? single(find(RegistryKey.DAMAGE_TYPE, name)) : platform.damageTag(tag);
+    }
+
+    /** A color such as #FFB627, or {@code null}. Adventure would also take shorter ones and make them something else. */
+    public static TextColor color(String name) {
+        return name.length() == 7 ? TextColor.fromHexString(name) : null;
     }
 
     public Set<Biome> biomes(String name) {

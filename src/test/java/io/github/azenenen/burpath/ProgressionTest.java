@@ -39,19 +39,18 @@ class ProgressionTest extends PluginTestBase {
     @Test
     void everyTierNeedsItsLevelAndGivesItsRewards() {
         give(player, "sun", 0);
-        int[] levels = {100, 150, 200, 300, 400};
+        int[] levels = {100, 200, 300, 400, 500};
         double[] health = {21, 23, 25, 30, 32};
         assertEquals(20, maxHealth(player));
         for (int tier = 1; tier <= 5; tier++) {
-            player.setLevel(levels[tier - 1] - 1);
-            player.performCommand("burpath progress");
-            assertThrows(AssertionError.class, () -> click(player, "Confirm"));
+            prepare(player);
+            pathLevel(player, levels[tier - 1] - 1);
+            assertThrows(AssertionError.class, this::advance);
             assertEquals(tier - 1, data(player).tier());
-            player.setLevel(levels[tier - 1]);
+            pathLevel(player, levels[tier - 1]);
             advance();
             assertEquals(tier, data(player).tier());
             assertEquals(health[tier - 1], maxHealth(player));
-            assertEquals(levels[tier - 1], player.getLevel(), "Levels are not used up");
         }
         assertEquals(1.05, attribute(player, Attribute.BLOCK_BREAK_SPEED), 1e-9);
         assertTrue(run(player, "burpath progress").contains("highest Tier"));
@@ -61,17 +60,19 @@ class ProgressionTest extends PluginTestBase {
     void rewardsAreNotHealing() {
         give(player, "sun", 0);
         player.setHealth(7);
-        player.setLevel(300);
+        prepare(player);
         advance();
+        prepare(player);
         advance();
         assertEquals(23, maxHealth(player));
         assertEquals(7, player.getHealth());
     }
 
     @Test
-    void impatientClicksAdvanceOnlyOnce() {
+    void impatientClicksAdvanceOnlyOnce() throws Exception {
+        configure("tiers.yml", "quests: true", "quests: false");
         give(player, "stone", 0);
-        player.setLevel(1000);
+        pathLevel(player, 1000);
         player.performCommand("burpath progress");
         // Everything in the same tick, before anything is saved.
         for (int i = 0; i < 5; i++) {
@@ -85,6 +86,7 @@ class ProgressionTest extends PluginTestBase {
     /** The storage decides, not what the player had when they clicked. */
     @Test
     void anAdministratorCanBeFasterThanAClick() throws Exception {
+        useMinecraftLevels();
         configure("tiers.yml", "consume-levels: false", "consume-levels: true");
         give(player, "stone", 0);
         player.setLevel(1000);
@@ -101,6 +103,7 @@ class ProgressionTest extends PluginTestBase {
 
     @Test
     void levelsAreOnlyUsedUpIfConfigured() throws Exception {
+        useMinecraftLevels();
         configure("tiers.yml", "consume-levels: false", "consume-levels: true");
         give(player, "stone", 0);
         player.setLevel(130);
@@ -113,6 +116,7 @@ class ProgressionTest extends PluginTestBase {
 
     @Test
     void levelsComeBackIfSavingFails() throws Exception {
+        useMinecraftLevels();
         configure("tiers.yml", "consume-levels: false", "consume-levels: true");
         give(player, "stone", 0);
         player.setLevel(130);
@@ -129,6 +133,7 @@ class ProgressionTest extends PluginTestBase {
 
     @Test
     void anExactLevelCanBeRequired() throws Exception {
+        useMinecraftLevels();
         configure("tiers.yml", "level-rule: at-least", "level-rule: exact");
         give(player, "stone", 0);
         player.setLevel(101);
@@ -139,7 +144,8 @@ class ProgressionTest extends PluginTestBase {
     }
 
     @Test
-    void playersAreToldOnceWhenTheyCanAdvance() {
+    void playersAreToldOnceWhenTheyCanAdvance() throws Exception {
+        useMinecraftLevels();
         give(player, "stone", 0);
         chat(player);
         player.setLevel(100);
@@ -237,6 +243,26 @@ class ProgressionTest extends PluginTestBase {
         assertEquals(4, player.getPotionEffect(PotionEffectType.SPEED).getAmplifier(), "It is not ours to remove");
     }
 
+    /** Whoever drank a potion before entering such a world would have kept the Speed of the Path there. */
+    @Test
+    void speedBelowAStrongerPotionIsTakenAsWell() throws Exception {
+        give(player, "stone", 5);
+        player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 60, 3));
+        assertTrue(player.getPotionEffect(PotionEffectType.SPEED).getHiddenPotionEffect().isInfinite());
+        configure("config.yml", "disabled-worlds: []", "disabled-worlds: [world]");
+        PotionEffect left = player.getPotionEffect(PotionEffectType.SPEED);
+        assertEquals(3, left.getAmplifier(), "The potion is not ours to remove");
+        assertNull(left.getHiddenPotionEffect());
+        ticks(80);
+        assertNull(player.getPotionEffect(PotionEffectType.SPEED));
+
+        configure("config.yml", "disabled-worlds: [world]", "disabled-worlds: []");
+        player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 60, 3));
+        leave(player);
+        ticks(80);
+        assertNull(player.getPotionEffect(PotionEffectType.SPEED), "Nothing may stay without the plugin");
+    }
+
     @Test
     void speedCanBeWeakerOrOff() throws Exception {
         give(player, "stone", 2);
@@ -277,7 +303,7 @@ class ProgressionTest extends PluginTestBase {
                 event.setCancelled(true);
             }
         }, MockBukkit.createMockPlugin("Other"));
-        player.setLevel(100);
+        prepare(player);
         advance();
         assertEquals(List.of(1), asked);
         assertEquals(0, data(player).tier());
@@ -313,7 +339,7 @@ class ProgressionTest extends PluginTestBase {
         var other = join("Witness");
         give(player, "sun", 4);
         chat(other);
-        player.setLevel(400);
+        prepare(player);
         advance();
         assertTrue(chat(other).contains("Tester reached the end of the Path of the Sun"));
     }

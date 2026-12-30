@@ -5,10 +5,14 @@ import java.util.List;
 /**
  * Requirements and rewards of all Tiers.
  *
+ * @param pathLevels    whether the levels are those of the Path, which only grow, or those of Minecraft
+ * @param exactLevel    only with the levels of Minecraft
+ * @param consumeLevels only with the levels of Minecraft
+ * @param quests        whether the quest of a Tier has to be done
  * @param tiers starts with Tier 1 and always has every Tier up to {@link #HIGHEST}
  */
-public record TierTable(int maxTier, boolean exactLevel, boolean consumeLevels, boolean confirmation,
-                        List<Tier> tiers) {
+public record TierTable(int maxTier, boolean pathLevels, boolean exactLevel, boolean consumeLevels, boolean quests,
+                        boolean confirmation, List<Tier> tiers) {
 
     public static final int HIGHEST = 5;
 
@@ -18,6 +22,12 @@ public record TierTable(int maxTier, boolean exactLevel, boolean consumeLevels, 
 
     public Tier tier(int number) {
         return tiers.get(number - 1);
+    }
+
+    /** The experience points on the Path that somebody at a saved Tier must have collected at least. */
+    public long points(int savedTier) {
+        int tier = Math.clamp(savedTier, 0, HIGHEST);
+        return tier == 0 ? 0 : Experience.points(tier(tier).level());
     }
 
     /** The Tier that counts for a saved one, which can be too high after the limit was lowered. */

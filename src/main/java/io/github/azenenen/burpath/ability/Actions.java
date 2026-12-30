@@ -7,10 +7,13 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import net.kyori.adventure.text.Component;
+import org.bukkit.Color;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.Particle;
-import org.bukkit.Tag;
+import org.bukkit.World;
+import org.bukkit.block.Block;
 import org.bukkit.entity.Animals;
 import org.bukkit.entity.Enemy;
 import org.bukkit.entity.LivingEntity;
@@ -18,12 +21,13 @@ import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerTeleportEvent.TeleportCause;
 import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Vector;
 
 /** The actions that abilities.yml can use. */
 public final class Actions {
 
-    private static final int MOST_MARKED = 16;
+    private static final int MOST_MARKED = 24;
 
     private Actions() {
     }
@@ -50,10 +54,77 @@ public final class Actions {
     }
 
     /**
+     * Throws the player in the direction they look, but never into the ground.
+     *
+     * @param flat whether it goes straight ahead, however high the player looks
+     * @param up   whether it goes straight up instead
+     */
+    public record Leap(double strength, boolean flat, boolean up) implements Action {
+
+        private static final double LEAST_LIFT = 0.35;
+
+        @Override
+        public boolean run(Context context) {
+            Player player = context.player();
+            if (player.isInsideVehicle()) {
+                return false;
+            }
+            Location view = player.getLocation();
+            if (flat) {
+                view.setPitch(0);
+            }
+            Vector way = up ? new Vector(0, strength, 0) : view.getDirection().multiply(strength);
+            player.setVelocity(way.setY(Math.max(LEAST_LIFT, way.getY())));
+            player.setFallDistance(0);
+            return true;
+        }
+    }
+
+    /** Frees the player from ice, thorns, rock and water. */
+    public record BreakFree() implements Action {
+        @Override
+        public boolean run(Context context) {
+            return context.powers().holds().breakFree(context.player());
+        }
+
+        @Override
+        public boolean breaksFree() {
+            return true;
+        }
+    }
+
+    /**
+     * Calls wolves that go for whoever has set off the ability.
+     *
+     * @param ticks    how long they stay
+     * @param damage   of a bite. Armor makes it less
+     * @param toPlayer the same, for players
+     */
+    public record Pack(int count, int ticks, double damage, double toPlayer, double health) implements Action {
+        @Override
+        public boolean run(Context context) {
+            return context.powers().packs().call(this, context.player(), context.cause());
+        }
+    }
+
+    public record Extinguish() implements Action {
+        @Override
+        public boolean run(Context context) {
+            boolean burning = context.player().getFireTicks() > 0;
+            if (burning) {
+                context.player().setFireTicks(0);
+            }
+            return burning;
+        }
+    }
+
+    /**
      * Moves the player to a safe place that can be seen from here, away from the attacker if possible. Walls,
      * the world border, unloaded chunks and regions that forbid it are respected.
+     *
+     * @param ahead whether it goes where the player looks instead
      */
-    public record Blink(double distance) implements Action {
+    public record Blink(double distance, boolean ahead) implements Action {
 
         private static final int ATTEMPTS = 40;
         private static final int VERTICAL = 3;
@@ -77,6 +148,11 @@ public final class Actions {
         }
 
         private Location candidate(Context context, Location start, int attempt) {
+            if (ahead) {
+                // As far as possible first, then closer and closer.
+                Vector way = start.getDirection().multiply(distance * (1 - (double) attempt / ATTEMPTS));
+                return way.length() < 2 ? null : near(context, start, start.clone().add(way));
+            }
             ThreadLocalRandom random = ThreadLocalRandom.current();
             Vector away = new Vector(random.nextDouble(-1, 1), 0, random.nextDouble(-1, 1));
             // Try to get away from the attacker first, then take any direction.
@@ -91,14 +167,18 @@ public final class Actions {
                 return null;
             }
             double length = distance * (1 - 0.6 * attempt / ATTEMPTS);
-            Location around = start.clone().add(away.normalize().multiply(length));
+            return near(context, start, start.clone().add(away.normalize().multiply(length)));
+        }
+
+        /** A safe place at, above or below a point, or {@code null}. */
+        private static Location near(Context context, Location start, Location around) {
             if (!around.isChunkLoaded() || !around.getWorld().getWorldBorder().isInside(around)) {
                 return null;
             }
             for (int step = 0; step <= 2 * VERTICAL; step++) {
                 int height = step % 2 == 0 ? step / 2 : -(step + 1) / 2;
                 Location goal = new Location(around.getWorld(), around.getBlockX() + 0.5,
-                        start.getBlockY() + height, around.getBlockZ() + 0.5, start.getYaw(), start.getPitch());
+                        around.getBlockY() + height, around.getBlockZ() + 0.5, start.getYaw(), start.getPitch());
                 if (goal.getY() > goal.getWorld().getMinHeight() && goal.getY() < goal.getWorld().getMaxHeight() - 2
                         && context.platform().isSafe(goal)
                         && context.platform().isClear(context.player().getEyeLocation(), goal.clone().add(0, 1.6, 0))
@@ -122,75 +202,234 @@ public final class Actions {
         }
     }
 
-    /** Affects hostile creatures around the player, and never players, animals or pets. */
-    public record Aura(double radius, boolean undeadOnly, List<PotionEffect> potions, int ignite, int freeze,
-                       double knockback) implements Action {
+    /** Runs another action, but only in the right situation. */
+    public record When(List<Condition> conditions, Action action) implements Action {
         @Override
         public boolean run(Context context) {
-            Player player = context.player();
-            List<LivingEntity> targets = around(player, radius, entity -> entity instanceof Enemy
-                    && !entity.isInvulnerable()
-                    && (!undeadOnly || Tag.ENTITY_TYPES_SENSITIVE_TO_SMITE.isTagged(entity.getType())));
-            for (LivingEntity target : targets) {
-                target.addPotionEffects(potions);
-                if (ignite > 0) {
-                    target.setFireTicks(Math.max(target.getFireTicks(), ignite));
-                }
-                if (freeze > 0) {
-                    target.setFreezeTicks(Math.max(target.getFreezeTicks(), freeze));
-                }
-                Vector way = target.getLocation().toVector().subtract(player.getLocation().toVector()).setY(0);
-                if (knockback > 0 && way.lengthSquared() > 0.01) {
-                    context.platform().push(target, way.normalize(), knockback);
-                }
-            }
-            return !targets.isEmpty();
+            return context.allows(conditions) && action.run(context);
+        }
+
+        @Override
+        public boolean hasOwnText() {
+            return action.hasOwnText();
+        }
+
+        @Override
+        public boolean breaksFree() {
+            return action.breaksFree();
+        }
+
+        @Override
+        public double reach() {
+            return action.reach();
         }
     }
 
-    /** Makes hostile creatures lose the player and not notice them again for a while. */
+    /** Goes on after a moment, if the player still fulfils the conditions then. */
+    public record Later(int delay, List<Condition> conditions, List<Action> actions) implements Action {
+        @Override
+        public boolean run(Context context) {
+            Player player = context.player();
+            context.powers().later(delay, () -> {
+                if (player.isOnline() && !player.isDead() && player.getWorld().equals(context.start().getWorld())
+                        && context.allows(conditions)) {
+                    Action.runAll(actions, context);
+                }
+            });
+            // Whether it was worth it depends on what happened before.
+            return false;
+        }
+    }
+
+    /**
+     * Gives potion effects to friends who are badly hurt, and to the player as well if they are hurt at all.
+     *
+     * @param belowHealth share of the health below which somebody is badly hurt
+     */
+    public record Mend(double radius, double belowHealth, List<PotionEffect> potions) implements Action {
+        @Override
+        public boolean run(Context context) {
+            Player player = context.player();
+            List<LivingEntity> hurt = Powers.around(player, context.place().get(), radius,
+                    entity -> context.powers().isFriend(player, entity)
+                            && Condition.healthShare(entity) < belowHealth);
+            hurt.forEach(this::give);
+            double own = Condition.healthShare(player);
+            if (own < 1) {
+                give(player);
+            }
+            return !hurt.isEmpty() || own < belowHealth;
+        }
+
+        private void give(LivingEntity target) {
+            for (PotionEffect potion : potions) {
+                // Starting it again and again would make it heal faster.
+                if (!target.hasPotionEffect(potion.getType())) {
+                    target.addPotionEffect(potion);
+                }
+            }
+        }
+    }
+
+    /** Lets creatures go for the player instead of others. Those that never fight just look at them. */
+    public record Taunt(double radius) implements Action {
+        @Override
+        public boolean run(Context context) {
+            Player player = context.player();
+            Powers powers = context.powers();
+            List<LivingEntity> found = Powers.around(player, player.getLocation(), radius,
+                    entity -> powers.isEnemy(player, entity, Creatures.ALL, Powers.Rivals.NONE)
+                            && !powers.isCalm(entity, Creatures.ALL));
+            found.forEach(entity -> ((Mob) entity).setTarget(player));
+            return !found.isEmpty();
+        }
+    }
+
+    /** Leaves the player with this much health. Only for a blow that would have killed them. */
+    public record Endure(double health) implements Action {
+        @Override
+        public boolean run(Context context) {
+            Player player = context.player();
+            player.setHealth(Math.min(health, EffectKeeper.maxHealth(player)));
+            return true;
+        }
+    }
+
+    /** Brings the player back to where they last stood safely. */
+    public record Rescue() implements Action {
+        @Override
+        public boolean run(Context context) {
+            return context.powers().ground().rescue(context.player());
+        }
+    }
+
+    /**
+     * Shows certain blocks through walls. Nobody else sees it.
+     *
+     * @param ticks how long they can be seen
+     */
+    public record Ores(double radius, Set<Material> blocks, int ticks) implements Action {
+
+        private static final int MOST_SHOWN = 32;
+
+        @Override
+        public boolean run(Context context) {
+            Player player = context.player();
+            Location center = player.getLocation();
+            World world = center.getWorld();
+            int reach = (int) radius;
+            List<Block> found = new ArrayList<>();
+            for (int x = -reach; x <= reach; x++) {
+                for (int z = -reach; z <= reach; z++) {
+                    // Only what is within the ball, because this is by far the longest search of all abilities.
+                    double left = radius * radius - x * x - z * z;
+                    if (left < 0) {
+                        continue;
+                    }
+                    int high = (int) Math.sqrt(left);
+                    int top = Math.min(world.getMaxHeight() - 1, center.getBlockY() + high);
+                    for (int y = Math.max(world.getMinHeight(), center.getBlockY() - high); y <= top; y++) {
+                        if (blocks.contains(world.getType(center.getBlockX() + x, y, center.getBlockZ() + z))) {
+                            found.add(world.getBlockAt(center.getBlockX() + x, y, center.getBlockZ() + z));
+                        }
+                    }
+                }
+            }
+            found.sort(Comparator.comparingDouble(block -> block.getLocation().distanceSquared(center)));
+            for (Block block : found.subList(0, Math.min(MOST_SHOWN, found.size()))) {
+                context.powers().outlines().show(player, block, color(block.getType()), ticks);
+            }
+            // Looking costs time, so it also waits after finding nothing.
+            return true;
+        }
+
+        private static Color color(Material ore) {
+            String name = ore.name();
+            for (OreColor color : OreColor.values()) {
+                if (name.contains(color.name())) {
+                    return color.color;
+                }
+            }
+            return Color.WHITE;
+        }
+    }
+
+    /** By a part of the name of the block. */
+    private enum OreColor {
+        DIAMOND(0x4AEDD9), EMERALD(0x17DD62), GOLD(0xFDD835), IRON(0xD8AF93), COPPER(0xE77C56), REDSTONE(0xFF2A1A),
+        LAPIS(0x3466E8), COAL(0x5A5A5A), DEBRIS(0xB0705A);
+
+        private final Color color;
+
+        OreColor(int color) {
+            this.color = Color.fromRGB(color);
+        }
+    }
+
+    /** Makes everything that hunts the player lose them and not notice them again for a while. */
     public record Hide(double radius, int ticks) implements Action {
         @Override
         public boolean run(Context context) {
             Player player = context.player();
             context.hide().accept(ticks);
-            for (LivingEntity entity : around(player, radius, entity -> entity instanceof Enemy)) {
-                if (entity instanceof Mob mob && player.equals(mob.getTarget())) {
-                    mob.setTarget(null);
-                }
-            }
+            Powers.around(player, player.getLocation(), radius,
+                    entity -> entity instanceof Mob mob && player.equals(mob.getTarget()))
+                    .forEach(hunter -> ((Mob) hunter).setTarget(null));
             return true;
         }
     }
 
     public enum SenseTarget {
-        HOSTILE, ANIMALS, PLAYERS;
+        /** All of them, as far as config.yml allows it. */
+        CREATURES,
+        HOSTILE,
+        ANIMALS,
+        PLAYERS;
 
-        private boolean matches(Player player, LivingEntity entity) {
+        private boolean matches(Action.Context context, LivingEntity entity) {
+            Player player = context.player();
             return switch (this) {
+                case CREATURES -> entity instanceof Mob mob && switch (context.powers().allowed(Creatures.ALL)) {
+                    case NONE -> false;
+                    case HOSTILE -> Powers.isHostile(player, mob);
+                    case ALL -> true;
+                };
                 case HOSTILE -> entity instanceof Enemy;
                 case ANIMALS -> entity instanceof Animals;
-                case PLAYERS -> entity instanceof Player other && player.canSee(other) && !other.isSneaking()
-                        && !other.isInvisible() && other.getGameMode() != GameMode.SPECTATOR;
+                case PLAYERS -> context.settings().detectPlayers() && entity instanceof Player other
+                        && player.canSee(other) && !other.isSneaking() && !other.isInvisible()
+                        && other.getGameMode() != GameMode.SPECTATOR;
             };
         }
     }
 
-    /** Tells the player what is around. Nobody else sees it. */
-    public record Sense(double radius, Set<SenseTarget> targets, boolean marks) implements Action {
+    /**
+     * Tells the player what is around.
+     *
+     * @param marks whether particles mark it, which nobody else sees
+     * @param glow  how long it glows through walls, in ticks. Everybody sees that
+     */
+    public record Sense(double radius, Set<SenseTarget> targets, boolean marks, int glow) implements Action {
         @Override
         public boolean run(Context context) {
             Player player = context.player();
-            List<LivingEntity> found = around(player, radius, entity -> targets.stream()
-                    .filter(target -> target != SenseTarget.PLAYERS || context.detectPlayers())
-                    .anyMatch(target -> target.matches(player, entity)));
+            // The player's own dog would always be the closest one.
+            List<LivingEntity> found = Powers.around(player, player.getLocation(), radius,
+                    entity -> !context.powers().isCompanion(player, entity)
+                            && targets.stream().anyMatch(target -> target.matches(context, entity)));
             if (found.isEmpty()) {
                 return false;
             }
-            if (marks && context.particles()) {
-                found.stream().limit(MOST_MARKED).forEach(entity -> mark(player, entity));
+            for (LivingEntity entity : found.subList(0, Math.min(MOST_MARKED, found.size()))) {
+                if (marks && context.settings().particles()) {
+                    mark(player, entity);
+                }
+                if (glow > 0) {
+                    entity.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, glow, 0, true, false, false));
+                }
             }
-            player.sendActionBar(describe(context, "ability.sense", found.getFirst(), found.size()));
+            player.sendActionBar(describe(context, "ability.sense", found.getFirst(), found.size(),
+                    found.stream().filter(entity -> entity instanceof Enemy).count()));
             return true;
         }
 
@@ -208,10 +447,10 @@ public final class Actions {
                     || !hunter.getWorld().equals(context.player().getWorld())) {
                 return false;
             }
-            if (context.particles()) {
+            if (context.settings().particles()) {
                 mark(context.player(), hunter);
             }
-            context.player().sendActionBar(describe(context, "ability.warn", hunter, 1));
+            context.player().sendActionBar(describe(context, "ability.warn", hunter, 1, 1));
             return true;
         }
 
@@ -226,10 +465,11 @@ public final class Actions {
                 0.15, 0.15, 0.15, 0.01);
     }
 
-    private static Component describe(Action.Context context, String message, LivingEntity entity, int count) {
+    private static Component describe(Action.Context context, String message, LivingEntity entity, int count,
+                                      long hostile) {
         Location here = context.player().getLocation();
         long distance = Math.round(here.distance(entity.getLocation()));
-        return context.messages().text(message, "count", count, "name", Text.upright(entity.name()),
+        return context.messages().text(message, "count", count, "hostile", hostile, "name", Text.upright(entity.name()),
                 "distance", distance, "direction",
                 context.messages().text("ability.directions." + direction(here, entity.getLocation())));
     }
@@ -249,16 +489,5 @@ public final class Actions {
             case 2 -> "behind";
             default -> "left";
         };
-    }
-
-    /** Living entities in a sphere, nearest first. */
-    private static List<LivingEntity> around(Player player, double radius,
-                                             java.util.function.Predicate<LivingEntity> filter) {
-        Location center = player.getLocation();
-        List<LivingEntity> found = new ArrayList<>(center.getWorld().getNearbyLivingEntities(center, radius,
-                entity -> !entity.equals(player) && !entity.isDead() && !entity.hasMetadata("NPC")
-                        && entity.getLocation().distanceSquared(center) <= radius * radius && filter.test(entity)));
-        found.sort(Comparator.comparingDouble(entity -> entity.getLocation().distanceSquared(center)));
-        return found;
     }
 }

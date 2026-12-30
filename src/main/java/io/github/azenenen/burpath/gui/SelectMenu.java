@@ -44,10 +44,7 @@ final class SelectMenu extends Menu {
     }
 
     private List<Component> lore(PathDefinition path) {
-        List<Component> lore = new ArrayList<>();
-        lore.add(text("menu.path.theme", "theme", path.theme()));
-        lore.add(Component.empty());
-        lore.addAll(description(path.description()));
+        List<Component> lore = about(path);
         lore.add(Component.empty());
         for (Ability ability : configuration().unlocked(path.id(), 0)) {
             lore.add(text("menu.select.first-ability", "ability", ability.name()));

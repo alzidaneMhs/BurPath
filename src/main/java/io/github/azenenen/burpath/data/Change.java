@@ -10,7 +10,7 @@ import java.util.Locale;
 public record Change(Kind kind, String actor) {
 
     public enum Kind {
-        SELECT, ADVANCE, SET_PATH, SET_TIER, RESET;
+        SELECT, ADVANCE, SET_PATH, SET_TIER, SET_LEVEL, SET_QUEST, RESET;
 
         public String id() {
             return name().toLowerCase(Locale.ROOT);

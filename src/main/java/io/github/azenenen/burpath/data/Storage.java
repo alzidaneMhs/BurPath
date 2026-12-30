@@ -13,6 +13,12 @@ public interface Storage extends AutoCloseable {
     /** Saves a player and the history entry together, or neither of them. */
     void save(PlayerData data, Change change) throws SQLException;
 
+    /** Saves players without a history entry, for what changes all the time. All of them or none. */
+    void saveProgress(List<PlayerData> players) throws SQLException;
+
+    /** The players who got furthest, the first one first. */
+    List<PlayerData> top(int limit) throws SQLException;
+
     /** The latest entries first. */
     List<HistoryEntry> history(UUID id, int limit) throws SQLException;
 

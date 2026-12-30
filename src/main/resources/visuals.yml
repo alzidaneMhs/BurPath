@@ -1,0 +1,756 @@
+# BurPath: what Paths and abilities look like. docs/CONFIGURATION.md explains every shape and its settings.
+#
+# Nothing in here changes what an ability does. A shape can be removed, changed or copied to another ability.
+# "particles: false" in config.yml turns all of it off, and "particle-amount" makes it less or more.
+#
+#   cast    around the player when the ability works. For the type "conditional", when it begins to work
+#   hit     at everybody that the ability reaches
+#   charge  around the player each time that the ability comes closer to working, if it has "every" in abilities.yml
+#
+#   shape     sigil, spikes, surge, orbit, wings, pillar,
+#             debris                                        built from "blocks"
+#             ring, burst, helix, dome, fall, streak,
+#             trail, arc, puff, gather                      drawn with "paint"
+#             sound                                         only heard
+#   paint     a particle, a color, two colors that blend, "flash" with a color, or "block" with a block
+#   delay     how much later it begins. 20t are a second
+#   at-start  true if it is where the player was at first, for example before a teleport
+#   follows   true if it goes with the player or the creature
+
+paths:
+  # symbol   in front of the name of the Path in menus and titles
+  # accent   the second color of the name. The first one is in paths.yml
+  # advance  when a player chooses the Path or reaches a Tier
+  # final    when a player reaches the final Tier
+  # fight    when a player begins to fight and the Path wakes up
+  # motes    circle around players at the final Tier. Every entry is one light
+  sun:
+    symbol: '☀'
+    accent: '#FF6A2B'
+    motes: ['#FFE08A #FF8A1F', '#FFF6D8 #FFB627', SMALL_FLAME]
+    advance:
+      - {shape: sigil, blocks: [shroomlight, gold_block], radius: 2.6, rings: 2, rays: 12, spin: 60, duration: 60t}
+      - {shape: helix, paint: FLAME, radius: 1.4, end-radius: 0.5, height: 2.8, strands: 3, turns: 2, duration: 34t, follows: true}
+      - {shape: gather, paint: '#FFD36B', radius: 4, points: 40, duration: 22t}
+      - {shape: pillar, blocks: [shroomlight, yellow_stained_glass], radius: 0.5, height: 12, duration: 26t, delay: 22t}
+      - {shape: burst, paint: FLAME, points: 50, speed: 0.35, delay: 24t}
+    final:
+      - {shape: sigil, blocks: [shroomlight, gold_block], radius: 5, rings: 3, rays: 12, spin: 50, width: 0.12, duration: 120t}
+      - {shape: gather, paint: '#FFE9A8', radius: 7, points: 90, duration: 34t}
+      - {shape: helix, paint: FLAME, radius: 3, end-radius: 0.6, height: 5, strands: 6, turns: 2.5, duration: 40t, follows: true}
+      - {shape: puff, paint: 'flash #FFE3A3', delay: 36t}
+      - {shape: pillar, blocks: [shroomlight, orange_stained_glass], radius: 1.1, height: 28, duration: 60t, delay: 36t}
+      - {shape: debris, blocks: [shroomlight, magma_block, gold_block], radius: 6, count: 20, height: 3.5, bright: true, duration: 26t, delay: 36t}
+      - {shape: burst, paint: FLAME, points: 120, speed: 0.6, ball: true, height: 1.2, delay: 36t}
+      - {shape: ring, paint: '#FFF1C0 #FF6A2B', radius: 9, duration: 12t, size: 2.2, delay: 36t}
+      - {shape: sound, sound: item.totem.use 0.7 1.2, delay: 36t}
+    fight:
+      - {shape: ring, paint: '#FFF1C0 #FF6A2B', from: 1.6, radius: 0.5, height: 1, duration: 8t, follows: true}
+      - {shape: burst, paint: FLAME, points: 20, speed: 0.16, height: 0.3}
+  tide:
+    symbol: '≈'
+    accent: '#63F0E0'
+    motes: ['#7FE3FF #2E9BDA', '#DFFBFF #63F0E0', NAUTILUS]
+    advance:
+      - {shape: sigil, blocks: [sea_lantern, light_blue_concrete], radius: 2.6, rings: 3, rays: 6, spin: 45, duration: 60t}
+      - {shape: helix, paint: '#BFF6FF #2E9BDA', radius: 0.7, end-radius: 1.6, height: 2.8, strands: 4, turns: 1.5, duration: 34t, follows: true}
+      - {shape: gather, paint: '#7FE3FF', radius: 4, points: 40, duration: 22t}
+      - {shape: surge, blocks: [light_blue_stained_glass, blue_stained_glass], radius: 4, height: 1.4, count: 18, duration: 18t, delay: 22t}
+      - {shape: puff, paint: SPLASH, points: 60, spread: 0.8, delay: 22t}
+    final:
+      - {shape: sigil, blocks: [sea_lantern, prismarine_bricks], radius: 5, rings: 3, rays: 8, spin: 40, width: 0.12, duration: 120t}
+      - {shape: gather, paint: '#7FE3FF', radius: 7, points: 90, duration: 34t}
+      - {shape: helix, paint: '#DFFBFF #1C74C4', radius: 3, end-radius: 0.6, height: 5, strands: 6, turns: 2.5, duration: 40t, follows: true}
+      - {shape: puff, paint: 'flash #A8F0FF', delay: 36t}
+      - {shape: pillar, blocks: [sea_lantern, light_blue_stained_glass], radius: 1.1, height: 24, duration: 60t, delay: 36t}
+      - {shape: surge, blocks: [blue_stained_glass, light_blue_stained_glass, cyan_stained_glass], radius: 7, height: 3, count: 28, duration: 24t, delay: 36t}
+      - {shape: surge, blocks: [light_blue_stained_glass, blue_stained_glass], radius: 9, height: 2, count: 30, duration: 24t, delay: 44t}
+      - {shape: fall, paint: FALLING_WATER, radius: 6, height: 6, points: 100, duration: 50t, delay: 36t}
+      - {shape: sound, sound: item.trident.riptide_3 0.8 0.8, delay: 36t}
+    fight:
+      - {shape: ring, paint: '#F0FEFF #2E9BDA', from: 1.6, radius: 0.5, height: 1, duration: 8t, follows: true}
+      - {shape: puff, paint: SPLASH, points: 30, spread: 0.5, height: 0.4}
+  echo:
+    symbol: '◎'
+    accent: '#8CFFF0'
+    motes: ['#8CFFF0 #1FB5A8', '#0E5C55 #04211F', SCULK_CHARGE_POP]
+    advance:
+      - {shape: sigil, blocks: [warped_wart_block, cyan_concrete], radius: 2.6, rings: 3, rays: 4, spin: 0, duration: 60t}
+      - {shape: ring, paint: '#8CFFF0 #0E5C55', radius: 4, duration: 10t}
+      - {shape: ring, paint: '#8CFFF0 #0E5C55', radius: 4, height: 1, duration: 10t, delay: 8t}
+      - {shape: ring, paint: '#8CFFF0 #0E5C55', radius: 4, height: 1.8, duration: 10t, delay: 16t}
+      - {shape: helix, paint: SCULK_SOUL, radius: 1, height: 2.6, strands: 2, turns: 1.5, duration: 30t, follows: true}
+      - {shape: burst, paint: SCULK_SOUL, points: 30, speed: 0.12, height: 1, ball: true, delay: 24t}
+    final:
+      - {shape: sigil, blocks: [warped_wart_block, cyan_concrete], radius: 5, rings: 3, rays: 8, spin: 20, width: 0.12, duration: 120t}
+      - {shape: gather, paint: '#1FB5A8', radius: 7, points: 90, duration: 34t}
+      - {shape: spikes, blocks: [sculk, sculk_catalyst], radius: 4.6, count: 12, height: 2, lean: 25, duration: 84t, delay: 30t}
+      - {shape: puff, paint: 'flash #8CFFF0', delay: 36t}
+      - {shape: dome, paint: '#8CFFF0 #0E5C55', radius: 5, points: 70, duration: 40t, delay: 36t}
+      - {shape: ring, paint: '#D8FFF9 #1FB5A8', radius: 9, duration: 14t, size: 2.2, delay: 36t}
+      - {shape: ring, paint: '#D8FFF9 #1FB5A8', radius: 9, duration: 14t, height: 1.2, size: 2.2, delay: 42t}
+      - {shape: ring, paint: '#D8FFF9 #1FB5A8', radius: 9, duration: 14t, height: 2.2, size: 2.2, delay: 48t}
+      - {shape: sound, sound: entity.warden.sonic_boom 0.7 1.2, delay: 36t}
+    fight:
+      - {shape: ring, paint: '#D8FFF9 #1FB5A8', from: 1.6, radius: 0.5, height: 1, duration: 8t, follows: true}
+      - {shape: puff, paint: SCULK_CHARGE_POP, points: 18, spread: 0.5, speed: 0.04}
+  end:
+    symbol: '✧'
+    accent: '#FF9CF5'
+    motes: ['#E9C2FF #B45CFF', '#FF9CF5 #5B1FA0', REVERSE_PORTAL]
+    advance:
+      - {shape: sigil, blocks: [purple_concrete, magenta_concrete], radius: 2.6, rings: 1, corners: 6, spin: 50, duration: 60t}
+      - {shape: gather, paint: '#C98BFF', radius: 4, points: 50, duration: 22t}
+      - {shape: helix, paint: '#F0D6FF #7A2FD0', radius: 1.4, end-radius: 0.4, height: 2.8, strands: 3, turns: -2, duration: 34t, follows: true}
+      - {shape: debris, blocks: [purple_stained_glass, crying_obsidian], radius: 3, count: 12, height: 2, bright: true, delay: 24t}
+      - {shape: burst, paint: REVERSE_PORTAL, points: 60, speed: 0.25, ball: true, height: 1, delay: 24t}
+    final:
+      - {shape: sigil, blocks: [purple_concrete, magenta_concrete], radius: 5, rings: 2, corners: 6, spin: 40, width: 0.12, duration: 120t}
+      - {shape: gather, paint: '#C98BFF', radius: 7, points: 100, duration: 34t}
+      - {shape: orbit, blocks: [crying_obsidian, purple_stained_glass, end_stone], radius: 3, count: 9, height: 1.6, block-size: 0.55, spin: 170, duration: 110t, follows: true}
+      - {shape: puff, paint: 'flash #D9A6FF', delay: 36t}
+      - {shape: pillar, blocks: [purple_concrete, magenta_stained_glass], radius: 0.9, height: 28, duration: 60t, delay: 36t}
+      - {shape: burst, paint: REVERSE_PORTAL, points: 140, speed: 0.5, ball: true, height: 1.2, delay: 36t}
+      - {shape: ring, paint: '#FFD9FB #7A2FD0', radius: 9, duration: 12t, size: 2.2, delay: 36t}
+      - {shape: sound, sound: block.end_portal.spawn 0.4 1.3, delay: 36t}
+    fight:
+      - {shape: ring, paint: '#F0D6FF #7A2FD0', from: 1.6, radius: 0.5, height: 1, duration: 8t, follows: true}
+      - {shape: burst, paint: REVERSE_PORTAL, points: 24, speed: 0.12, height: 1, ball: true}
+  nether:
+    symbol: '♨'
+    accent: '#FFA03A'
+    motes: ['#FFB35C #E2432A', '#8A1C10 #2A0705', SMALL_FLAME]
+    advance:
+      - {shape: sigil, blocks: [red_concrete, magma_block], radius: 2.6, rings: 2, corners: 5, spin: 45, duration: 60t}
+      - {shape: spikes, blocks: [blackstone, magma_block], radius: 2.8, count: 8, height: 1.3, lean: 25, duration: 40t, delay: 10t}
+      - {shape: helix, paint: FLAME, radius: 1.3, height: 2.6, strands: 3, turns: 1.5, duration: 34t, follows: true}
+      - {shape: gather, paint: '#FF7A33', radius: 4, points: 40, duration: 22t}
+      - {shape: burst, paint: LAVA, points: 24, speed: 0.1, delay: 24t}
+    final:
+      - {shape: sigil, blocks: [red_concrete, magma_block], radius: 5, rings: 3, corners: 5, spin: 35, width: 0.12, duration: 120t}
+      - {shape: spikes, blocks: [blackstone, magma_block, crying_obsidian], radius: 5.4, count: 16, height: 2.8, width: 0.5, lean: -20, duration: 90t, delay: 24t}
+      - {shape: gather, paint: '#FF7A33', radius: 7, points: 90, duration: 34t}
+      - {shape: puff, paint: 'flash #FF9A5C', delay: 36t}
+      - {shape: pillar, blocks: [magma_block, red_stained_glass], radius: 1.1, height: 24, duration: 60t, delay: 36t}
+      - {shape: debris, blocks: [magma_block, blackstone, shroomlight], radius: 7, count: 24, height: 4, bright: true, duration: 28t, delay: 36t}
+      - {shape: burst, paint: SOUL_FIRE_FLAME, points: 100, speed: 0.5, ball: true, height: 1.2, delay: 36t}
+      - {shape: burst, paint: FLAME, points: 100, speed: 0.7, ball: true, height: 1.2, delay: 40t}
+      - {shape: sound, sound: entity.wither.spawn 0.25 1.4, delay: 36t}
+    fight:
+      - {shape: ring, paint: '#FFB35C #8A1C10', from: 1.6, radius: 0.5, height: 1, duration: 8t, follows: true}
+      - {shape: burst, paint: SOUL_FIRE_FLAME, points: 20, speed: 0.14, height: 0.3}
+  wild:
+    symbol: '❀'
+    accent: '#C8F27A'
+    motes: ['#D6FF9E #5DBB3F', '#FFC2E2 #E87BB4', HAPPY_VILLAGER]
+    advance:
+      - {shape: sigil, blocks: [moss_block, lime_concrete], radius: 2.6, rings: 1, corners: 8, skip: 3, spin: 30, duration: 60t}
+      - {shape: spikes, blocks: [mangrove_roots, moss_block], radius: 2.8, count: 8, height: 1.2, lean: 30, duration: 44t, delay: 8t}
+      - {shape: helix, paint: HAPPY_VILLAGER, radius: 1.1, height: 2.6, strands: 2, turns: 1.5, duration: 30t, follows: true}
+      - {shape: gather, paint: '#A8E86A', radius: 4, points: 40, duration: 22t}
+      - {shape: fall, paint: CHERRY_LEAVES, radius: 3.5, height: 4, points: 40, duration: 50t}
+    final:
+      - {shape: sigil, blocks: [moss_block, lime_concrete], radius: 5, rings: 2, corners: 8, skip: 3, spin: 25, width: 0.12, duration: 120t}
+      - {shape: gather, paint: '#C8F27A', radius: 7, points: 90, duration: 34t}
+      - {shape: spikes, blocks: [mangrove_roots, moss_block, oak_log], radius: 3.4, count: 10, height: 2, lean: 25, duration: 90t, delay: 20t}
+      - {shape: spikes, blocks: [flowering_azalea_leaves, azalea_leaves, cherry_leaves], radius: 5.4, count: 16, height: 2.2, width: 0.6, lean: 35, duration: 84t, delay: 30t}
+      - {shape: puff, paint: 'flash #D6FF9E', delay: 36t}
+      - {shape: burst, paint: HAPPY_VILLAGER, points: 80, speed: 0.5, ball: true, height: 1.2, delay: 36t}
+      - {shape: fall, paint: CHERRY_LEAVES, radius: 7, height: 6, points: 120, duration: 80t, delay: 36t}
+      - {shape: ring, paint: '#F0FFC8 #5DBB3F', radius: 9, duration: 14t, size: 2.2, delay: 36t}
+      - {shape: sound, sound: block.beacon.power_select 0.8 1.3, delay: 36t}
+    fight:
+      - {shape: ring, paint: '#F0FFC8 #5DBB3F', from: 1.6, radius: 0.5, height: 1, duration: 8t, follows: true}
+      - {shape: puff, paint: HAPPY_VILLAGER, points: 18, spread: 0.6, height: 1}
+  stone:
+    symbol: '⬢'
+    accent: '#E3D3B0'
+    motes: ['#D5DAE0 #7C858F', '#E3D3B0 #8A7A5C', WAX_OFF]
+    advance:
+      - {shape: sigil, blocks: [chiseled_deepslate, smooth_stone], radius: 2.6, rings: 1, corners: 4, skip: 1, rays: 8, spin: 25, duration: 60t}
+      - {shape: spikes, blocks: [stone, andesite], radius: 2.6, count: 8, height: 1.4, width: 0.6, lean: 25, duration: 44t, delay: 8t}
+      - {shape: orbit, blocks: [cobblestone, cobbled_deepslate], radius: 1.5, count: 5, height: 1.1, spin: 140, duration: 60t, follows: true}
+      - {shape: puff, paint: 'block stone', points: 60, spread: 1, height: 0.2, delay: 8t}
+    final:
+      - {shape: sigil, blocks: [chiseled_deepslate, smooth_stone], radius: 5, rings: 2, corners: 4, skip: 1, rays: 8, spin: 20, width: 0.14, duration: 120t}
+      - {shape: spikes, blocks: [deepslate, tuff, andesite], radius: 5, count: 16, height: 3.2, width: 0.9, lean: -15, duration: 90t, delay: 20t}
+      - {shape: orbit, blocks: [cobblestone, cobbled_deepslate, raw_gold_block], radius: 2.4, count: 9, height: 1.4, block-size: 0.6, spin: 120, duration: 110t, follows: true}
+      - {shape: puff, paint: 'flash #FFF4DC', delay: 36t}
+      - {shape: debris, blocks: [stone, deepslate, raw_gold_block], radius: 7, count: 26, height: 4, block-size: 0.5, duration: 28t, delay: 36t}
+      - {shape: puff, paint: 'block deepslate', points: 150, spread: 2.5, height: 0.3, delay: 36t}
+      - {shape: ring, paint: '#FFF4DC #8A7A5C', radius: 9, duration: 14t, size: 2.2, delay: 36t}
+      - {shape: sound, sound: item.mace.smash_ground_heavy 1 0.6, delay: 36t}
+    fight:
+      - {shape: ring, paint: '#F2F4F7 #7C858F', from: 1.6, radius: 0.5, height: 1, duration: 8t, follows: true}
+      - {shape: puff, paint: 'block stone', points: 30, spread: 0.6, height: 0.2}
+  storm:
+    symbol: '⚡'
+    accent: '#7FD4FF'
+    motes: ['#FFFBD0 #F2E85C', '#C8EEFF #7FD4FF', ELECTRIC_SPARK]
+    advance:
+      - {shape: sigil, blocks: [yellow_concrete, white_concrete], radius: 2.6, rings: 1, corners: 8, skip: 3, spin: 90, duration: 60t}
+      - {shape: helix, paint: ELECTRIC_SPARK, radius: 1.2, height: 2.8, strands: 4, turns: 2, duration: 30t, follows: true}
+      - {shape: gather, paint: '#FFF58A', radius: 4, points: 40, duration: 18t}
+      - {shape: arc, paint: '#FFFFFF #F2E85C', from-sky: true, jag: 0.8, duration: 9t, size: 1.3, delay: 22t}
+      - {shape: burst, paint: ELECTRIC_SPARK, points: 60, speed: 0.6, ball: true, height: 1, delay: 22t}
+    final:
+      - {shape: sigil, blocks: [yellow_concrete, white_concrete], radius: 5, rings: 2, corners: 8, skip: 3, spin: 70, width: 0.12, duration: 120t}
+      - {shape: gather, paint: '#FFF58A', radius: 7, points: 90, duration: 34t}
+      - {shape: ring, paint: CLOUD, from: 5, radius: 3, height: 6, duration: 30t}
+      - {shape: puff, paint: 'flash #FFFFFF', delay: 36t}
+      - {shape: arc, paint: '#FFFFFF #F2E85C', from-sky: true, jag: 1.4, duration: 14t, size: 2, delay: 36t}
+      - {shape: arc, paint: '#FFFFFF #7FD4FF', from-sky: true, jag: 2.4, duration: 14t, size: 1.4, delay: 38t}
+      - {shape: pillar, blocks: [white_concrete, yellow_stained_glass], radius: 0.7, height: 28, duration: 40t, delay: 36t}
+      - {shape: burst, paint: ELECTRIC_SPARK, points: 140, speed: 1, ball: true, height: 1.2, delay: 36t}
+      - {shape: ring, paint: '#FFFFFF #7FD4FF', radius: 9, duration: 9t, size: 2.2, delay: 36t}
+      - {shape: sound, sound: item.trident.thunder 0.7 1.1, delay: 36t}
+    fight:
+      - {shape: ring, paint: '#FFFDE0 #6FB6FF', from: 1.6, radius: 0.5, height: 1, duration: 8t, follows: true}
+      - {shape: puff, paint: ELECTRIC_SPARK, points: 24, spread: 0.6, speed: 0.1, height: 1}
+  frost:
+    symbol: '❄'
+    accent: '#5AA8F0'
+    motes: ['#FFFFFF #A8E3F5', '#CFF3FF #5AA8F0', SNOWFLAKE]
+    advance:
+      - {shape: sigil, blocks: [snow_block, blue_ice], radius: 2.8, rings: 1, rays: 6, twigs: true, spin: 25, duration: 70t}
+      - {shape: spikes, blocks: [blue_ice, packed_ice], radius: 2.9, count: 10, height: 1.4, width: 0.3, lean: 30, duration: 50t, delay: 10t}
+      - {shape: helix, paint: SNOWFLAKE, radius: 1.3, end-radius: 0.6, height: 2.8, strands: 4, turns: 1.5, duration: 34t, follows: true}
+      - {shape: gather, paint: '#CFF3FF', radius: 4, points: 45, duration: 22t}
+      - {shape: burst, paint: SNOWFLAKE, points: 50, speed: 0.3, ball: true, height: 1, delay: 24t}
+    final:
+      - {shape: sigil, blocks: [snow_block, blue_ice], radius: 5.5, rings: 2, rays: 6, twigs: true, spin: 18, width: 0.13, duration: 130t}
+      - {shape: gather, paint: '#CFF3FF', radius: 7, points: 100, duration: 34t}
+      - {shape: spikes, blocks: [blue_ice, packed_ice, ice], radius: 3.4, count: 10, height: 2.2, lean: 28, duration: 96t, delay: 24t}
+      - {shape: spikes, blocks: [packed_ice, blue_ice], radius: 6, count: 18, height: 3.4, width: 0.45, lean: 32, duration: 88t, delay: 36t}
+      - {shape: puff, paint: 'flash #E4F8FF', delay: 36t}
+      - {shape: pillar, blocks: [snow_block, light_blue_stained_glass], radius: 1, height: 26, duration: 60t, delay: 36t}
+      - {shape: burst, paint: SNOWFLAKE, points: 150, speed: 0.6, ball: true, height: 1.2, delay: 36t}
+      - {shape: ring, paint: '#FFFFFF #5AA8F0', radius: 9, duration: 12t, size: 2.2, delay: 36t}
+      - {shape: fall, paint: SNOWFLAKE, radius: 7, height: 6, points: 120, duration: 90t, delay: 36t}
+      - {shape: sound, sound: block.glass.break 1 0.5, delay: 36t}
+      - {shape: sound, sound: block.amethyst_block.resonate 1 0.8, delay: 38t}
+    fight:
+      - {shape: ring, paint: '#FFFFFF #7FD4FF', from: 1.6, radius: 0.5, height: 1, duration: 8t, follows: true}
+      - {shape: puff, paint: SNOWFLAKE, points: 24, spread: 0.6, speed: 0.04, height: 1}
+  void:
+    symbol: '◉'
+    accent: '#C79BFF'
+    motes: ['#C79BFF #2A1245', '#5B2E91 #0A0512', PORTAL]
+    advance:
+      - {shape: sigil, blocks: [crying_obsidian, purple_concrete], radius: 2.6, rings: 2, corners: 3, skip: 1, spin: -45, duration: 60t}
+      - {shape: gather, paint: '#7A5CA8', radius: 5, points: 60, duration: 24t}
+      - {shape: spikes, blocks: [obsidian, crying_obsidian], radius: 2.8, count: 6, height: 1.6, lean: -25, duration: 44t, delay: 8t}
+      - {shape: helix, paint: '#8E5CD6 #0A0512', radius: 1.5, end-radius: 0.3, height: 2.8, strands: 3, turns: -2, duration: 34t, follows: true}
+      - {shape: burst, paint: SQUID_INK, points: 30, speed: 0.2, ball: true, height: 1, delay: 24t}
+    final:
+      - {shape: sigil, blocks: [crying_obsidian, purple_concrete], radius: 5, rings: 3, corners: 3, skip: 1, spin: -35, width: 0.12, duration: 120t}
+      - {shape: gather, paint: '#7A5CA8', radius: 9, points: 130, duration: 36t}
+      - {shape: spikes, blocks: [obsidian, crying_obsidian], radius: 5.2, count: 12, height: 3.4, width: 0.5, lean: -25, duration: 90t, delay: 20t}
+      - {shape: orbit, blocks: [obsidian, crying_obsidian], radius: 2.2, count: 6, height: 1.5, block-size: 0.5, spin: -200, duration: 110t, follows: true}
+      - {shape: pillar, blocks: [black_concrete, purple_stained_glass], radius: 1.2, height: 26, bright: false, duration: 64t, delay: 36t}
+      - {shape: burst, paint: SQUID_INK, points: 80, speed: 0.4, ball: true, height: 1.2, delay: 36t}
+      - {shape: burst, paint: REVERSE_PORTAL, points: 100, speed: 0.6, ball: true, height: 1.2, delay: 38t}
+      - {shape: ring, paint: '#C79BFF #0A0512', radius: 9, duration: 14t, size: 2.4, delay: 36t}
+      - {shape: sound, sound: entity.warden.emerge 0.6 1.2, delay: 36t}
+    fight:
+      - {shape: ring, paint: '#B58CFF #1A0B33', from: 1.6, radius: 0.5, height: 1, duration: 8t, follows: true}
+      - {shape: puff, paint: SQUID_INK, points: 12, spread: 0.5, speed: 0.03, height: 0.8}
+
+abilities:
+  # ------------------------------------------------------------------------------------------ Path of the Sun
+  sun-solar-flare:
+    cast:
+      - {shape: puff, paint: 'flash #FFD98A'}
+      - {shape: sigil, blocks: [shroomlight, gold_block], radius: 5, rings: 2, rays: 12, spin: 90, width: 0.11, duration: 34t}
+      - {shape: pillar, blocks: [shroomlight, orange_stained_glass], radius: 0.8, height: 9, duration: 18t}
+      - {shape: burst, paint: FLAME, points: 70, speed: 0.55, height: 0.4}
+      - {shape: burst, paint: FLAME, points: 50, speed: 0.4, height: 1.2, ball: true, delay: 2t}
+      - {shape: ring, paint: '#FFF1C0 #FF5A1F', radius: 7, duration: 8t, height: 0.6, size: 2.2}
+      - {shape: debris, blocks: [magma_block, shroomlight], radius: 6, count: 14, height: 2.4, bright: true, duration: 20t}
+      - {shape: sound, sound: item.firecharge.use 1 0.6}
+      - {shape: sound, sound: entity.blaze.shoot 0.8 0.7, delay: 2t}
+    hit:
+      - {shape: puff, paint: FLAME, points: 18, spread: 0.35, speed: 0.06}
+      - {shape: puff, paint: LAVA, points: 5, spread: 0.3}
+  sun-searing-touch:
+    hit:
+      - {shape: puff, paint: FLAME, points: 14, spread: 0.3, speed: 0.06}
+      - {shape: ring, paint: '#FFF1C0 #FF6A2B', from: 0.2, radius: 1, height: 1, duration: 5t, size: 1}
+  sun-radiant-pulse:
+    cast:
+      - {shape: ring, paint: '#FFF3C4 #FFB627', radius: 10, duration: 14t}
+      - {shape: gather, paint: '#FFE9A8', radius: 3, points: 24, duration: 14t}
+  sun-high-noon:
+    cast:
+      - {shape: sigil, blocks: [shroomlight, gold_block], radius: 2.4, rings: 1, rays: 12, spin: 60, duration: 40t, follows: true}
+      - {shape: ring, paint: '#FFF3C4 #FF8A1F', radius: 14, duration: 16t}
+      - {shape: gather, paint: '#FFE9A8', radius: 4, points: 34, duration: 14t}
+  sun-eternal-dawn:
+    cast:
+      - {shape: sigil, blocks: [shroomlight, gold_block], radius: 3.4, rings: 2, rays: 12, spin: 70, duration: 50t, follows: true}
+      - {shape: gather, paint: '#FFE9A8', radius: 5, points: 50, duration: 14t}
+      - {shape: helix, paint: END_ROD, radius: 1.6, end-radius: 0.6, height: 3, strands: 3, turns: 1, duration: 16t, follows: true}
+    hit:
+      - {shape: pillar, blocks: [shroomlight, yellow_stained_glass], radius: 0.16, height: 7, duration: 18t}
+      - {shape: puff, paint: FLAME, points: 12, spread: 0.3, speed: 0.04}
+  sun-undying-flame:
+    hit:
+      - {shape: helix, paint: FLAME, radius: 0.7, height: 2, strands: 3, turns: 1.2, duration: 14t, follows: true}
+      - {shape: puff, paint: LAVA, points: 8, spread: 0.3}
+  sun-phoenix:
+    cast:
+      - {shape: puff, paint: 'flash #FFD98A'}
+      # The bird itself.
+      - {shape: wings, blocks: [shroomlight, orange_stained_glass, magma_block, yellow_stained_glass], size: 3.6, count: 7, height: 1.5, beat: 7t, duration: 100t, follows: true}
+      - {shape: sigil, blocks: [shroomlight, gold_block], radius: 6, rings: 3, rays: 12, spin: 80, width: 0.13, duration: 80t}
+      - {shape: pillar, blocks: [shroomlight, orange_stained_glass], radius: 1.1, height: 24, duration: 18t}
+      - {shape: helix, paint: FLAME, radius: 2.4, end-radius: 0.4, height: 5, strands: 5, turns: 2, duration: 26t, follows: true}
+      - {shape: burst, paint: FLAME, points: 120, speed: 0.6, ball: true, height: 1.2}
+      - {shape: burst, paint: TOTEM_OF_UNDYING, points: 60, speed: 0.5, ball: true, height: 1.2, delay: 3t}
+      - {shape: ring, paint: '#FFF1C0 #FF5A1F', radius: 8, duration: 10t, height: 0.6, size: 2.4}
+      - {shape: debris, blocks: [magma_block, shroomlight, gold_block], radius: 7, count: 20, height: 3.4, bright: true, duration: 26t}
+      - {shape: trail, paint: FLAME, points: 1, spread: 0.7, duration: 90t, follows: true}
+      - {shape: fall, paint: '#FFB627', radius: 4, height: 5, points: 60, duration: 80t}
+      - {shape: sound, sound: item.totem.use 0.8 1.1}
+      - {shape: sound, sound: entity.phantom.death 1 0.6, delay: 2t}
+      - {shape: sound, sound: entity.ender_dragon.flap 1 1.1, delay: 8t}
+      - {shape: sound, sound: entity.ender_dragon.flap 0.9 1.2, delay: 22t}
+    hit:
+      - {shape: puff, paint: FLAME, points: 24, spread: 0.4, speed: 0.08}
+      - {shape: puff, paint: LAVA, points: 8, spread: 0.3}
+
+  # ----------------------------------------------------------------------------------------- Path of the Tide
+  tide-breaker:
+    cast:
+      - {shape: sigil, blocks: [sea_lantern, light_blue_concrete], radius: 4.5, rings: 3, rays: 8, spin: 80, duration: 36t}
+      - {shape: surge, blocks: [blue_stained_glass, light_blue_stained_glass], radius: 5, height: 1.6, count: 20, duration: 14t}
+      - {shape: surge, blocks: [light_blue_stained_glass, blue_stained_glass, cyan_stained_glass], radius: 7.5, height: 2.8, count: 28, duration: 20t, delay: 3t}
+      - {shape: ring, paint: '#F0FEFF #2E9BDA', radius: 7, duration: 10t, height: 1.4, size: 2}
+      - {shape: puff, paint: SPLASH, points: 80, spread: 1.2}
+      - {shape: fall, paint: FALLING_WATER, radius: 5, height: 4, points: 90, duration: 26t}
+      - {shape: sound, sound: item.trident.riptide_2 0.9 0.8}
+      - {shape: sound, sound: entity.generic.splash 1 0.6, delay: 4t}
+    hit:
+      - {shape: puff, paint: SPLASH, points: 40, spread: 0.4}
+      - {shape: puff, paint: BUBBLE_POP, points: 14, spread: 0.4, speed: 0.05}
+      - {shape: helix, paint: '#DFFBFF #2E9BDA', radius: 0.8, height: 2, strands: 2, turns: 1, duration: 12t, follows: true}
+  tide-king-of-the-sea:
+    cast:
+      - {shape: surge, blocks: [light_blue_stained_glass, cyan_stained_glass], radius: 3.5, height: 1.2, count: 16, duration: 16t}
+      - {shape: ring, paint: '#F0FEFF #63F0E0', radius: 4, duration: 10t}
+      - {shape: helix, paint: '#BFF6FF #2E9BDA', radius: 1.2, height: 2.4, strands: 3, turns: 1.2, duration: 24t, follows: true}
+      - {shape: orbit, blocks: [sea_lantern, prismarine], radius: 1.7, count: 4, height: 1, block-size: 0.3, spin: 160, bright: true, duration: 50t, follows: true}
+      - {shape: sound, sound: entity.dolphin.play 0.6 0.8}
+
+  # ----------------------------------------------------------------------------------------- Path of the Echo
+  echo-shatter-note:
+    cast:
+      - {shape: puff, paint: 'flash #8CFFF0'}
+      - {shape: sigil, blocks: [warped_wart_block, cyan_concrete], radius: 5, rings: 3, rays: 8, spin: 0, width: 0.1, duration: 36t}
+      - {shape: ring, paint: '#D8FFF9 #1FB5A8', radius: 8, duration: 9t, height: 0.3, size: 1.4}
+      - {shape: ring, paint: '#D8FFF9 #1FB5A8', radius: 8, duration: 9t, height: 1.1, size: 1.4, delay: 3t}
+      - {shape: ring, paint: '#D8FFF9 #1FB5A8', radius: 8, duration: 9t, height: 1.9, size: 1.4, delay: 6t}
+      - {shape: burst, paint: SCULK_SOUL, points: 40, speed: 0.25, height: 1.2, ball: true}
+      - {shape: spikes, blocks: [sculk, sculk_catalyst], radius: 3.2, count: 10, height: 1.3, lean: 40, duration: 30t}
+      - {shape: debris, blocks: [sculk, warped_wart_block], radius: 5, count: 12, height: 1.8, duration: 18t}
+      - {shape: sound, sound: entity.warden.roar 0.6 1.4}
+    hit:
+      - {shape: puff, paint: SCULK_CHARGE_POP, points: 20, spread: 0.4, speed: 0.05}
+      - {shape: burst, paint: SCULK_SOUL, points: 10, speed: 0.12, height: 1, ball: true}
+  echo-resounding-blow:
+    hit:
+      - {shape: ring, paint: '#D8FFF9 #1FB5A8', from: 0.2, radius: 1.5, height: 1, duration: 6t, size: 1.1}
+      - {shape: puff, paint: SCULK_CHARGE_POP, points: 12, spread: 0.3, speed: 0.05}
+  echo-dead-silence:
+    cast:
+      - {shape: gather, paint: '#1FB5A8', radius: 5, points: 36, duration: 14t}
+      - {shape: dome, paint: '#8CFFF0 #0E5C55', radius: 5, points: 50, duration: 9t, delay: 10t}
+      - {shape: sigil, blocks: [warped_wart_block, cyan_concrete], radius: 3, rings: 2, rays: 4, spin: 0, duration: 40t}
+    hit:
+      # They hang still, like everything else.
+      - {shape: orbit, blocks: [warped_wart_block, sculk], radius: 0.9, count: 4, height: 1.2, block-size: 0.22, spin: 0, bright: true, duration: 76t, follows: true}
+      - {shape: ring, paint: '#D8FFF9 #1FB5A8', from: 1.4, radius: 0.7, height: 1, duration: 10t, size: 1}
+  echo-crescendo:
+    cast:
+      - {shape: ring, paint: '#D8FFF9 #1FB5A8', radius: 5, duration: 8t, height: 0.4, size: 1.6}
+      - {shape: ring, paint: '#8CFFF0 #0E5C55', radius: 5, duration: 8t, height: 1.4, size: 1.6, delay: 3t}
+      - {shape: spikes, blocks: [sculk, sculk_catalyst], radius: 1.8, count: 6, height: 0.9, lean: 40, duration: 18t}
+    hit:
+      - {shape: ring, paint: '#D8FFF9 #1FB5A8', from: 0.2, radius: 1.8, height: 1, duration: 6t, size: 1.3}
+      - {shape: burst, paint: SCULK_SOUL, points: 8, speed: 0.1, height: 1, ball: true}
+  echo-foresight:
+    cast:
+      - {shape: ring, paint: '#D8FFF9 #1FB5A8', from: 1.8, radius: 0.6, height: 1, duration: 6t, size: 1.4}
+      - {shape: gather, paint: '#8CFFF0', radius: 2, points: 24, duration: 10t, outward: true}
+      - {shape: trail, paint: '#8CFFF0', points: 4, spread: 0.3, duration: 30t, follows: true}
+
+  # ------------------------------------------------------------------------------------------ Path of the End
+  end-far-step:
+    cast:
+      - {shape: sigil, blocks: [purple_concrete, magenta_concrete], radius: 3.4, rings: 1, corners: 6, spin: 120, duration: 30t, at-start: true}
+      - {shape: ring, paint: '#FFD9FB #7A2FD0', radius: 5, duration: 8t, height: 0.8, size: 2, at-start: true}
+      - {shape: debris, blocks: [purple_stained_glass, crying_obsidian], radius: 4, count: 14, height: 1.8, bright: true, at-start: true}
+      - {shape: burst, paint: REVERSE_PORTAL, points: 60, speed: 0.35, ball: true, height: 1, at-start: true}
+      - {shape: streak, paint: '#F0D6FF #7A2FD0', gap: 0.35, size: 1.3}
+      - {shape: puff, paint: 'flash #D9A6FF'}
+      - {shape: gather, paint: '#E9C2FF', radius: 2.5, points: 36, duration: 10t, outward: true}
+      - {shape: sigil, blocks: [magenta_concrete, purple_concrete], radius: 1.4, rings: 1, corners: 6, spin: 120, duration: 24t}
+      - {shape: sound, sound: block.amethyst_cluster.break 1 0.7}
+    hit:
+      - {shape: puff, paint: REVERSE_PORTAL, points: 24, spread: 0.3, speed: 0.15}
+      - {shape: puff, paint: WITCH, points: 10, spread: 0.4}
+  end-rift-step: &rift
+    cast:
+      - {shape: ring, paint: '#E9C2FF #5B1FA0', from: 2.5, radius: 0.4, duration: 8t, at-start: true}
+      - {shape: burst, paint: REVERSE_PORTAL, points: 40, speed: 0.25, ball: true, height: 1, at-start: true}
+      - {shape: streak, paint: '#E9C2FF #5B1FA0', gap: 0.45, size: 1.1}
+      - {shape: helix, paint: '#F0D6FF #7A2FD0', radius: 1, height: 2.4, strands: 2, turns: 1, duration: 14t, follows: true}
+  end-rift-stride: *rift
+  end-riftborn:
+    cast:
+      - {shape: sigil, blocks: [purple_concrete, magenta_concrete], radius: 2.6, rings: 1, corners: 6, spin: 120, duration: 30t, at-start: true}
+      - {shape: debris, blocks: [purple_stained_glass, crying_obsidian], radius: 3, count: 12, height: 2, bright: true, at-start: true}
+      - {shape: streak, paint: '#F0D6FF #7A2FD0', gap: 0.35, size: 1.4}
+      - {shape: puff, paint: 'flash #D9A6FF'}
+      - {shape: sigil, blocks: [magenta_concrete, purple_concrete], radius: 2, rings: 1, corners: 6, spin: 90, duration: 60t, follows: true}
+      - {shape: orbit, blocks: [crying_obsidian, purple_stained_glass], radius: 1.5, count: 6, height: 1.1, block-size: 0.3, spin: 200, bright: true, duration: 60t, follows: true}
+      - {shape: helix, paint: '#FF9CF5 #7A2FD0', radius: 1.1, height: 2.4, strands: 3, turns: 1.5, duration: 20t, follows: true}
+
+  # --------------------------------------------------------------------------------------- Path of the Nether
+  nether-purgatory:
+    cast:
+      - {shape: puff, paint: 'flash #7FE9FF'}
+      - {shape: sigil, blocks: [cyan_concrete, light_blue_concrete], radius: 5.6, rings: 2, corners: 5, spin: 40, width: 0.12, duration: 98t, follows: true}
+      - {shape: orbit, blocks: [soul_lantern], radius: 2.4, count: 6, height: 1.4, block-size: 0.7, spin: 110, bright: true, duration: 98t, follows: true}
+      - {shape: spikes, blocks: [blackstone, crying_obsidian], radius: 6, count: 14, height: 1.9, width: 0.4, lean: -22, duration: 36t}
+      - {shape: dome, paint: SOUL_FIRE_FLAME, radius: 6, points: 30, duration: 96t, follows: true}
+      - {shape: burst, paint: SOUL_FIRE_FLAME, points: 70, speed: 0.5, height: 0.4}
+      - {shape: helix, paint: SOUL_FIRE_FLAME, radius: 2.4, end-radius: 0.8, height: 3.4, strands: 4, turns: 1.5, duration: 20t, follows: true}
+      - {shape: fall, paint: SOUL, radius: 5.5, height: 0.6, points: 20, duration: 90t, follows: true}
+      - {shape: sound, sound: block.respawn_anchor.charge 0.8 0.6}
+      - {shape: sound, sound: particle.soul_escape 1 0.7, delay: 6t}
+    hit:
+      - {shape: puff, paint: SOUL_FIRE_FLAME, points: 16, spread: 0.35, speed: 0.05}
+      - {shape: puff, paint: SOUL, points: 6, spread: 0.3, speed: 0.04}
+  nether-withering-touch:
+    hit:
+      - {shape: helix, paint: '#6B6470 #141014', radius: 0.7, end-radius: 0.4, height: 2, strands: 3, turns: 1.4, duration: 14t, follows: true, size: 1.2}
+      - {shape: puff, paint: SOUL, points: 6, spread: 0.3, speed: 0.04}
+      - {shape: trail, paint: '#2A242C #6B6470', points: 2, duration: 56t, follows: true}
+  nether-wrath:
+    cast:
+      - {shape: puff, paint: 'flash #FF3B1F'}
+      - {shape: ring, paint: '#FF8A4C #7A0F0A', radius: 3, duration: 7t, size: 1.8}
+      - {shape: helix, paint: FLAME, radius: 1.1, end-radius: 0.6, height: 2.6, strands: 4, turns: 1.4, duration: 16t, follows: true}
+      - {shape: orbit, blocks: [magma_block, blackstone], radius: 1.2, count: 4, height: 1.2, block-size: 0.22, spin: 240, duration: 60t, bright: true, follows: true}
+      - {shape: trail, paint: LAVA, points: 1, duration: 40t, follows: true}
+      - {shape: sound, sound: entity.blaze.ambient 0.8 0.5}
+      - {shape: sound, sound: entity.ravager.roar 0.35 1.3}
+  nether-black-wrath:
+    cast:
+      - {shape: puff, paint: 'flash #FF3B1F'}
+      - {shape: sigil, blocks: [red_concrete, black_concrete], radius: 3, rings: 2, corners: 5, spin: 90, duration: 60t, follows: true}
+      - {shape: ring, paint: '#FF8A4C #7A0F0A', radius: 4.5, duration: 8t, size: 2.2}
+      - {shape: spikes, blocks: [blackstone, magma_block], radius: 2.4, count: 8, height: 1.5, lean: 34, duration: 28t}
+      - {shape: helix, paint: SOUL_FIRE_FLAME, radius: 1.3, end-radius: 0.6, height: 3, strands: 4, turns: 1.6, duration: 20t, follows: true}
+      - {shape: orbit, blocks: [magma_block, crying_obsidian], radius: 1.3, count: 6, height: 1.2, block-size: 0.26, spin: 260, duration: 90t, bright: true, follows: true}
+      - {shape: sound, sound: entity.blaze.ambient 0.9 0.5}
+      - {shape: sound, sound: entity.ravager.roar 0.5 1}
+  nether-decay:
+    cast:
+      - {shape: ring, paint: '#6B6470 #141014', radius: 5, duration: 9t, height: 0.3, size: 1.8}
+      - {shape: spikes, blocks: [soul_soil, blackstone], radius: 2, count: 6, height: 0.9, lean: 36, duration: 18t}
+    hit:
+      - {shape: helix, paint: '#6B6470 #141014', radius: 0.8, end-radius: 0.4, height: 2.2, strands: 4, turns: 1.6, duration: 16t, follows: true, size: 1.4}
+      - {shape: puff, paint: SOUL, points: 10, spread: 0.35, speed: 0.05}
+      - {shape: trail, paint: '#2A242C #6B6470', points: 3, duration: 56t, follows: true}
+  nether-ashen-mantle:
+    cast:
+      - {shape: orbit, blocks: [blackstone, magma_block], radius: 1.4, count: 6, height: 1, block-size: 0.32, spin: 180, duration: 96t, follows: true}
+      - {shape: ring, paint: '#FFB35C #8A1C10', radius: 4, duration: 8t}
+      - {shape: burst, paint: FLAME, points: 36, speed: 0.35, height: 0.5}
+      - {shape: puff, paint: LARGE_SMOKE, points: 20, spread: 0.6, speed: 0.03}
+  nether-infernal-mantle:
+    cast:
+      - {shape: sigil, blocks: [red_concrete, magma_block], radius: 2.6, rings: 1, corners: 5, spin: 70, duration: 60t, follows: true}
+      - {shape: orbit, blocks: [blackstone, magma_block, shroomlight], radius: 1.5, count: 9, height: 1, block-size: 0.34, spin: 200, duration: 156t, follows: true}
+      - {shape: helix, paint: FLAME, radius: 1.4, height: 2.8, strands: 4, turns: 1.5, duration: 22t, follows: true}
+      - {shape: ring, paint: '#FFB35C #8A1C10', radius: 5, duration: 8t, size: 2}
+      - {shape: burst, paint: FLAME, points: 60, speed: 0.45, height: 0.5}
+      - {shape: debris, blocks: [magma_block, blackstone], radius: 4, count: 10, height: 1.8, bright: true}
+
+  # ----------------------------------------------------------------------------------------- Path of the Wild
+  wild-natures-wrath:
+    cast:
+      - {shape: sigil, blocks: [moss_block, lime_concrete], radius: 5, rings: 2, corners: 8, skip: 3, spin: 35, width: 0.1, duration: 60t}
+      - {shape: spikes, blocks: [mangrove_roots, moss_block], radius: 3, count: 9, height: 1.6, width: 0.4, lean: 28, duration: 50t}
+      - {shape: spikes, blocks: [mangrove_roots, oak_log, moss_block], radius: 6.4, count: 16, height: 2.2, width: 0.45, lean: 32, duration: 56t, delay: 4t}
+      - {shape: ring, paint: '#F0FFC8 #5DBB3F', radius: 7, duration: 10t, height: 0.5, size: 2}
+      - {shape: puff, paint: 'block moss_block', points: 80, spread: 1.6, height: 0.3}
+      - {shape: helix, paint: HAPPY_VILLAGER, radius: 1.1, height: 2.6, strands: 3, turns: 1.5, duration: 26t, follows: true}
+      - {shape: gather, paint: '#C8F27A', radius: 5, points: 46, duration: 16t}
+      - {shape: fall, paint: CHERRY_LEAVES, radius: 6, height: 4.5, points: 60, duration: 60t}
+      - {shape: sound, sound: block.big_dripleaf.tilt_down 1 0.5}
+      - {shape: sound, sound: block.roots.break 1 0.6, delay: 4t}
+    hit:
+      - {shape: puff, paint: 'block mangrove_roots', points: 30, spread: 0.4, height: 0.3}
+      - {shape: helix, paint: '#A8E86A #2E6B1E', radius: 0.8, height: 1.8, strands: 2, turns: 1.5, duration: 16t, follows: true}
+  wild-bark-mend:
+    cast:
+      - {shape: helix, paint: HAPPY_VILLAGER, radius: 1, height: 2.4, strands: 2, turns: 1.5, duration: 22t, follows: true}
+      - {shape: orbit, blocks: [oak_leaves, flowering_azalea_leaves], radius: 1.3, count: 4, height: 1, block-size: 0.3, spin: 120, duration: 80t, follows: true}
+  wild-bramble-coat:
+    hit:
+      - {shape: puff, paint: 'block mangrove_roots', points: 14, spread: 0.3, height: 0.9}
+      - {shape: puff, paint: CRIT, points: 8, spread: 0.3, speed: 0.2}
+  wild-pack:
+    cast:
+      - {shape: ring, paint: '#F0FFC8 #5DBB3F', radius: 3.4, duration: 9t, height: 0.3, size: 1.6}
+      - {shape: spikes, blocks: [oak_leaves, flowering_azalea_leaves], radius: 2, count: 8, height: 0.9, width: 0.5, lean: 30, duration: 24t}
+      - {shape: puff, paint: 'block moss_block', points: 40, spread: 1.2, height: 0.3}
+  wild-heartwood:
+    cast:
+      - {shape: sigil, blocks: [moss_block, lime_concrete], radius: 2, rings: 1, corners: 8, skip: 3, spin: 40, duration: 60t, follows: true}
+      - {shape: helix, paint: HAPPY_VILLAGER, radius: 1, height: 2.4, strands: 3, turns: 1.5, duration: 24t, follows: true}
+      - {shape: orbit, blocks: [oak_log, flowering_azalea_leaves], radius: 1.4, count: 6, height: 1, block-size: 0.34, spin: 120, duration: 80t, follows: true}
+      - {shape: gather, paint: '#C8F27A', radius: 4, points: 34, duration: 16t}
+  wild-crown-of-thorns:
+    hit:
+      - {shape: puff, paint: 'block mangrove_roots', points: 18, spread: 0.3, height: 0.9}
+      - {shape: helix, paint: '#A8E86A #2E6B1E', radius: 0.7, height: 1.8, strands: 2, turns: 1.2, duration: 12t, follows: true}
+  wild-alpha:
+    cast:
+      - {shape: sigil, blocks: [moss_block, lime_concrete], radius: 3.4, rings: 1, corners: 3, skip: 1, spin: 40, duration: 40t}
+      - {shape: ring, paint: '#F0FFC8 #5DBB3F', radius: 4.5, duration: 10t, height: 0.3, size: 2}
+      - {shape: spikes, blocks: [oak_leaves, mangrove_roots, flowering_azalea_leaves], radius: 2.4, count: 12, height: 1.3, width: 0.5, lean: 30, duration: 28t}
+      - {shape: puff, paint: 'block moss_block', points: 70, spread: 1.6, height: 0.3}
+      - {shape: sound, sound: entity.wolf_big.growl 1 0.7, delay: 5t}
+  wild-primordial-bloom:
+    cast:
+      - {shape: sigil, blocks: [moss_block, pink_concrete], radius: 6, rings: 2, corners: 8, skip: 3, spin: 15, width: 0.1, duration: 196t, follows: true}
+      - {shape: spikes, blocks: [flowering_azalea_leaves, cherry_leaves, moss_block], radius: 4, count: 12, height: 1.3, width: 0.5, lean: 35, duration: 60t}
+      - {shape: ring, paint: '#FFD6EC #5DBB3F', radius: 12, duration: 16t, size: 2}
+      - {shape: fall, paint: CHERRY_LEAVES, radius: 8, height: 5, points: 40, duration: 190t, follows: true}
+      - {shape: gather, paint: '#C8F27A', radius: 6, points: 40, duration: 18t}
+
+  # ---------------------------------------------------------------------------------------- Path of the Stone
+  stone-bulwark:
+    cast:
+      - {shape: sigil, blocks: [chiseled_deepslate, smooth_stone], radius: 4, rings: 1, corners: 4, skip: 1, rays: 8, spin: 30, width: 0.12, duration: 50t}
+      - {shape: spikes, blocks: [stone, andesite, cobbled_deepslate], radius: 2.8, count: 9, height: 1.8, width: 0.7, lean: 30, duration: 34t}
+      - {shape: spikes, blocks: [deepslate, stone, tuff], radius: 4.8, count: 14, height: 1.2, width: 0.6, lean: 40, duration: 30t, delay: 3t}
+      # Shields that circle for as long as it lasts.
+      - {shape: orbit, blocks: [smooth_stone, chiseled_deepslate], radius: 1.5, count: 5, height: 1.1, block-size: 0.6, tall: 1.7, spin: 100, duration: 158t, follows: true}
+      - {shape: debris, blocks: [cobblestone, cobbled_deepslate], radius: 5, count: 16, height: 2.4, block-size: 0.4, duration: 20t}
+      - {shape: puff, paint: 'block stone', points: 90, spread: 1.8, height: 0.3}
+      - {shape: ring, paint: '#F2F4F7 #7C858F', radius: 5, duration: 8t, size: 2.2}
+      - {shape: sound, sound: block.anvil.land 0.4 0.6}
+    hit:
+      - {shape: puff, paint: 'block stone', points: 24, spread: 0.4}
+      - {shape: puff, paint: CRIT, points: 14, spread: 0.3, speed: 0.3}
+  stone-aftershock:
+    cast:
+      - {shape: spikes, blocks: [stone, cobbled_deepslate], radius: 2.6, count: 8, height: 0.9, width: 0.6, lean: 40, duration: 18t}
+      - {shape: ring, paint: 'block stone', radius: 5, duration: 8t}
+      - {shape: debris, blocks: [cobblestone, cobbled_deepslate], radius: 3.5, count: 8, height: 1.4, block-size: 0.3, duration: 16t}
+    hit:
+      - {shape: puff, paint: 'block stone', points: 14, spread: 0.4, height: 0.2}
+  stone-earthen-grip: &grip
+    hit:
+      - {shape: puff, paint: 'block cobbled_deepslate', points: 30, spread: 0.5, height: 0.2}
+      - {shape: ring, paint: '#F2F4F7 #7C858F', from: 1.6, radius: 0.5, height: 0.2, duration: 6t, size: 1.2}
+  stone-worldshaker:
+    cast:
+      - {shape: sigil, blocks: [chiseled_deepslate, smooth_stone], radius: 3, rings: 1, corners: 4, skip: 1, rays: 4, spin: 20, width: 0.12, duration: 30t}
+      - {shape: spikes, blocks: [stone, andesite, cobbled_deepslate], radius: 3, count: 9, height: 1.1, width: 0.65, lean: 38, duration: 22t}
+      - {shape: spikes, blocks: [deepslate, tuff], radius: 5.6, count: 14, height: 0.8, width: 0.6, lean: 45, duration: 20t, delay: 3t}
+      - {shape: ring, paint: '#F2F4F7 #7C858F', radius: 7, duration: 9t, size: 2}
+      - {shape: puff, paint: 'block stone', points: 60, spread: 1.8, height: 0.2}
+    hit:
+      - {shape: puff, paint: 'block stone', points: 18, spread: 0.4, height: 0.2}
+  stone-grasp-of-the-deep: *grip
+  stone-unbroken:
+    cast:
+      - {shape: puff, paint: 'flash #FFF4DC'}
+      - {shape: pillar, blocks: [smooth_stone, white_stained_glass], radius: 0.9, height: 9, duration: 26t}
+      - {shape: sigil, blocks: [raw_gold_block, chiseled_deepslate], radius: 4, rings: 2, corners: 4, skip: 1, rays: 8, spin: 40, width: 0.12, duration: 70t}
+      - {shape: spikes, blocks: [deepslate, stone, raw_gold_block], radius: 3, count: 12, height: 2.6, width: 0.7, lean: -20, duration: 40t}
+      - {shape: orbit, blocks: [smooth_stone, chiseled_deepslate, raw_gold_block], radius: 1.7, count: 8, height: 1.1, block-size: 0.55, tall: 1.7, spin: 140, duration: 98t, follows: true}
+      - {shape: debris, blocks: [stone, deepslate, raw_gold_block], radius: 6, count: 20, height: 3, block-size: 0.45, duration: 24t}
+      - {shape: burst, paint: TOTEM_OF_UNDYING, points: 80, speed: 0.6, ball: true, height: 1.2}
+      - {shape: ring, paint: '#FFF4DC #8A7A5C', radius: 6, duration: 9t, size: 2.4}
+      - {shape: sound, sound: item.mace.smash_ground_heavy 1 0.6}
+      - {shape: sound, sound: item.totem.use 0.5 0.8}
+
+  # ---------------------------------------------------------------------------------------- Path of the Storm
+  storm-thunder-leap:
+    cast:
+      - {shape: sigil, blocks: [yellow_concrete, white_concrete], radius: 2.8, rings: 1, corners: 8, skip: 3, spin: 160, duration: 26t, at-start: true}
+      - {shape: arc, paint: '#FFFFFF #F2E85C', from-sky: true, jag: 0.9, duration: 7t, size: 1.4, at-start: true}
+      - {shape: puff, paint: 'flash #FFFFFF'}
+      - {shape: puff, paint: GUST, points: 1, height: 0.4, at-start: true}
+      - {shape: burst, paint: CLOUD, points: 40, speed: 0.35, height: 0.2, at-start: true}
+      - {shape: ring, paint: '#FFFFFF #7FD4FF', radius: 4, duration: 7t, size: 1.8, at-start: true}
+      - {shape: trail, paint: ELECTRIC_SPARK, points: 5, duration: 26t, follows: true}
+      - {shape: trail, paint: '#FFFBD0 #7FD4FF', points: 3, duration: 26t, size: 1.4, follows: true}
+      - {shape: sound, sound: item.trident.thunder 0.35 1.6}
+      - {shape: sigil, blocks: [yellow_concrete, white_concrete], radius: 4.4, rings: 2, corners: 8, skip: 3, spin: 200, duration: 18t, delay: 14t}
+      - {shape: puff, paint: 'flash #FFFBD0', delay: 16t}
+      - {shape: ring, paint: '#FFFFFF #F2E85C', radius: 5, duration: 7t, size: 2, delay: 16t}
+      - {shape: burst, paint: ELECTRIC_SPARK, points: 60, speed: 0.8, height: 0.5, delay: 16t}
+    hit:
+      - {shape: arc, paint: '#FFFFFF #F2E85C', from-sky: true, jag: 0.8, duration: 8t, size: 1.4}
+      - {shape: puff, paint: ELECTRIC_SPARK, points: 20, spread: 0.4, speed: 0.4}
+      - {shape: puff, paint: 'flash #FFFBD0'}
+  storm-static-charge:
+    # One more light circles around the player with every blow, until the third one lets go of them.
+    charge:
+      - {shape: orbit, blocks: [ochre_froglight], radius: 0.95, count: 1, height: 1.1, block-size: 0.22, tall: 1.6, spin: 320, duration: 44t, bright: true, follows: true}
+      - {shape: puff, paint: ELECTRIC_SPARK, points: 8, spread: 0.4, speed: 0.15, height: 1.1}
+      - {shape: sound, sound: entity.breeze.charge 0.3 1.7}
+    hit:
+      - {shape: arc, paint: '#FFFFFF #F2E85C', from-sky: true, jag: 0.8, duration: 8t, size: 1.3}
+      - {shape: puff, paint: ELECTRIC_SPARK, points: 18, spread: 0.4, speed: 0.35}
+      - {shape: ring, paint: '#FFFFFF #7FD4FF', from: 0.2, radius: 1.4, duration: 5t, size: 1.2}
+      - {shape: sound, sound: entity.lightning_bolt.impact 0.4 1.5}
+  storm-chain-lightning:
+    charge:
+      - {shape: orbit, blocks: [ochre_froglight], radius: 0.95, count: 1, height: 1.1, block-size: 0.22, tall: 1.6, spin: 320, duration: 44t, bright: true, follows: true}
+      - {shape: puff, paint: ELECTRIC_SPARK, points: 10, spread: 0.4, speed: 0.2, height: 1.1}
+      - {shape: sound, sound: entity.breeze.charge 0.35 1.6}
+    hit:
+      - {shape: arc, paint: '#FFFFFF #F2E85C', from-sky: true, jag: 0.9, duration: 9t, size: 1.4}
+      - {shape: arc, paint: '#DDF6FF #7FD4FF', jag: 0.5, duration: 8t, size: 1.1, delay: 2t}
+      - {shape: puff, paint: ELECTRIC_SPARK, points: 20, spread: 0.4, speed: 0.4}
+      - {shape: sound, sound: entity.lightning_bolt.impact 0.4 1.3}
+  storm-tempest:
+    charge:
+      - {shape: orbit, blocks: [ochre_froglight, pearlescent_froglight], radius: 0.95, count: 1, height: 1.1, block-size: 0.22, tall: 1.6, spin: 320, duration: 44t, bright: true, follows: true}
+      - {shape: helix, paint: '#FFFFFF #F2E85C', radius: 0.9, height: 2, strands: 2, turns: 1, duration: 8t, follows: true}
+      - {shape: sound, sound: entity.breeze.charge 0.4 1.5}
+    cast:
+      - {shape: sigil, blocks: [yellow_concrete, light_blue_concrete], radius: 3, rings: 1, corners: 8, skip: 3, spin: 260, duration: 14t, follows: true}
+      - {shape: ring, paint: '#FFFFFF #7FD4FF', radius: 7, duration: 7t, size: 1.8}
+    hit:
+      - {shape: arc, paint: '#FFFFFF #F2E85C', from-sky: true, jag: 1, duration: 10t, size: 1.6}
+      - {shape: arc, paint: '#DDF6FF #7FD4FF', jag: 0.6, duration: 9t, size: 1.3, delay: 2t}
+      - {shape: puff, paint: ELECTRIC_SPARK, points: 24, spread: 0.5, speed: 0.5}
+      - {shape: sound, sound: entity.lightning_bolt.impact 0.45 1.1}
+  storm-slipstream:
+    cast:
+      - {shape: ring, paint: CLOUD, radius: 2, height: 0.8, duration: 5t}
+      - {shape: trail, paint: CLOUD, points: 3, duration: 20t, follows: true}
+      - {shape: trail, paint: '#FFFBD0 #7FD4FF', points: 2, duration: 40t, size: 1.1, follows: true}
+    hit:
+      - {shape: arc, paint: '#FFFFFF #7FD4FF', jag: 0.6, duration: 7t, size: 1.2}
+      - {shape: puff, paint: ELECTRIC_SPARK, points: 16, spread: 0.4, speed: 0.3}
+  storm-thunderhead:
+    cast:
+      - {shape: puff, paint: 'flash #FFFFFF'}
+      - {shape: puff, paint: GUST, points: 1, height: 0.6}
+      - {shape: ring, paint: '#FFFFFF #F2E85C', radius: 3.4, height: 0.9, duration: 6t, size: 1.8}
+      - {shape: burst, paint: ELECTRIC_SPARK, points: 40, speed: 0.6, ball: true, height: 0.9}
+      - {shape: trail, paint: ELECTRIC_SPARK, points: 5, duration: 60t, follows: true}
+      - {shape: trail, paint: '#FFFBD0 #7FD4FF', points: 3, duration: 100t, size: 1.3, follows: true}
+      - {shape: sound, sound: item.trident.thunder 0.3 1.8}
+    hit:
+      - {shape: arc, paint: '#FFFFFF #F2E85C', from-sky: true, jag: 0.9, duration: 8t, size: 1.4}
+      - {shape: puff, paint: ELECTRIC_SPARK, points: 22, spread: 0.4, speed: 0.4}
+  storm-storm-king:
+    cast:
+      - {shape: sigil, blocks: [yellow_concrete, white_concrete], radius: 5, rings: 2, corners: 8, skip: 3, spin: 140, width: 0.1, duration: 40t}
+      - {shape: dome, paint: ELECTRIC_SPARK, radius: 5, points: 60, duration: 9t}
+      - {shape: helix, paint: '#FFFFFF #F2E85C', radius: 1.4, height: 3, strands: 4, turns: 1.5, duration: 14t, follows: true}
+      - {shape: burst, paint: ELECTRIC_SPARK, points: 70, speed: 0.9, height: 1}
+    hit:
+      - {shape: arc, paint: '#FFFFFF #F2E85C', jag: 0.5, duration: 10t, size: 1.4}
+      - {shape: puff, paint: ELECTRIC_SPARK, points: 24, spread: 0.4, speed: 0.4}
+      - {shape: puff, paint: 'flash #FFFBD0'}
+
+  # ---------------------------------------------------------------------------------------- Path of the Frost
+  frost-frost-nova:
+    cast:
+      - {shape: puff, paint: 'flash #E4F8FF'}
+      # A snowflake that covers the whole area.
+      - {shape: sigil, blocks: [snow_block, blue_ice], radius: 6.4, rings: 2, rays: 6, twigs: true, spin: 20, width: 0.13, duration: 96t}
+      - {shape: pillar, blocks: [snow_block, light_blue_stained_glass], radius: 0.9, height: 10, duration: 24t}
+      - {shape: spikes, blocks: [blue_ice, packed_ice], radius: 2.6, count: 9, height: 1.7, width: 0.36, lean: 30, duration: 80t}
+      - {shape: spikes, blocks: [packed_ice, blue_ice, ice], radius: 6.6, count: 20, height: 2.6, width: 0.46, lean: 34, duration: 88t, delay: 4t}
+      - {shape: ring, paint: '#FFFFFF #5AA8F0', radius: 7, duration: 8t, height: 0.6, size: 2.4}
+      - {shape: burst, paint: SNOWFLAKE, points: 90, speed: 0.5, height: 0.6}
+      - {shape: burst, paint: SNOWFLAKE, points: 60, speed: 0.35, height: 1.2, ball: true}
+      - {shape: debris, blocks: [ice, packed_ice], radius: 6, count: 14, height: 2.4, block-size: 0.3, duration: 20t}
+      - {shape: fall, paint: SNOWFLAKE, radius: 7, height: 5, points: 90, duration: 90t}
+      - {shape: sound, sound: block.amethyst_block.resonate 1 0.7}
+      - {shape: sound, sound: entity.player.hurt_freeze 0.8 0.6, delay: 3t}
+      - {shape: sound, sound: block.powder_snow.break 1 0.5, delay: 4t}
+    hit:
+      - {shape: burst, paint: SNOWFLAKE, points: 24, speed: 0.2, height: 1, ball: true}
+      - {shape: ring, paint: '#FFFFFF #A8E3F5', from: 1.6, radius: 0.6, duration: 8t, height: 0.2, rise: 2}
+  frost-rime-guard:
+    cast:
+      - {shape: ring, paint: '#FFFFFF #A8E3F5', radius: 5, duration: 8t}
+      - {shape: burst, paint: SNOWFLAKE, points: 40, speed: 0.3, height: 1}
+      - {shape: orbit, blocks: [packed_ice, blue_ice], radius: 1.3, count: 4, height: 1, block-size: 0.2, tall: 3, spin: 140, duration: 60t, follows: true}
+  frost-glacial-ward:
+    cast:
+      - {shape: ring, paint: '#FFFFFF #5AA8F0', radius: 6, duration: 8t, size: 2}
+      - {shape: burst, paint: SNOWFLAKE, points: 50, speed: 0.35, height: 1}
+      - {shape: orbit, blocks: [packed_ice, blue_ice], radius: 1.4, count: 6, height: 1, block-size: 0.22, tall: 3, spin: 150, duration: 60t, follows: true}
+    hit:
+      - {shape: puff, paint: SNOWFLAKE, points: 16, spread: 0.4, speed: 0.04}
+  frost-heart-of-winter:
+    cast:
+      - {shape: sigil, blocks: [snow_block, blue_ice], radius: 3.4, rings: 1, rays: 6, twigs: true, spin: 40, duration: 60t, follows: true}
+      - {shape: orbit, blocks: [blue_ice, packed_ice], radius: 1.5, count: 8, height: 1.1, block-size: 0.24, tall: 3.4, spin: 170, duration: 60t, follows: true}
+      - {shape: ring, paint: '#FFFFFF #5AA8F0', radius: 8, duration: 9t, size: 2.2}
+      - {shape: burst, paint: SNOWFLAKE, points: 70, speed: 0.45, height: 1}
+      - {shape: sound, sound: block.amethyst_block.resonate 0.8 1.2}
+    hit:
+      - {shape: burst, paint: SNOWFLAKE, points: 18, speed: 0.15, height: 1, ball: true}
+      - {shape: arc, paint: '#FFFFFF #A8E3F5', jag: 0.15, duration: 6t, size: 1}
+  # Every 2 seconds, so there is not much of it at once.
+  frost-absolute-winter:
+    cast:
+      - {shape: fall, paint: SNOWFLAKE, radius: 7, height: 3.5, points: 50, duration: 40t, follows: true}
+      - {shape: orbit, blocks: [blue_ice, packed_ice], radius: 2.2, count: 3, height: 1.2, block-size: 0.16, tall: 3, spin: 120, duration: 40t, follows: true}
+    hit:
+      - {shape: puff, paint: SNOWFLAKE, points: 14, spread: 0.4, speed: 0.03}
+      - {shape: puff, paint: 'block blue_ice', points: 10, spread: 0.3}
+
+  # ----------------------------------------------------------------------------------------- Path of the Void
+  void-abyssal-domain:
+    cast:
+      - {shape: gather, paint: '#7A5CA8', radius: 9, points: 90, duration: 14t}
+      - {shape: sigil, blocks: [crying_obsidian, purple_concrete], radius: 7.6, rings: 3, corners: 3, skip: 1, spin: -30, width: 0.15, duration: 196t}
+      - {shape: spikes, blocks: [obsidian, crying_obsidian], radius: 8, count: 16, height: 3.2, width: 0.5, lean: -20, duration: 192t, delay: 4t}
+      - {shape: pillar, blocks: [black_concrete, purple_stained_glass], radius: 1, height: 10, bright: false, duration: 30t}
+      - {shape: orbit, blocks: [obsidian, crying_obsidian], radius: 6, count: 6, height: 2.4, block-size: 0.5, spin: -50, duration: 190t, delay: 4t}
+      - {shape: ring, paint: '#C79BFF #0A0512', radius: 8, duration: 12t, height: 0.6, size: 2.4}
+      - {shape: burst, paint: SQUID_INK, points: 40, speed: 0.4, height: 0.5}
+      - {shape: dome, paint: '#5B2E91 #0A0512', radius: 8, points: 36, duration: 190t, size: 2.2}
+      - {shape: sound, sound: block.respawn_anchor.deplete 1 0.5}
+      - {shape: sound, sound: entity.warden.heartbeat 1.5 0.6, delay: 14t}
+      - {shape: sound, sound: entity.warden.heartbeat 1.5 0.6, delay: 60t}
+    hit:
+      - {shape: puff, paint: SQUID_INK, points: 10, spread: 0.4, speed: 0.02}
+      - {shape: helix, paint: '#8E5CD6 #0A0512', radius: 0.9, end-radius: 0.3, height: 2.2, strands: 3, turns: -1.5, duration: 20t, follows: true}
+  void-shadow-veil:
+    cast:
+      - {shape: puff, paint: LARGE_SMOKE, points: 40, spread: 0.7, speed: 0.03}
+      - {shape: ring, paint: '#5B2E91 #0A0512', from: 4, radius: 0.5, duration: 10t}
+      - {shape: helix, paint: '#5B2E91 #0A0512', radius: 1.2, height: 2.4, strands: 3, turns: -1.5, duration: 18t, at-start: true}
+  void-lightless-veil:
+    cast:
+      - {shape: gather, paint: '#5B2E91', radius: 5, points: 46, duration: 12t, at-start: true}
+      - {shape: puff, paint: LARGE_SMOKE, points: 60, spread: 0.9, speed: 0.04}
+      - {shape: burst, paint: SQUID_INK, points: 40, speed: 0.25, ball: true, height: 1}
+      - {shape: ring, paint: '#8E5CD6 #0A0512', from: 5, radius: 0.5, duration: 10t, size: 2}
+      - {shape: sigil, blocks: [crying_obsidian, purple_concrete], radius: 2.6, rings: 1, corners: 3, skip: 1, spin: -80, duration: 40t, at-start: true}
+  void-void-walker:
+    cast:
+      - {shape: pillar, blocks: [black_concrete, purple_stained_glass], radius: 0.8, height: 12, bright: false, duration: 30t}
+      - {shape: sigil, blocks: [crying_obsidian, purple_concrete], radius: 3, rings: 2, corners: 3, skip: 1, spin: -60, duration: 50t}
+      - {shape: burst, paint: REVERSE_PORTAL, points: 80, speed: 0.4, ball: true, height: 1}
+      - {shape: ring, paint: '#C79BFF #0A0512', radius: 5, duration: 10t, size: 2}
+      - {shape: gather, paint: '#C79BFF', radius: 5, points: 46, duration: 16t}

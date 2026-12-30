@@ -6,6 +6,8 @@
 #   tier-icons   Six Minecraft items, for Tier 0 to 5.
 #   item-model   Optional. An item model from your own resource pack, for example mypack:sun.
 #   theme        One line.
+#   strongest    When it is at its best compared to the others, so that players know what they choose.
+#   style        How to play it. One sentence or two.
 #   description  Shown when choosing.
 #   particle     Used when choosing the Path and advancing.
 #   melee-multiplier  Multiplied with the melee damage bonus from tiers.yml.
@@ -20,6 +22,8 @@ sun:
   icon: SUNFLOWER
   tier-icons: [TORCH, GLOWSTONE_DUST, FIRE_CHARGE, BLAZE_POWDER, GOLD_BLOCK, TOTEM_OF_UNDYING]
   theme: Light, warmth and fire
+  strongest: Late game
+  style: Burn everybody around you, melt the ice of the Frost, and rise from death once.
   description: >-
     A spark settled behind your ribs the first morning you survived. Fire knows its own, and one day
     it will not touch you at all.
@@ -33,6 +37,8 @@ tide:
   icon: HEART_OF_THE_SEA
   tier-icons: [NAUTILUS_SHELL, PRISMARINE_SHARD, PRISMARINE_CRYSTALS, TUBE_CORAL, SEA_LANTERN, TRIDENT]
   theme: Oceans, currents and deep water
+  strongest: In water, more with every Tier
+  style: Fight in water, where nobody keeps up with you. On land, throw them back or drown them.
   description: >-
     You heard the ocean monument hum from the beach. Water makes room for you, and the deep is only
     another place to build.
@@ -46,6 +52,8 @@ echo:
   icon: ECHO_SHARD
   tier-icons: [NOTE_BLOCK, AMETHYST_SHARD, SCULK, SCULK_SENSOR, SCULK_CATALYST, RECOVERY_COMPASS]
   theme: Sound, vibration and awareness
+  strongest: Mid to late game
+  style: Hear every blow coming, and answer with booms that no armor stops.
   description: >-
     Sculk listens, and it taught you how. Every footstep in the dark draws a line that ends at you.
   particle: SCULK_SOUL
@@ -58,6 +66,8 @@ end:
   icon: ENDER_PEARL
   tier-icons: [END_STONE, CHORUS_FRUIT, ENDER_EYE, SHULKER_SHELL, END_CRYSTAL, DRAGON_EGG]
   theme: Pearls, rifts and folded space
+  strongest: Getting away, at every Tier
+  style: Do not fight for long. Be somewhere else before they hit you.
   description: >-
     Distance is a habit the Overworld taught you. Pearls stop biting, and when it matters most you are
     already somewhere else.
@@ -71,6 +81,8 @@ nether:
   icon: MAGMA_CREAM
   tier-icons: [NETHERRACK, NETHER_WART, LAVA_BUCKET, GILDED_BLACKSTONE, ANCIENT_DEBRIS, NETHERITE_INGOT]
   theme: Ash, magma and hostile dimensions
+  strongest: Mid game
+  style: Stay close and let them hurt you. The less health you have, the harder you hit.
   description: >-
     You came back through the portal with ash under your skin. The things that live down there have
     started to hesitate.
@@ -84,6 +96,8 @@ wild:
   icon: OAK_SAPLING
   tier-icons: [WHEAT_SEEDS, CHERRY_SAPLING, MOSS_BLOCK, FLOWERING_AZALEA, TORCHFLOWER, ENCHANTED_GOLDEN_APPLE]
   theme: Forests, animals and survival
+  strongest: Early game and the final Tier
+  style: Let thorns and wolves fight for you, and live on what your blows take.
   description: >-
     Something green took root in you and never asked for much. Under open leaves you heal, and the
     animals no longer look up.
@@ -96,10 +110,12 @@ stone:
   color: '#9AA3AD'
   icon: DEEPSLATE
   tier-icons: [COBBLESTONE, FLINT, IRON_ORE, GOLD_ORE, DIAMOND_ORE, DIAMOND_BLOCK]
-  theme: Earth, endurance and mining
+  theme: The toughest of all, for defense and mining
+  strongest: Early to mid game
+  style: Stand still, take less from every blow, and let them break on you.
   description: >-
-    Rock is patient, and it recognizes patience. It opens faster under your hands, and you stand where
-    others are thrown.
+    Rock is patient, and it recognizes patience. It opens faster under your hands, no Path takes a
+    beating like this one, and whoever strikes you breaks first.
   particle: WAX_OFF
   melee-multiplier: 1.0
   selectable: true
@@ -110,6 +126,8 @@ storm:
   icon: LIGHTNING_ROD
   tier-icons: [FEATHER, WIND_CHARGE, BREEZE_ROD, FIREWORK_ROCKET, ELYTRA, MACE]
   theme: Lightning, wind and speed
+  strongest: Early game
+  style: Hit fast and often. Every third blow calls lightning. Leap in, strike, leap out.
   description: >-
     You were on the hill when the lightning came down, and you kept running. You have not really
     stopped since.
@@ -123,6 +141,8 @@ frost:
   icon: PACKED_ICE
   tier-icons: [SNOWBALL, POWDER_SNOW_BUCKET, SNOW_BLOCK, ICE, BLUE_ICE, DIAMOND]
   theme: Ice, snow and controlled movement
+  strongest: Late game
+  style: Hold them in ice, and let the cold do the rest.
   description: >-
     The powder snow closed over you once and then thought better of it. Whatever strikes you now learns
     how slow the cold can be.
@@ -136,6 +156,8 @@ void:
   icon: OBSIDIAN
   tier-icons: [COAL, INK_SAC, PHANTOM_MEMBRANE, WITHER_ROSE, CRYING_OBSIDIAN, RESPAWN_ANCHOR]
   theme: Darkness, silence and dangerous places
+  strongest: Early game and hiding
+  style: Pull them into the dark, strike, and vanish before they find you.
   description: >-
     Below the last torch there is a quiet that most people run from. You stayed, and now it covers for
     you.

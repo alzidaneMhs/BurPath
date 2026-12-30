@@ -3,6 +3,7 @@ package io.github.azenenen.burpath.ability;
 import io.github.azenenen.burpath.ability.EffectKeeper.Bonus;
 import io.github.azenenen.burpath.api.AbilityActivateEvent;
 import io.github.azenenen.burpath.config.Configuration;
+import io.github.azenenen.burpath.config.Messages;
 import io.github.azenenen.burpath.config.Settings;
 import io.github.azenenen.burpath.data.PlayerData;
 import io.github.azenenen.burpath.data.PlayerDataService;
@@ -11,17 +12,27 @@ import io.github.azenenen.burpath.path.PathDefinition;
 import io.github.azenenen.burpath.progression.TierTable;
 import io.github.azenenen.burpath.util.Durations;
 import io.github.azenenen.burpath.util.Platform;
+import io.github.azenenen.burpath.util.Text;
+import io.github.azenenen.burpath.visual.Brush;
+import io.github.azenenen.burpath.visual.Cue;
+import io.github.azenenen.burpath.visual.Spot;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
 import java.util.logging.Level;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import net.kyori.adventure.text.Component;
 import org.bukkit.GameMode;
+import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeModifier.Operation;
@@ -42,18 +53,34 @@ public final class AbilityService {
     /** Not right away, so that two plugins that disagree about a potion effect do not fight every tick. */
     private static final int REPAIR_DELAY = 10;
     private static final int COOLDOWN_MESSAGE_PAUSE = 5 * 20;
+    /** Nobody wants to read about a rest that is over before they have read it. */
+    private static final int SHORT_REST = 3 * 20;
+    private static final int SHOW_PAUSE = 15 * 20;
+
+    /** @param index of the effect within the ability */
+    private record Active(Ability ability, int index, Lasting effect) {
+    }
 
     private static final class Session {
         private boolean restored;
+        /** The tick of every second in which the player is looked at. */
+        private int turn;
         /** {@code null} while BurPath does nothing for the player. */
         private PathDefinition path;
         private int tier;
         private List<Ability> unlocked = List.of();
-        /** Passive and conditional abilities that are on right now. */
-        private List<Ability> active = List.of();
+        /** Effects of passive and conditional abilities that are on right now. */
+        private List<Active> active = List.of();
         private Set<PotionEffectType> potions = Set.of();
         private final Map<String, Integer> nextRun = new HashMap<>();
         private final Map<String, Integer> nextCooldownMessage = new HashMap<>();
+        private final Map<String, Integer> nextShow = new HashMap<>();
+        /** How often the triggers of abilities have happened that need more than one time. Only within a fight. */
+        private final Map<String, Integer> charges = new HashMap<>();
+        /** What the abilities of the player react to. */
+        private Set<Trigger> triggers = Set.of();
+        /** The kind of block that the player broke or tried to break last. */
+        private Material digging = Material.AIR;
         private int lastCombat;
         private int hiddenUntil;
         private boolean repairing;
@@ -64,10 +91,12 @@ public final class AbilityService {
     private final PlayerDataService data;
     private final EffectKeeper keeper;
     private final Platform platform;
+    private final Powers powers;
     private RegionGuard regions = RegionGuard.NONE;
     private final Map<UUID, Session> sessions = new HashMap<>();
     /** The tick from which on an ability is ready. Kept when a player leaves, so that rejoining does not help. */
     private final Map<UUID, Map<String, Integer>> cooldowns = new HashMap<>();
+    private int nextTurn;
 
     public AbilityService(JavaPlugin plugin, Supplier<Configuration> configuration, PlayerDataService data,
                           EffectKeeper keeper, Platform platform) {
@@ -76,10 +105,17 @@ public final class AbilityService {
         this.data = data;
         this.keeper = keeper;
         this.platform = platform;
+        this.powers = new Powers(plugin, configuration, platform, this::lasting);
+        powers.fights().onChange(this::showFight);
     }
 
     public void regions(RegionGuard guard) {
         regions = guard;
+        powers.regions(guard);
+    }
+
+    public Powers powers() {
+        return powers;
     }
 
     private int now() {
@@ -95,6 +131,7 @@ public final class AbilityService {
         Configuration current = configuration.get();
         Session session = sessions.computeIfAbsent(player.getUniqueId(), id -> {
             Session created = new Session();
+            created.turn = nextTurn++ % HEARTBEAT;
             created.lastCombat = now() - current.settings().combatTicks();
             return created;
         });
@@ -108,6 +145,8 @@ public final class AbilityService {
                 .filter(ability -> !ability.disabledWorlds().contains(world))
                 .filter(ability -> ability.permission().isEmpty() || player.hasPermission(ability.permission()))
                 .toList();
+        session.triggers = session.unlocked.stream().map(Ability::trigger).filter(Objects::nonNull)
+                .collect(Collectors.toUnmodifiableSet());
         session.nextRun.keySet().retainAll(session.unlocked.stream().map(Ability::id).toList());
         session.active = findActive(player, session);
         apply(player, session);
@@ -119,24 +158,62 @@ public final class AbilityService {
 
     /** Takes everything back before a player leaves or the plugin stops. */
     public void leave(Player player) {
+        powers.holds().forget(player);
+        powers.ground().forget(player);
+        powers.fights().forget(player);
+        powers.packs().dismiss(player);
         if (sessions.remove(player.getUniqueId()) != null) {
             keeper.remove(player);
         }
     }
 
-    private List<Ability> findActive(Player player, Session session) {
+    private List<Active> findActive(Player player, Session session) {
         boolean regionAllows = session.path == null || regions.allowsAbilities(player, player.getLocation());
-        return session.unlocked.stream().filter(ability -> ability.type().isLasting())
-                .filter(ability -> regionAllows || ability.ignoresRegions())
-                .filter(ability -> conditionsMet(player, session, ability)).toList();
+        List<Active> active = new ArrayList<>();
+        for (Ability ability : session.unlocked) {
+            if (ability.type().isLasting() && (regionAllows || ability.ignoresRegions())
+                    && allMet(player, ability.conditions())) {
+                for (int i = 0; i < ability.lasting().size(); i++) {
+                    Ability.Kept kept = ability.lasting().get(i);
+                    if (allMet(player, kept.conditions())) {
+                        active.add(new Active(ability, i, kept.effect()));
+                    }
+                }
+            }
+        }
+        return List.copyOf(active);
     }
 
-    private boolean conditionsMet(Player player, Session session, Ability ability) {
-        if (ability.conditions().isEmpty()) {
-            return true;
+    private boolean allMet(Player player, List<Condition> conditions) {
+        return conditions.isEmpty() || Condition.all(conditions, situation(player));
+    }
+
+    /** For testing conditions. */
+    public Condition.Situation situation(Player player) {
+        Session session = sessions.get(player.getUniqueId());
+        Fights fights = powers.fights();
+        return new Condition.Situation(player, platform, session == null ? Long.MAX_VALUE
+                : Math.min(now() - session.lastCombat, fights.since(player)), fights.isFighting(player));
+    }
+
+    /** Tells a player that their Path has woken up or rests again. */
+    private void showFight(Player player, boolean fighting) {
+        Session session = sessions.get(player.getUniqueId());
+        if (session == null) {
+            return;
         }
-        Condition.Situation situation = new Condition.Situation(player, platform, now() - session.lastCombat);
-        return ability.conditions().stream().allMatch(condition -> condition.test(situation));
+        session.charges.clear();
+        if (session.path == null || !player.isOnline() || player.isDead()) {
+            return;
+        }
+        Configuration current = configuration.get();
+        if (current.settings().fightMessages()) {
+            player.sendActionBar(current.messages().text(fighting ? "ability.fight-begins" : "ability.fight-ends",
+                    "path", session.path.displayName()));
+        }
+        if (fighting) {
+            powers.stage().play(session.path.look().fight(), Spot.around(player));
+        }
     }
 
     private void apply(Player player, Session session) {
@@ -155,13 +232,19 @@ public final class AbilityService {
                 potions.put(PotionEffectType.SPEED, rewards.speed());
             }
         }
-        for (Ability ability : session.active) {
-            for (int i = 0; i < ability.lasting().size(); i++) {
-                if (ability.lasting().get(i) instanceof Lasting.AttributeBonus bonus) {
-                    bonuses.add(new Bonus(bonus.attribute(), key("ability/" + ability.id() + "/" + i),
-                            bonus.operation(), bonus.amount()));
-                } else if (ability.lasting().get(i) instanceof Lasting.KeptPotion potion) {
-                    potions.merge(potion.type(), potion.level(), Math::max);
+        for (Active active : session.active) {
+            NamespacedKey key = key("ability/" + active.ability().id() + "/" + active.index());
+            switch (active.effect()) {
+                case Lasting.AttributeBonus bonus -> bonuses.add(new Bonus(bonus.attribute(), key, bonus.operation(),
+                        bonus.amount()));
+                case Lasting.KeptPotion potion -> potions.merge(potion.type(), potion.level(), Math::max);
+                case Lasting.GoldenHearts hearts -> bonuses.add(new Bonus(Attribute.MAX_ABSORPTION, key,
+                        Operation.ADD_NUMBER, hearts.amount()));
+                case Lasting.MiningBonus mining when mining.blocks().contains(session.digging) ->
+                        bonuses.add(new Bonus(Attribute.BLOCK_BREAK_SPEED, key, Operation.ADD_SCALAR,
+                                mining.amount()));
+                default -> {
+                    // Asked for when it matters.
                 }
             }
         }
@@ -178,35 +261,88 @@ public final class AbilityService {
         return new NamespacedKey(EffectKeeper.NAMESPACE, name);
     }
 
-    /** One task for all players: checks conditions and runs periodic abilities. */
+    /**
+     * One task for all players: checks conditions and runs periodic abilities. Called every tick, but every player has
+     * their turn only once per second. If all of them had it at the same time, a large fight could be felt.
+     */
     public void heartbeat() {
+        int turn = Math.floorMod(now(), HEARTBEAT);
         for (Player player : plugin.getServer().getOnlinePlayers()) {
             Session session = sessions.get(player.getUniqueId());
-            if (session == null || session.path == null || player.isDead()) {
+            if (session == null || session.path == null || session.turn != turn || player.isDead()) {
                 continue;
             }
-            List<Ability> active = findActive(player, session);
+            List<Active> active = findActive(player, session);
             if (!active.equals(session.active)) {
+                showNew(player, session, active);
                 session.active = active;
                 apply(player, session);
             }
+            active.forEach(each -> gild(player, each));
             for (Ability ability : session.unlocked) {
                 if (ability.type() == AbilityType.PERIODIC) {
                     runPeriodic(player, session, ability);
                 }
             }
+            if (reactsTo(player, Trigger.VOID)) {
+                powers.ground().note(player);
+            }
         }
+        if (turn != 0) {
+            return;
+        }
+        powers.fights().expire();
         int now = now();
         cooldowns.values().forEach(entries -> entries.values().removeIf(ready -> ready <= now));
         cooldowns.values().removeIf(Map::isEmpty);
     }
 
+    /** Shows that an ability with conditions has begun to work, but not every time somebody jumps out of the water. */
+    private void showNew(Player player, Session session, List<Active> active) {
+        Set<Ability> before = new HashSet<>();
+        session.active.forEach(each -> before.add(each.ability()));
+        for (Active each : active) {
+            Ability ability = each.ability();
+            List<Cue> show = powers.stage().look(ability.id()).cast();
+            if (ability.type() == AbilityType.CONDITIONAL && !show.isEmpty() && before.add(ability)
+                    && now() >= session.nextShow.getOrDefault(ability.id(), 0)) {
+                session.nextShow.put(ability.id(), now() + SHOW_PAUSE);
+                powers.stage().play(show, Spot.around(player));
+            }
+        }
+    }
+
+    /** Gives golden hearts back some time after they were lost. The time also runs while the player is away. */
+    private void gild(Player player, Active active) {
+        if (active.effect() instanceof Lasting.GoldenHearts hearts) {
+            if (player.getAbsorptionAmount() >= hearts.amount()) {
+                rest(player, active.ability(), hearts.refill());
+            } else if (cooldownLeft(player.getUniqueId(), active.ability()) == 0) {
+                player.setAbsorptionAmount(hearts.amount());
+            }
+        }
+    }
+
+    /** Whoever breaks another kind of block may be faster or slower at it. */
+    public void dig(Player player, Material block) {
+        Session session = sessions.get(player.getUniqueId());
+        if (session == null || block == session.digging) {
+            return;
+        }
+        Material before = session.digging;
+        session.digging = block;
+        if (lasting(player, Lasting.MiningBonus.class)
+                .anyMatch(bonus -> bonus.blocks().contains(before) != bonus.blocks().contains(block))) {
+            apply(player, session);
+        }
+    }
+
     private void runPeriodic(Player player, Session session, Ability ability) {
         int next = session.nextRun.computeIfAbsent(ability.id(), id -> now() + ability.interval());
+        // Without anything to do it stays ready, and starts as soon as somebody comes close enough.
         if (now() >= next && player.getGameMode() != GameMode.SPECTATOR && isAllowedHere(player, ability)
-                && conditionsMet(player, session, ability)) {
+                && allMet(player, ability.conditions()) && run(player, session, ability, null)) {
             session.nextRun.put(ability.id(), now() + ability.interval());
-            run(player, session, ability, null);
         }
     }
 
@@ -217,58 +353,118 @@ public final class AbilityService {
     /** Whether it is worth calling {@link #trigger}. */
     public boolean reactsTo(Player player, Trigger trigger) {
         Session session = sessions.get(player.getUniqueId());
-        return session != null && session.unlocked.stream().anyMatch(ability -> ability.trigger() == trigger);
+        return session != null && session.triggers.contains(trigger);
     }
 
-    /** Runs the abilities that react to something, unless they are not ready. */
-    public void trigger(Player player, Trigger trigger, Entity cause) {
+    /**
+     * Runs the abilities that react to something, unless they are not ready.
+     *
+     * @return whether anything happened
+     */
+    public boolean trigger(Player player, Trigger trigger, Entity cause) {
         Session session = sessions.get(player.getUniqueId());
-        if (session == null || !player.isOnline() || player.isDead()) {
-            return;
+        if (session == null || !session.triggers.contains(trigger) || !player.isOnline() || player.isDead()) {
+            return false;
         }
+        boolean worked = false;
         Settings settings = configuration.get().settings();
         for (Ability ability : session.unlocked) {
-            if (ability.trigger() != trigger
-                    || cause instanceof Player && !(ability.pvp() && settings.pvpTriggers())
-                    || !isAllowedHere(player, ability) || !conditionsMet(player, session, ability)) {
+            if (ability.trigger() != trigger) {
                 continue;
             }
             int left = cooldownLeft(player.getUniqueId(), ability);
-            if (left > 0) {
-                showCooldown(player, session, ability, left);
+            boolean tells = left > 0 && settings.cooldownMessages() && ability.cooldown() > SHORT_REST
+                    && now() >= session.nextCooldownMessage.getOrDefault(ability.id(), 0);
+            // Regions and conditions take the longest to look at, so they come last.
+            if (left > 0 && !tells || cause instanceof Player && !(ability.pvp() && settings.pvpTriggers())
+                    || !isAllowedHere(player, ability) || !allMet(player, ability.conditions())) {
+                continue;
+            }
+            if (left == 0) {
+                if (isCharged(player, session, ability) && run(player, session, ability, cause)) {
+                    session.charges.remove(ability.id());
+                    worked = true;
+                }
             } else {
-                run(player, session, ability, cause);
+                session.nextCooldownMessage.put(ability.id(), now() + COOLDOWN_MESSAGE_PAUSE);
+                showCooldown(player, ability, left);
             }
         }
+        return worked;
     }
 
-    private void showCooldown(Player player, Session session, Ability ability, int left) {
-        if (configuration.get().settings().cooldownMessages()
-                && now() >= session.nextCooldownMessage.getOrDefault(ability.id(), 0)) {
-            session.nextCooldownMessage.put(ability.id(), now() + COOLDOWN_MESSAGE_PAUSE);
-            player.sendActionBar(configuration.get().messages().text("ability.cooldown", "ability", ability.name(),
-                    "time", Durations.write(configuration.get().messages(), left)));
+    /** Counts the trigger, and returns whether it has happened often enough. */
+    private boolean isCharged(Player player, Session session, Ability ability) {
+        if (ability.every() == 1 || session.charges.merge(ability.id(), 1, Integer::sum) >= ability.every()) {
+            return true;
         }
+        powers.stage().play(powers.stage().look(ability.id()).charge(), Spot.around(player));
+        return false;
     }
 
-    private void run(Player player, Session session, Ability ability, Entity cause) {
+    /**
+     * Runs what a player starts with a key, if it is ready.
+     *
+     * @return whether there is such an ability here. The key then does nothing else
+     */
+    public boolean activate(Player player) {
+        Session session = sessions.get(player.getUniqueId());
+        if (session == null || player.isDead() || player.getGameMode() == GameMode.SPECTATOR) {
+            return false;
+        }
+        boolean found = false;
+        for (Ability ability : session.unlocked) {
+            if (ability.type() != AbilityType.ACTIVE || !isAllowedHere(player, ability)) {
+                continue;
+            }
+            found = true;
+            int left = cooldownLeft(player.getUniqueId(), ability);
+            // Whoever presses a key gets an answer every time.
+            if (left > 0) {
+                showCooldown(player, ability, left);
+            } else if (powers.holds().isFrozen(player) && !ability.breaksFree() || !allMet(player, ability.conditions())
+                    || !run(player, session, ability, null)) {
+                player.sendActionBar(whyNot(player, ability));
+            }
+        }
+        return found;
+    }
+
+    /** Tells apart that nobody is there from everything else, because only the player can do something about that. */
+    private Component whyNot(Player player, Ability ability) {
+        Messages messages = configuration.get().messages();
+        double reach = ability.reach();
+        boolean alone = reach > 0 && Powers.around(player, player.getLocation(), reach,
+                other -> powers.isEnemy(player, other, Creatures.ALL, Powers.Rivals.ALL)).isEmpty();
+        return alone ? messages.text("ability.no-target", "ability", ability.name(), "radius", Text.number(reach))
+                : messages.text("ability.no-effect", "ability", ability.name());
+    }
+
+    private void showCooldown(Player player, Ability ability, int left) {
+        player.sendActionBar(configuration.get().messages().text("ability.cooldown", "ability", ability.name(),
+                "time", Durations.write(configuration.get().messages(), left)));
+    }
+
+    private void rest(Player player, Ability ability, int ticks) {
+        cooldowns.computeIfAbsent(player.getUniqueId(), id -> new HashMap<>()).put(ability.id(), now() + ticks);
+    }
+
+    /** Returns whether anything happened. */
+    private boolean run(Player player, Session session, Ability ability, Entity cause) {
         if (!new AbilityActivateEvent(player, ability.id()).callEvent()) {
-            return;
+            return false;
         }
         Configuration current = configuration.get();
         // Before the actions, because they can cause events that would trigger the ability again.
         if (ability.cooldown() > 0) {
-            cooldowns.computeIfAbsent(player.getUniqueId(), id -> new HashMap<>())
-                    .put(ability.id(), now() + ability.cooldown());
+            rest(player, ability, ability.cooldown());
         }
-        Action.Context context = new Action.Context(player, cause, platform, regions, current.messages(),
-                current.settings().detectPlayers(), current.settings().particles(),
-                ticks -> session.hiddenUntil = now() + ticks);
+        Location start = player.getLocation();
+        Action.Context context = new Action.Context(powers, ability, player, cause, player::getLocation, start,
+                new HashSet<>(), () -> situation(player), ticks -> session.hiddenUntil = now() + ticks);
         boolean worked = false;
         try {
-            for (Action action : ability.actions()) {
-                worked |= action.run(context);
-            }
+            worked = Action.runAll(ability.actions(), context);
         } catch (RuntimeException exception) {
             plugin.getLogger().log(Level.SEVERE, "The ability " + ability.id() + " failed", exception);
         }
@@ -277,20 +473,27 @@ public final class AbilityService {
             if (waiting != null) {
                 waiting.remove(ability.id());
             }
-            return;
+            return false;
         }
         if (ability.sound() != null && current.settings().sounds()) {
-            ability.sound().play(player);
+            if (ability.type() == AbilityType.ACTIVE) {
+                // Everybody around should notice that something is coming.
+                powers.stage().sound(start, ability.sound().sound());
+            } else {
+                ability.sound().play(player);
+            }
         }
         if (ability.particle() != null && current.settings().particles()) {
-            player.getWorld().spawnParticle(ability.particle(), player.getLocation().add(0, 1, 0), 24, 0.6, 0.6, 0.6,
-                    0.05);
+            Location here = player.getLocation();
+            powers.stage().canvas(here, player).puff(Brush.of(ability.particle()), here.getX(), here.getY() + 1,
+                    here.getZ(), 24, 0.6, 0.05);
         }
-        if (ability.type() == AbilityType.TRIGGERED && !ability.hasOwnText()
-                && current.settings().activationMessages()) {
+        powers.stage().play(powers.stage().look(ability.id()).cast(), Spot.around(player, start));
+        if (ability.type().needsRest() && !ability.hasOwnText() && current.settings().activationMessages()) {
             player.sendActionBar(current.messages().text("ability.activated", "ability",
-                    net.kyori.adventure.text.Component.text(ability.name(), session.path.color())));
+                    Component.text(ability.name(), session.path.color())));
         }
+        return true;
     }
 
     /** Ticks until the ability is ready, 0 if it is. */
@@ -298,36 +501,47 @@ public final class AbilityService {
         return Math.max(0, cooldowns.getOrDefault(player, Map.of()).getOrDefault(ability.id(), 0) - now());
     }
 
+    /** Heals a player by a share of what their blow has done. */
+    public void drain(Player player, double damage) {
+        double share = lasting(player, Lasting.LifeSteal.class).mapToDouble(Lasting.LifeSteal::amount).sum();
+        if (share > 0 && damage > 0 && !player.isDead() && player.getHealth() < EffectKeeper.maxHealth(player)) {
+            player.heal(share * damage);
+        }
+    }
+
     /** Passive and conditional effects of one kind that are on right now. */
     public <T extends Lasting> Stream<T> lasting(Player player, Class<T> kind) {
         Session session = sessions.get(player.getUniqueId());
         return session == null ? Stream.empty()
-                : session.active.stream().flatMap(ability -> ability.lasting().stream()).filter(kind::isInstance)
-                        .map(kind::cast);
+                : session.active.stream().map(Active::effect).filter(kind::isInstance).map(kind::cast);
+    }
+
+    /** What damage by the player is multiplied with. */
+    public double damageDealt(Player player, Entity target) {
+        return 1 + lasting(player, Lasting.DamageBonus.class)
+                .filter(bonus -> bonus.targets().isEmpty() || bonus.targets().contains(target.getType()))
+                .mapToDouble(Lasting.DamageBonus::amount).sum();
     }
 
     /** What is left of damage to the player, from 0 to 1. */
     public double damageLeft(Player player, DamageSource source) {
         Session session = sessions.get(player.getUniqueId());
-        if (session == null || session.active.isEmpty()) {
+        if (session == null) {
             return 1;
         }
         Settings settings = configuration.get().settings();
         Entity attacker = source.getCausingEntity();
         boolean pvp = attacker instanceof Player && !attacker.equals(player);
-        double left = 1;
-        for (Ability ability : session.active) {
-            if (pvp && !ability.pvp()) {
-                continue;
-            }
-            for (Lasting effect : ability.lasting()) {
-                if (effect instanceof Lasting.DamageReduction reduction && matches(reduction, source)) {
-                    double amount = reduction.amount() * (pvp ? settings.pvpReduction() : 1);
-                    if (amount >= 1 && settings.allowImmunity()) {
-                        return 0;
-                    }
-                    left *= 1 - Math.min(1, amount);
+        // Zones only last for seconds, so they protect from players as much as from everything else.
+        double left = powers.zones().damageLeft(player, source);
+        for (Active active : session.active) {
+            if (active.effect() instanceof Lasting.DamageReduction reduction && matches(reduction, source)
+                    && (!pvp || active.ability().pvp())) {
+                double amount = reduction.amount() * (pvp ? settings.pvpReduction() : 1);
+                if (amount >= 1 && settings.allowImmunity()) {
+                    return 0;
                 }
+                left *= 1 - Math.min(1, amount);
             }
         }
         return Math.max(left, 1 - settings.maxReduction());

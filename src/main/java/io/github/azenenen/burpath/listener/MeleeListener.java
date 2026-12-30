@@ -96,8 +96,7 @@ public final class MeleeListener implements Listener {
         Configuration current = configuration.get();
         Settings settings = current.settings();
         PathDefinition path = progression.path(player).orElse(null);
-        if (path == null || !player.hasPermission("burpath.use")
-                || settings.disabledWorlds().contains(player.getWorld().getName())) {
+        if (path == null || !progression.isOn(player)) {
             return 0;
         }
         // The same curve as the damage of weapons in Minecraft.

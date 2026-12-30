@@ -23,7 +23,8 @@ final class ProgressionLog {
     void write(PlayerData data, Change change) throws IOException {
         LocalDateTime now = LocalDateTime.now();
         String line = TIME.format(now) + " " + change.kind().id() + " player=" + data.id()
-                + " path=" + (data.hasPath() ? data.path() : "-") + " tier=" + data.tier() + " by=" + change.actor();
+                + " path=" + (data.hasPath() ? data.path() : "-") + " tier=" + data.tier() + " xp="
+                + data.points() + " by=" + change.actor();
         Files.createDirectories(folder);
         Files.write(folder.resolve("progression-" + MONTH.format(now) + ".log"), List.of(line),
                 StandardOpenOption.CREATE, StandardOpenOption.APPEND);

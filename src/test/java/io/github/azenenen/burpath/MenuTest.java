@@ -67,19 +67,19 @@ class MenuTest extends PluginTestBase {
     @Test
     void anOpenMenuDoesNotReplaceTheLevel() {
         give(player, "sun", 0);
-        player.setLevel(100);
+        prepare(player);
         player.performCommand("burpath progress");
-        player.setLevel(20);
+        pathLevel(player, 20);
         chat(player);
         click(player, "Confirm");
         assertEquals(0, data(player).tier());
-        assertTrue(chat(player).contains("You need experience level 100"));
+        assertTrue(chat(player).contains("You need Path level 100"));
     }
 
     @Test
     void anOpenMenuDoesNotReplaceThePermission() {
         give(player, "sun", 0);
-        player.setLevel(100);
+        prepare(player);
         player.performCommand("burpath progress");
         player.addAttachment(plugin, "burpath.use", false);
         click(player, "Confirm");
@@ -90,34 +90,47 @@ class MenuTest extends PluginTestBase {
     @Test
     void theWayFromTheProfileToTheNextTier() {
         give(player, "sun", 0);
-        player.setLevel(40);
+        pathLevel(player, 40);
         player.performCommand("burpath");
         assertEquals("Profile of Tester", title(player));
-        assertTrue(texts(player).contains("40%"), texts(player));
+        assertTrue(texts(player).contains("Your Path level: 40"), texts(player));
+        // 2,920 of 30,970 points
+        assertTrue(texts(player).contains("9%"), texts(player));
         assertTrue(texts(player).contains("60 more levels"), texts(player));
-        click(player, "Tier 1");
+        assertTrue(texts(player).contains("Defeat 50 zombies or skeletons\n|||||||||||||||||||| 0 / 50"), texts(player));
+        clickToAdvance();
         assertEquals("Advance to Tier 1", title(player));
         assertThrows(AssertionError.class, () -> click(player, "Confirm"));
         player.closeInventory();
 
-        player.setLevel(100);
+        pathLevel(player, 100);
+        player.performCommand("burpath");
+        assertTrue(texts(player).contains("Finish the quest."), texts(player));
+        clickToAdvance();
+        assertThrows(AssertionError.class, () -> click(player, "Confirm"));
+        prepare(player);
         player.performCommand("burpath");
         click(player, "Advance to Tier 1");
         String shown = texts(player);
         assertTrue(shown.contains("+1 maximum health"), shown);
         assertTrue(shown.contains("+5% mining speed"), shown);
         assertTrue(shown.contains("Ability: Ash Ward"), shown);
-        assertTrue(shown.contains("Your levels are not used up."), shown);
+        assertTrue(shown.contains("50 / 50\nFinished"), shown);
         click(player, "Confirm");
         assertEquals(1, data(player).tier());
         assertTrue(chat(player).contains("You reached Tier 1 and are now Initiate of the Sun"));
+    }
+
+    private void clickToAdvance() {
+        simulate(player).simulateInventoryClick(40);
+        ticks(1);
     }
 
     @Test
     void withoutConfirmationOneClickIsEnough() throws Exception {
         configure("tiers.yml", "require-confirmation: true", "require-confirmation: false");
         give(player, "sun", 0);
-        player.setLevel(100);
+        prepare(player);
         player.performCommand("burpath");
         click(player, "Advance to Tier 1");
         assertEquals(1, data(player).tier());
@@ -131,8 +144,8 @@ class MenuTest extends PluginTestBase {
         assertTrue(shown.contains("Current Tier"), shown);
         assertTrue(shown.contains("Cold Blood (replaced)"), shown);
         assertTrue(shown.contains("Rime Guard"), shown);
-        assertTrue(shown.contains("Needs experience level 400"), shown);
-        assertTrue(shown.contains("Cooldown: 30s"), shown);
+        assertTrue(shown.contains("Needs Path level 500\nQuest: Travel 15,000 blocks through snowy places"), shown);
+        assertTrue(shown.contains("Cooldown: 20s"), shown);
     }
 
     private List<Material> items(int... slots) {
@@ -202,7 +215,7 @@ class MenuTest extends PluginTestBase {
     @Test
     void theMenuToAdvanceShowsTheNextTier() {
         give(player, "sun", 0);
-        player.setLevel(100);
+        prepare(player);
         player.performCommand("burpath progress");
         assertEquals(List.of(Material.GLOWSTONE_DUST), items(4));
     }
@@ -211,10 +224,10 @@ class MenuTest extends PluginTestBase {
     void profilesOfOthersHaveNoButtonToAdvance() {
         PlayerMock other = join("Other");
         give(other, "sun", 0);
-        other.setLevel(100);
+        prepare(other);
         run(player, "burpath profile Other");
         assertFalse(texts(player).contains("Advance"));
-        assertFalse(texts(player).contains("Experience level"));
+        assertFalse(texts(player).contains("Path level"));
     }
 
     @Test
@@ -286,6 +299,17 @@ class MenuTest extends PluginTestBase {
                 assertFalse(messages.contains("<") || messages.contains("%"), messages);
             }
         }
+    }
+
+    @Test
+    void theMenusTellWhenAPathIsStrongest() throws Exception {
+        // Files of earlier versions do not have it, and get it from the plugin.
+        configure("paths.yml", "  strongest: Early game\n", "");
+        configure("paths.yml", "  strongest: Late game\n", "  strongest: At noon\n");
+        player.performCommand("burpath choose");
+        assertTrue(texts(player).contains("Strongest: Early game"));
+        assertTrue(texts(player).contains("Strongest: At noon"));
+        assertTrue(texts(player).contains("Every third blow"));
     }
 
     private void assertComplete() {

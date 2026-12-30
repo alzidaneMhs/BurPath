@@ -4,6 +4,7 @@ import io.github.azenenen.burpath.ability.Ability;
 import io.github.azenenen.burpath.config.GuiIcon;
 import io.github.azenenen.burpath.data.PlayerData;
 import io.github.azenenen.burpath.path.PathDefinition;
+import io.github.azenenen.burpath.progression.Experience;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -36,7 +37,8 @@ final class AdminMenus {
         PathDefinition path = menu.configuration().paths().get(data.get().path());
         return List.of(menu.text("menu.admin.player-path", "path",
                         path == null ? Component.text(data.get().path()) : path.displayName()),
-                menu.text("menu.admin.player-tier", "tier", data.get().tier()));
+                menu.text("menu.admin.player-tier", "tier", data.get().tier()),
+                menu.text("menu.admin.player-level", "level", Experience.level(data.get().points())));
     }
 
     /** Everybody who is online. */

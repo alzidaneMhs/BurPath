@@ -4,22 +4,22 @@ import io.github.azenenen.burpath.ability.Ability;
 import io.github.azenenen.burpath.config.GuiIcon;
 import io.github.azenenen.burpath.data.PlayerData;
 import io.github.azenenen.burpath.path.PathDefinition;
+import io.github.azenenen.burpath.progression.Experience;
 import io.github.azenenen.burpath.progression.Outcome;
 import io.github.azenenen.burpath.progression.TierTable;
+import io.github.azenenen.burpath.quest.Quest;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 /** The Path, Tier, rewards and abilities of a player. Others do not see the experience level. */
 final class ProfileMenu extends Menu {
-
-    private static final int BAR = 20;
 
     private final OfflinePlayer owner;
     private final String name;
@@ -53,22 +53,28 @@ final class ProfileMenu extends Menu {
         int tier = tiers.effective(data.tier());
         show(4, head(owner, text("menu.profile.head", "player", name), List.of(
                 text("menu.profile.title", "title", path.title(tier).full()),
-                text("menu.profile.path", "path", path.displayName()),
+                text("menu.profile.path", "path", path.banner()),
                 text("menu.profile.tier", "tier", tier),
                 text("menu.profile.since", "date", LocalDate.ofInstant(data.selectedAt(), ZoneId.systemDefault())))));
 
         List<Component> about = new ArrayList<>();
         about.add(text("menu.path.theme", "theme", path.theme()));
         about.add(text("menu.common.click-details"));
-        button(isOwn() ? 19 : 20, glowing(item(path, about), true), () -> PathMenu.open(services, player, path, tier,
+        Optional<Quest> quest = isOwn() ? configuration().nextQuest(data) : Optional.empty();
+        // Three things for others, four or five for the owner.
+        List<Integer> slots = !isOwn() ? List.of(20, 22, 24) : quest.isEmpty() ? List.of(19, 23, 25, 21)
+                : List.of(18, 24, 26, 20, 22);
+        button(slots.get(0), glowing(item(path, about), true), () -> PathMenu.open(services, player, path, tier,
                 isOwn() ? data.id() : null, () -> open(services, player, owner, name, data)));
 
         List<Component> rewards = Descriptions.rewards(configuration().messages(), tiers.rewards(tier));
-        show(isOwn() ? 23 : 22, icon(GuiIcon.REWARDS, text("menu.profile.rewards"),
+        show(slots.get(1), icon(GuiIcon.REWARDS, text("menu.profile.rewards"),
                 rewards.isEmpty() ? List.of(text("menu.reward.none")) : rewards));
-        show(isOwn() ? 25 : 24, icon(GuiIcon.ABILITIES, text("menu.profile.abilities"), abilities(tier)));
+        show(slots.get(2), icon(GuiIcon.ABILITIES, text("menu.profile.abilities"), abilities(tier)));
         if (isOwn()) {
-            show(21, icon(GuiIcon.LEVEL, text("menu.profile.level", "level", player.getLevel()), progress(tier)));
+            show(slots.get(3), icon(GuiIcon.LEVEL, text("menu.profile.level", "level",
+                    services.progression().level(player), "kind", configuration().levelName()), progress(tier)));
+            quest.ifPresent(open -> show(slots.get(4), quest(open, tier + 1)));
             advanceButton(tier);
         }
     }
@@ -85,12 +91,17 @@ final class ProfileMenu extends Menu {
             return List.of(text("menu.profile.finished"));
         }
         int required = tiers.tier(tier + 1).level();
-        double share = required == 0 ? 1 : Math.min(1, (double) player.getLevel() / required);
-        int full = (int) (share * BAR);
-        Component bar = Component.text("|".repeat(full), NamedTextColor.GREEN)
-                .append(Component.text("|".repeat(BAR - full), NamedTextColor.DARK_GRAY));
-        return List.of(text(tiers.exactLevel() ? "menu.profile.next-exact" : "menu.profile.next", "tier", tier + 1,
-                "required", required), text("menu.profile.progress", "bar", bar, "percent", (int) (share * 100)));
+        // High levels need far more experience than low ones, so the points show better how far it is.
+        double share = required == 0 ? 1 : Math.min(1, tiers.pathLevels()
+                ? (double) data.points() / Experience.points(required) : (double) player.getLevel() / required);
+        List<Component> lines = new ArrayList<>();
+        lines.add(text(tiers.exactLevel() ? "menu.profile.next-exact" : "menu.profile.next", "tier", tier + 1,
+                "required", required));
+        lines.add(text("menu.profile.progress", "bar", bar(share), "percent", (int) (share * 100)));
+        if (tiers.pathLevels()) {
+            lines.addAll(lines("menu.profile.level-lore"));
+        }
+        return lines;
     }
 
     private void advanceButton(int tier) {
@@ -101,15 +112,19 @@ final class ProfileMenu extends Menu {
             return;
         }
         int required = tiers.tier(tier + 1).level();
-        boolean ready = services.progression().check(player) == Outcome.DONE;
+        Outcome check = services.progression().check(player);
         ItemStack item;
-        if (ready) {
+        if (check == Outcome.DONE) {
             item = glowing(icon(GuiIcon.ADVANCE_READY, text("menu.profile.advance-ready", "tier", tier + 1),
                     lines("menu.profile.advance-ready-lore")), true);
+        } else if (check == Outcome.QUEST_OPEN) {
+            item = icon(GuiIcon.ADVANCE_LOCKED, text("menu.profile.advance-locked", "tier", tier + 1),
+                    lines("menu.profile.advance-locked-lore-quest"));
         } else {
             item = icon(GuiIcon.ADVANCE_LOCKED, text("menu.profile.advance-locked", "tier", tier + 1),
                     tiers.exactLevel() ? lines("menu.profile.advance-locked-lore-exact", "level", required)
-                            : lines("menu.profile.advance-locked-lore", "missing", required - player.getLevel()));
+                            : lines("menu.profile.advance-locked-lore", "missing",
+                                    required - services.progression().level(player)));
         }
         button(40, "burpath.use", item, () -> {
             if (configuration().tiers().confirmation() || services.progression().check(player) != Outcome.DONE) {

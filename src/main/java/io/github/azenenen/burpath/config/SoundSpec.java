@@ -34,6 +34,10 @@ public record SoundSpec(NamespacedKey key, float volume, float pitch) {
 
     /** Only the player hears it. */
     public void play(Player player) {
-        player.playSound(Sound.sound(key, Sound.Source.PLAYER, volume, pitch));
+        player.playSound(sound());
+    }
+
+    public Sound sound() {
+        return Sound.sound(key, Sound.Source.PLAYER, volume, pitch);
     }
 }

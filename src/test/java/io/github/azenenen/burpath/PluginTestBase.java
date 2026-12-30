@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.azenenen.burpath.config.Configuration;
 import io.github.azenenen.burpath.data.PlayerData;
 import io.github.azenenen.burpath.data.PlayerDataService;
+import io.github.azenenen.burpath.progression.Experience;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -72,6 +73,10 @@ public abstract class PluginTestBase {
             public void publish(LogRecord record) {
                 if (record.getLevel() == Level.SEVERE) {
                     errors.add(record.getMessage());
+                    if (record.getThrown() != null) {
+                        // The reason would be lost otherwise.
+                        record.getThrown().printStackTrace();
+                    }
                 } else if (record.getLevel() == Level.WARNING) {
                     warnings.add(record.getMessage());
                 }
@@ -157,6 +162,26 @@ public abstract class PluginTestBase {
         assertEquals(tier, data(to).tier());
     }
 
+    /** Counts the green levels of Minecraft, as earlier versions did, and has no quests. */
+    protected void useMinecraftLevels() throws IOException {
+        configure("tiers.yml", "level-source: path", "level-source: minecraft");
+        configure("tiers.yml", "quests: true", "quests: false");
+    }
+
+    protected void pathLevel(Player of, int level) {
+        console("burpath admin setlevel " + of.getName() + " " + level);
+        settle();
+        assertEquals(level, Experience.level(data(of).points()));
+    }
+
+    /** Gives a player everything that the next Tier needs, like an administrator does. */
+    protected void prepare(Player of) {
+        int next = data(of).tier() + 1;
+        console("burpath admin setlevel " + of.getName() + " " + configuration().tiers().tier(next).level());
+        console("burpath admin setquest " + of.getName() + " 1000000");
+        settle();
+    }
+
     protected void console(String command) {
         server.dispatchCommand(server.getConsoleSender(), command);
     }
@@ -213,6 +238,19 @@ public abstract class PluginTestBase {
         }
         victim.setHealth(Math.max(0, victim.getHealth() - event.getFinalDamage()));
         return event.getDamage();
+    }
+
+    /** The player has just fought with somebody, who is as healthy as before. */
+    protected void fight(LivingEntity other) {
+        plugin.abilities().powers().fights().note(player, other);
+    }
+
+    /** The same for a while. A fight without blows would be over soon. */
+    protected void fight(LivingEntity other, int ticks) {
+        for (int left = ticks; left > 0; left -= 100) {
+            fight(other);
+            ticks(Math.min(100, left));
+        }
     }
 
     protected <T extends LivingEntity> T spawn(Class<T> type, double distance) {

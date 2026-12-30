@@ -74,6 +74,7 @@ public final class ConnectionListener implements Listener {
     /** Called when the data of an online player was loaded or has changed. */
     public void onData(Player player) {
         abilities.refresh(player);
+        progression.startCounting(player);
         if (!welcomed.add(player.getUniqueId())) {
             return;
         }
@@ -115,7 +116,7 @@ public final class ConnectionListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void onLevel(PlayerLevelChangeEvent event) {
         Player player = event.getPlayer();
-        if (progression.check(player) != Outcome.DONE) {
+        if (configuration.get().tiers().pathLevels() || progression.check(player) != Outcome.DONE) {
             return;
         }
         int next = progression.tier(player) + 1;

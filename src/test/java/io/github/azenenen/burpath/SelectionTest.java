@@ -112,18 +112,21 @@ class SelectionTest extends PluginTestBase {
         chat(player);
         click(player, "Confirm");
         String shown = chat(player);
-        assertTrue(shown.contains("Reach experience level 100 to advance to Tier 1."), shown);
+        assertTrue(shown.contains("Reach Path level 100 to advance to Tier 1."), shown);
         assertTrue(shown.contains("[My abilities]"), shown);
         assertFalse(shown.contains("/burpath choose"), shown);
     }
 
     @Test
     void theGuideKnowsTheRequirements() throws Exception {
-        configure("tiers.yml", "level: 150", "level: 175");
+        configure("tiers.yml", "level: 200", "level: 180");
         run(player, "burpath guide");
         String text = guide();
-        assertTrue(text.contains("Tier 1: level 100\nTier 2: level 175\nTier 3: level 200"), text);
-        assertTrue(text.contains("You keep your levels."), text);
+        assertTrue(text.contains("Tier 1: level 100\nTier 2: level 180\nTier 3: level 300"), text);
+        assertTrue(text.contains("Every point counts"), text);
+        useMinecraftLevels();
+        run(player, "burpath guide");
+        assertTrue(guide().contains("You keep your levels."));
         assertFalse(text.contains("<"), text);
         configure("tiers.yml", "consume-levels: false", "consume-levels: true");
         run(player, "burpath guide");
@@ -163,7 +166,7 @@ class SelectionTest extends PluginTestBase {
             }
         }
         assertEquals(Set.of("/burpath", "/burpath choose", "/burpath guide", "/burpath abilities",
-                "/burpath progress"), commands);
+                "/burpath progress", "/burpath top"), commands);
         for (String command : commands) {
             String answer = run(player, command.substring(1));
             assertFalse(answer.contains("Unknown") || answer.contains("permission"), command + ": " + answer);

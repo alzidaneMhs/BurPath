@@ -49,11 +49,7 @@ final class PathMenu extends Menu {
 
     @Override
     protected void draw() {
-        List<Component> about = new ArrayList<>();
-        about.add(text("menu.path.theme", "theme", path.theme()));
-        about.add(Component.empty());
-        about.addAll(description(path.description()));
-        show(4, item(path, about));
+        show(4, item(path, about(path)));
 
         int tiers = configuration().tiers().maxTier() + 1;
         List<Integer> slots = centered(tiers, 2);
@@ -75,7 +71,10 @@ final class PathMenu extends Menu {
     private ItemStack tierItem(int number, int highest) {
         List<Component> lore = new ArrayList<>();
         if (number > tier && number > 0) {
-            lore.add(text("menu.path.level", "level", configuration().tiers().tier(number).level()));
+            lore.add(text("menu.path.level", "level", configuration().tiers().tier(number).level(), "kind",
+                    configuration().levelName()));
+            configuration().quest(path.id(), number)
+                    .ifPresent(quest -> lore.add(text("menu.path.quest", "quest", quest.text())));
         }
         if (tier >= 0) {
             lore.add(tierState(number, tier));
@@ -102,7 +101,10 @@ final class PathMenu extends Menu {
         }
         lines.add(text(replaced ? "menu.path.ability-replaced" : "menu.path.ability", "ability", ability.name()));
         lines.addAll(description(ability.description()));
-        if (ability.type() == AbilityType.TRIGGERED) {
+        if (ability.type() == AbilityType.ACTIVE) {
+            lines.add(text("menu.path.active"));
+        }
+        if (ability.type().needsRest()) {
             lines.add(text("menu.path.cooldown", "time", time(ability.cooldown())));
             int left = owner == null || replaced ? 0 : services.abilities().cooldownLeft(owner, ability);
             if (left > 0) {

@@ -51,6 +51,18 @@ public class TestPlugin extends BurPathPlugin {
             }
 
             @Override
+            public void saveProgress(List<PlayerData> players) throws SQLException {
+                check();
+                real.saveProgress(players);
+            }
+
+            @Override
+            public List<PlayerData> top(int limit) throws SQLException {
+                check();
+                return real.top(limit);
+            }
+
+            @Override
             public List<HistoryEntry> history(UUID id, int limit) throws SQLException {
                 if (limit == REACH_ONLY) {
                     storageReached.complete(null);

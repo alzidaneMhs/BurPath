@@ -3,6 +3,7 @@ package io.github.azenenen.burpath.gui;
 import io.github.azenenen.burpath.config.Configuration;
 import io.github.azenenen.burpath.config.Messages;
 import io.github.azenenen.burpath.progression.TierTable;
+import io.github.azenenen.burpath.util.Durations;
 import java.util.ArrayList;
 import java.util.List;
 import net.kyori.adventure.inventory.Book;
@@ -25,7 +26,9 @@ final class Guide {
         }
         List<Component> pages = messages.lines("guide.pages",
                 "tiers", Component.join(JoinConfiguration.newlines(), requirements),
-                "levels", messages.text(tiers.consumeLevels() ? "guide.levels-taken" : "guide.levels-kept"));
+                "time", Durations.write(messages, configuration.settings().combatTicks()),
+                "levels", messages.text(tiers.pathLevels() ? "guide.levels-path"
+                        : tiers.consumeLevels() ? "guide.levels-taken" : "guide.levels-kept"));
         player.closeInventory();
         player.openBook(Book.book(Component.empty(), Component.empty(), pages));
     }

@@ -1,0 +1,27 @@
+# BurPath: items used in the menus. The texts are in messages.yml, the icons of the Paths in paths.yml.
+# Everything is a normal Minecraft item, so no resource pack is needed.
+
+# Fills empty slots. AIR leaves them empty.
+filler: BLACK_STAINED_GLASS_PANE
+
+icons:
+  confirm: LIME_CONCRETE
+  cancel: RED_CONCRETE
+  back: ARROW
+  previous-page: SPECTRAL_ARROW
+  next-page: SPECTRAL_ARROW
+  information: KNOWLEDGE_BOOK
+  level: EXPERIENCE_BOTTLE
+  rewards: GOLDEN_APPLE
+  abilities: ENCHANTED_BOOK
+  tier-reached: LIME_STAINED_GLASS_PANE
+  tier-current: YELLOW_STAINED_GLASS_PANE
+  tier-locked: GRAY_STAINED_GLASS_PANE
+  advance-ready: NETHER_STAR
+  advance-locked: GRAY_DYE
+  advance-finished: BEACON
+  admin-reload: COMPARATOR
+  admin-integrations: REPEATER
+  admin-reset: TNT
+  ability-on: LIME_DYE
+  ability-off: GRAY_DYE

@@ -58,17 +58,17 @@ class MeleeTest extends PluginTestBase {
     void theBonusStartsAtTierFour() {
         Zombie zombie = spawn(Zombie.class, 2);
         assertEquals(1, hit(zombie, 1), "Without a Path");
-        give(player, "sun", 3);
+        give(player, "tide", 3);
         assertEquals(1, hit(zombie, 1));
-        give(player, "sun", 4);
+        give(player, "tide", 4);
         assertEquals(3, hit(zombie, 1));
-        give(player, "sun", 5);
+        give(player, "tide", 5);
         assertEquals(3, hit(zombie, 1));
     }
 
     @Test
     void itIsAddedToAnyWeapon() {
-        give(player, "sun", 4);
+        give(player, "tide", 4);
         for (Material held : new Material[]{Material.NETHERITE_SWORD, Material.DIAMOND_PICKAXE, Material.STICK}) {
             player.getInventory().setItemInMainHand(new ItemStack(held));
             assertEquals(10, hit(spawn(Zombie.class, 2), 8), held.name());
@@ -77,7 +77,7 @@ class MeleeTest extends PluginTestBase {
 
     @Test
     void everySwingCountsOnce() {
-        give(player, "sun", 4);
+        give(player, "tide", 4);
         Zombie zombie = spawn(Zombie.class, 2);
         assertEquals(3, hit(zombie, 1));
         // For example an enchantment or a plugin that deals more damage because of the hit.
@@ -86,7 +86,7 @@ class MeleeTest extends PluginTestBase {
 
     @Test
     void damageOfPluginsIsNoHit() {
-        give(player, "sun", 4);
+        give(player, "tide", 4);
         Zombie zombie = spawn(Zombie.class, 2);
         assertEquals(1, damage(zombie, DamageType.PLAYER_ATTACK, player, DamageCause.ENTITY_ATTACK, 1));
         // A swing at somebody else, or an old one, does not count either.
@@ -99,7 +99,7 @@ class MeleeTest extends PluginTestBase {
 
     @Test
     void enchantmentsOfBurEnchantGetNoBonus() {
-        give(player, "sun", 4);
+        give(player, "tide", 4);
         Zombie zombie = spawn(Zombie.class, 2);
         enchantmentRunning = true;
         assertEquals(1, hit(zombie, 1));
@@ -109,7 +109,7 @@ class MeleeTest extends PluginTestBase {
 
     @Test
     void projectilesOnlyIfConfigured() throws Exception {
-        give(player, "sun", 4);
+        give(player, "tide", 4);
         Zombie zombie = spawn(Zombie.class, 5);
         Arrow arrow = player.getWorld().spawn(player.getLocation(), Arrow.class);
         assertEquals(6, damage(zombie, DamageType.ARROW, arrow, DamageCause.PROJECTILE, 6));
@@ -119,13 +119,13 @@ class MeleeTest extends PluginTestBase {
 
     @Test
     void spearsCountAsWell() {
-        give(player, "sun", 4);
+        give(player, "tide", 4);
         assertEquals(6, damage(spawn(Zombie.class, 3), DamageType.SPEAR, player, DamageCause.ENTITY_ATTACK, 4));
     }
 
     @Test
     void weakSwingsGetLess() throws Exception {
-        give(player, "sun", 4);
+        give(player, "tide", 4);
         Zombie zombie = spawn(Zombie.class, 2);
         plugin.platform.charge = 0.5f;
         assertEquals(1 + 2 * 0.4, hit(zombie, 1), 1e-6);
@@ -135,7 +135,7 @@ class MeleeTest extends PluginTestBase {
 
     @Test
     void itCanBeAdjustedForPlayersAndPaths() throws Exception {
-        give(player, "sun", 4);
+        give(player, "tide", 4);
         var other = join("Other");
         assertEquals(3, hit(other, 1));
         configure("config.yml", "melee-damage-multiplier: 1.0", "melee-damage-multiplier: 0.5");
@@ -147,7 +147,7 @@ class MeleeTest extends PluginTestBase {
 
     @Test
     void cancelledHitsStayCancelled() {
-        give(player, "sun", 4);
+        give(player, "tide", 4);
         server.getPluginManager().registerEvents(new Listener() {
             @EventHandler(priority = org.bukkit.event.EventPriority.LOWEST)
             public void onDamage(EntityDamageByEntityEvent event) {
@@ -159,7 +159,7 @@ class MeleeTest extends PluginTestBase {
 
     @Test
     void notInDisabledWorlds() throws Exception {
-        give(player, "sun", 4);
+        give(player, "tide", 4);
         configure("config.yml", "disabled-worlds: []", "disabled-worlds: [world]");
         assertEquals(1, hit(spawn(Zombie.class, 2), 1));
     }

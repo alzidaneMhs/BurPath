@@ -21,11 +21,20 @@ permissions:
   burpath.profile.others:
     description: See the profiles of other players.
     default: true
+  burpath.top:
+    description: See who got furthest.
+    default: true
   burpath.admin.setpath:
     description: Set the Path of a player.
     default: op
   burpath.admin.settier:
     description: Set the Tier of a player.
+    default: op
+  burpath.admin.setlevel:
+    description: Set the Path level of a player.
+    default: op
+  burpath.admin.setquest:
+    description: Set how much of the next quest a player has done.
     default: op
   burpath.admin.reset:
     description: Reset a player.
@@ -43,8 +52,11 @@ permissions:
       burpath.use: true
       burpath.profile: true
       burpath.profile.others: true
+      burpath.top: true
       burpath.admin.setpath: true
       burpath.admin.settier: true
+      burpath.admin.setlevel: true
+      burpath.admin.setquest: true
       burpath.admin.reset: true
       burpath.admin.abilities: true
       burpath.admin.reload: true

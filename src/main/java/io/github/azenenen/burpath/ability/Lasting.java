@@ -1,6 +1,7 @@
 package io.github.azenenen.burpath.ability;
 
 import java.util.Set;
+import org.bukkit.Material;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeModifier.Operation;
 import org.bukkit.damage.DamageType;
@@ -27,6 +28,18 @@ public sealed interface Lasting {
     record DamageReduction(Set<DamageType> types, Set<EntityType> attackers, double amount) implements Lasting {
     }
 
+    /**
+     * Nothing holds the player for as long as others.
+     *
+     * @param looks what they are held with, or empty for everything
+     */
+    record HoldResistance(Set<Look> looks, double amount) implements Lasting {
+    }
+
+    /** Heals the player by a share of the damage that their blows do. */
+    record LifeSteal(double amount) implements Lasting {
+    }
+
     /** Shortens bad potion effects. */
     record PotionResistance(Set<PotionEffectType> types, double amount) implements Lasting {
     }
@@ -45,5 +58,30 @@ public sealed interface Lasting {
 
     /** Makes creatures notice the player later. */
     record Stealth(double amount) implements Lasting {
+    }
+
+    /**
+     * More damage by the player.
+     *
+     * @param targets empty for all
+     */
+    record DamageBonus(Set<EntityType> targets, double amount) implements Lasting {
+    }
+
+    /** Breaks some blocks faster. */
+    record MiningBonus(Set<Material> blocks, double amount) implements Lasting {
+    }
+
+    /**
+     * Golden hearts that come back.
+     *
+     * @param amount in health points
+     * @param refill how long they take to come back after some of them were lost, in ticks
+     */
+    record GoldenHearts(double amount, int refill) implements Lasting {
+    }
+
+    /** Lava becomes solid under the feet of the player. */
+    record LavaWalk() implements Lasting {
     }
 }

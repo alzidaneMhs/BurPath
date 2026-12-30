@@ -74,16 +74,33 @@ public final class AdminActions {
 
     public CompletableFuture<Outcome> setTier(CommandSender sender, UUID target, String name, int tier) {
         return progression.setTier(target, tier, actor(sender)).thenApply(outcome -> {
-            switch (outcome) {
-                case DONE -> {
-                    messages().send(sender, "admin.tier-set", "player", name, "tier", tier);
-                    tell(target, sender, "admin.changed-tier", "tier", tier);
-                }
-                case NO_PATH -> messages().send(sender, "command.target-no-path", "player", name);
-                default -> messages().send(sender, "admin.failed");
-            }
+            report(outcome, sender, target, name, "admin.tier-set", "admin.changed-tier", "tier", tier);
             return outcome;
         });
+    }
+
+    /** Sets the level of the Path, for tests and to make up for something. */
+    public void setLevel(CommandSender sender, UUID target, String name, int level) {
+        progression.setLevel(target, level, actor(sender)).thenAccept(outcome ->
+                report(outcome, sender, target, name, "admin.level-set", "admin.changed-level", "level", level));
+    }
+
+    /** Sets how much of the next quest is done. */
+    public void setQuest(CommandSender sender, UUID target, String name, int done) {
+        progression.setQuest(target, done, actor(sender)).thenAccept(outcome ->
+                report(outcome, sender, target, name, "admin.quest-set", "admin.changed-quest", "done", done));
+    }
+
+    private void report(Outcome outcome, CommandSender sender, UUID target, String name, String message,
+                        String messageToTarget, String placeholder, int value) {
+        switch (outcome) {
+            case DONE -> {
+                messages().send(sender, message, "player", name, placeholder, value);
+                tell(target, sender, messageToTarget, placeholder, value);
+            }
+            case NO_PATH -> messages().send(sender, "command.target-no-path", "player", name);
+            default -> messages().send(sender, "admin.failed");
+        }
     }
 
     public CompletableFuture<Outcome> reset(CommandSender sender, UUID target, String name) {

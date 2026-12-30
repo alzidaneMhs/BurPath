@@ -16,19 +16,34 @@ import org.bukkit.Particle;
  * @param pvp            whether it reacts to other players
  * @param ignoresRegions whether it works where a region turns abilities off
  * @param trigger        {@code null} unless the type is triggered
+ * @param every          how often the trigger has to happen until it works, for triggered abilities. 1 is every time
  * @param interval       in ticks, for periodic abilities
- * @param cooldown       in ticks, for triggered abilities
+ * @param cooldown       in ticks, for triggered and active abilities
  * @param sound          or {@code null}
  * @param particle       or {@code null}
  */
 public record Ability(String id, String path, int tier, AbilityType type, String name, String description,
                       Set<String> replaces, String permission, Set<String> disabledWorlds, boolean enabled,
-                      boolean pvp, boolean ignoresRegions, Trigger trigger, int interval, int cooldown,
-                      List<Condition> conditions, List<Lasting> lasting, List<Action> actions, SoundSpec sound,
+                      boolean pvp, boolean ignoresRegions, Trigger trigger, int every, int interval, int cooldown,
+                      List<Condition> conditions, List<Kept> lasting, List<Action> actions, SoundSpec sound,
                       Particle particle) {
+
+    /** @param conditions that this effect needs in addition to those of the ability */
+    public record Kept(List<Condition> conditions, Lasting effect) {
+    }
 
     /** Whether it shows its own text when it runs. */
     public boolean hasOwnText() {
         return actions.stream().anyMatch(Action::hasOwnText);
+    }
+
+    /** Whether the player can start it while they are frozen. */
+    public boolean breaksFree() {
+        return actions.stream().anyMatch(Action::breaksFree);
+    }
+
+    /** How far away somebody can be so that it still does something to them, or 0 if it is not about others. */
+    public double reach() {
+        return actions.stream().mapToDouble(Action::reach).max().orElse(0);
     }
 }

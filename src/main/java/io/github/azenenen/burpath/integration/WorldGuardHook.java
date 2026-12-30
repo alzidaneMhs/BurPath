@@ -11,6 +11,9 @@ import com.sk89q.worldguard.protection.flags.StateFlag;
 import com.sk89q.worldguard.protection.flags.registry.FlagConflictException;
 import com.sk89q.worldguard.protection.flags.registry.FlagRegistry;
 import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.block.Block;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 
 /** Only load this class if WorldGuard is installed. */
@@ -55,5 +58,23 @@ final class WorldGuardHook implements RegionGuard {
     public boolean canTeleport(Player player, Location location) {
         LocalPlayer local = WorldGuardPlugin.inst().wrapPlayer(player);
         return regions(location).testState(local, abilities, Flags.ENDERPEARL, Flags.ENTRY);
+    }
+
+    @Override
+    public boolean canHarm(Player player, LivingEntity target) {
+        if (!(target instanceof Player other)) {
+            // The same question that WorldGuard asks itself when somebody hits an animal or a villager.
+            return allowsAbilities(player, target.getLocation())
+                    && WorldGuardPlugin.inst().createProtectionQuery().testEntityDamage(player, target);
+        }
+        return allowsAbilities(other, other.getLocation())
+                && regions(other.getLocation()).testState(WorldGuardPlugin.inst().wrapPlayer(other), Flags.PVP)
+                && regions(player.getLocation()).testState(WorldGuardPlugin.inst().wrapPlayer(player), Flags.PVP);
+    }
+
+    @Override
+    public boolean canBuild(Player player, Block block) {
+        return WorldGuardPlugin.inst().createProtectionQuery().testBlockPlace(player, block.getLocation(),
+                Material.MAGMA_BLOCK);
     }
 }

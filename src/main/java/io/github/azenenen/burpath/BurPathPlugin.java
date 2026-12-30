@@ -22,13 +22,17 @@ import io.github.azenenen.burpath.integration.Integrations;
 import io.github.azenenen.burpath.listener.AbilityListener;
 import io.github.azenenen.burpath.listener.ConnectionListener;
 import io.github.azenenen.burpath.listener.MeleeListener;
+import io.github.azenenen.burpath.listener.PowerListener;
 import io.github.azenenen.burpath.path.PathDefinition;
 import io.github.azenenen.burpath.progression.Announcer;
+import io.github.azenenen.burpath.progression.FinalGlow;
 import io.github.azenenen.burpath.progression.ProgressionService;
+import io.github.azenenen.burpath.quest.QuestListener;
 import io.github.azenenen.burpath.title.ChatTitles;
 import io.github.azenenen.burpath.util.PaperPlatform;
 import io.github.azenenen.burpath.util.Platform;
 import io.github.azenenen.burpath.util.Text;
+import io.github.azenenen.burpath.visual.Stage;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.sql.SQLException;
@@ -46,6 +50,9 @@ import org.bukkit.plugin.java.JavaPlugin;
 /** Creates all parts of the plugin and connects them. */
 public class BurPathPlugin extends JavaPlugin {
 
+    /** How often the experience and quests of players who are online are saved. */
+    private static final int SAVE_INTERVAL = 60 * 20;
+
     private Integrations integrations;
     private ConfigurationLoader loader;
     private ConfigurationService configuration;
@@ -62,13 +69,23 @@ public class BurPathPlugin extends JavaPlugin {
     }
 
     /** For tests. */
+    Stage stage() {
+        return abilities.powers().stage();
+    }
+
+    /** For tests. */
+    AbilityService abilities() {
+        return abilities;
+    }
+
+    /** For tests. */
     ConfigurationService configuration() {
         return configuration;
     }
 
     /** Tests replace what their server cannot do. */
     protected Platform createPlatform() {
-        return new PaperPlatform();
+        return new PaperPlatform(this);
     }
 
     @Override
@@ -95,7 +112,7 @@ public class BurPathPlugin extends JavaPlugin {
         Platform platform = createPlatform();
         abilities = new AbilityService(this, configuration, data, new EffectKeeper(), platform);
         abilities.regions(integrations.regions());
-        Announcer announcer = new Announcer(this, configuration);
+        Announcer announcer = new Announcer(this, configuration, abilities.powers().stage());
         progression = new ProgressionService(configuration, data, announcer, getLogger());
         menuListener = new MenuListener(this, platform);
         ConnectionListener connections = new ConnectionListener(this, configuration, data, abilities, progression,
@@ -109,16 +126,23 @@ public class BurPathPlugin extends JavaPlugin {
         register(connections);
         register(menuListener);
         register(new AbilityListener(this, abilities));
+        register(new PowerListener(abilities));
         register(new MeleeListener(getServer(), configuration, progression, platform,
                 integrations::isEnchantmentRunning));
         register(new ChatTitles(configuration, data));
+        QuestListener quests = new QuestListener(getServer(), progression, abilities);
+        register(quests);
         PluginCommand command = getCommand("burpath");
         BurPathCommand executor = new BurPathCommand(getServer(), configuration, data, menus, admin);
         command.setExecutor(executor);
         command.setTabCompleter(executor);
         getServer().getServicesManager().register(BurPathApi.class, new Api(), this, ServicePriority.Normal);
-        getServer().getScheduler().runTaskTimer(this, abilities::heartbeat, AbilityService.HEARTBEAT,
-                AbilityService.HEARTBEAT);
+        getServer().getScheduler().runTaskTimer(this, abilities::heartbeat, 1, 1);
+        getServer().getScheduler().runTaskTimer(this, abilities.powers()::tick, 1, 1);
+        getServer().getScheduler().runTaskTimer(this, quests::measure, 20, 20);
+        getServer().getScheduler().runTaskTimer(this, new FinalGlow(getServer(), configuration, progression, abilities),
+                FinalGlow.INTERVAL, FinalGlow.INTERVAL);
+        getServer().getScheduler().runTaskTimer(this, data::saveGains, SAVE_INTERVAL, SAVE_INTERVAL);
         integrations.enable(configuration, data);
 
         // Only after a plugin manager has enabled the plugin while the server was running.
@@ -161,9 +185,11 @@ public class BurPathPlugin extends JavaPlugin {
             menuListener.closeAll();
         }
         if (abilities != null) {
+            abilities.powers().clear();
             getServer().getOnlinePlayers().forEach(abilities::leave);
         }
         if (data != null) {
+            data.saveGains();
             data.close();
         }
     }

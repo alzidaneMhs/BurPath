@@ -12,6 +12,7 @@ icons:
   next-page: SPECTRAL_ARROW
   information: KNOWLEDGE_BOOK
   level: EXPERIENCE_BOTTLE
+  quest: TARGET
   rewards: GOLDEN_APPLE
   abilities: ENCHANTED_BOOK
   # Below the Tiers of a player.

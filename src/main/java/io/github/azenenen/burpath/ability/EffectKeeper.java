@@ -1,5 +1,6 @@
 package io.github.azenenen.burpath.ability;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -115,10 +116,10 @@ public final class EffectKeeper {
             PotionEffect current = player.getPotionEffect(type);
             if (isKept(current, entry.getValue())) {
                 player.removePotionEffect(type);
-                owned.remove(type);
-            } else if (!hides(current, entry.getValue())) {
-                owned.remove(type);
+            } else if (hides(current, entry.getValue())) {
+                uncover(player, current, entry.getValue());
             }
+            owned.remove(type);
         }
         for (Map.Entry<PotionEffectType, Integer> entry : wanted.entrySet()) {
             PotionEffectType type = entry.getKey();
@@ -151,6 +152,20 @@ public final class EffectKeeper {
             }
         }
         return false;
+    }
+
+    /** Takes our effect away from below a stronger one. It would come back otherwise when the stronger one ends. */
+    private static void uncover(Player player, PotionEffect strongest, int level) {
+        List<PotionEffect> others = new ArrayList<>();
+        for (PotionEffect next = strongest; next != null; next = next.getHiddenPotionEffect()) {
+            if (!isKept(next, level)) {
+                others.add(new PotionEffect(next.getType(), next.getDuration(), next.getAmplifier(), next.isAmbient(),
+                        next.hasParticles(), next.hasIcon()));
+            }
+        }
+        player.removePotionEffect(strongest.getType());
+        // The weakest first, so that each of them is hidden by the next one again.
+        others.reversed().forEach(player::addPotionEffect);
     }
 
     private static Map<PotionEffectType, Integer> readOwned(Player player) {

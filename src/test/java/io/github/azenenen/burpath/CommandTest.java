@@ -128,7 +128,7 @@ class CommandTest extends PluginTestBase {
     @Test
     void everythingIsRecorded() throws Exception {
         give(player, "sun", 0);
-        player.setLevel(100);
+        prepare(player);
         player.performCommand("burpath progress");
         click(player, "Confirm");
         ask("burpath admin reset Tester");
@@ -136,11 +136,12 @@ class CommandTest extends PluginTestBase {
 
         CompletableFuture<List<HistoryEntry>> history = plugin.data().history(player.getUniqueId(), 10);
         settle();
-        assertEquals(List.of("reset by console", "advance by Tester", "set_tier by console", "set_path by console"),
+        assertEquals(List.of("reset by console", "advance by Tester", "set_quest by console", "set_level by console",
+                        "set_tier by console", "set_path by console"),
                 history.join().stream().map(entry -> entry.kind() + " by " + entry.actor()).toList());
         try (Stream<java.nio.file.Path> logs = Files.list(file("logs"))) {
             String log = Files.readString(logs.findFirst().orElseThrow());
-            assertTrue(log.contains("advance player=" + player.getUniqueId() + " path=sun tier=1 by=Tester"), log);
+            assertTrue(log.contains("advance player=" + player.getUniqueId() + " path=sun tier=1 xp=30970 by=Tester"), log);
         }
     }
 
@@ -161,12 +162,12 @@ class CommandTest extends PluginTestBase {
 
     @Test
     void completionsFitTheSender() {
-        assertEquals(List.of("abilities", "choose", "guide", "help", "profile", "progress"),
+        assertEquals(List.of("abilities", "choose", "guide", "help", "profile", "progress", "top"),
                 server.getCommandTabComplete(player, "burpath "));
         assertEquals(List.of("profile", "progress"), server.getCommandTabComplete(player, "burpath pro"));
         assertEquals(List.of(), server.getCommandTabComplete(player, "burpath admin "));
         player.setOp(true);
-        assertEquals(List.of("disable", "enable", "reload", "reset", "setpath", "settier"),
+        assertEquals(List.of("disable", "enable", "reload", "reset", "setlevel", "setpath", "setquest", "settier"),
                 server.getCommandTabComplete(player, "burpath admin "));
         assertEquals(List.of("stone", "storm"),
                 server.getCommandTabComplete(player, "burpath admin setpath Tester st"));
@@ -186,10 +187,10 @@ class CommandTest extends PluginTestBase {
     @Test
     void reloadingTellsWhatIsWrong() throws Exception {
         assertTrue(ask("burpath admin reload").contains("Configuration reloaded: 10 Paths"));
-        change("tiers.yml", "level: 150", "level: 5");
+        change("tiers.yml", "level: 200", "level: 5");
         String answer = ask("burpath admin reload");
         assertTrue(answer.contains("Nothing was changed because of 1 mistake") && answer.contains("tiers.2.level"),
                 answer);
-        assertEquals(150, configuration().tiers().tier(2).level());
+        assertEquals(200, configuration().tiers().tier(2).level());
     }
 }

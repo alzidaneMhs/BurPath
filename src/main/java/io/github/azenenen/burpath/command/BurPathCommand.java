@@ -6,17 +6,20 @@ import io.github.azenenen.burpath.data.PlayerData;
 import io.github.azenenen.burpath.data.PlayerDataService;
 import io.github.azenenen.burpath.gui.Menus;
 import io.github.azenenen.burpath.path.PathDefinition;
+import io.github.azenenen.burpath.progression.Experience;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.OptionalInt;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.ClickEvent;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.Server;
 import org.bukkit.command.Command;
@@ -28,6 +31,8 @@ import org.bukkit.entity.Player;
 public final class BurPathCommand implements TabExecutor {
 
     private static final int CONFIRM_TICKS = 30 * 20;
+    private static final int SHOWN_AT_TOP = 10;
+    private static final int HIGHEST_LEVEL = 1_000_000;
 
     private record Sub(String name, String arguments, String permission, boolean playersOnly) {
     }
@@ -40,11 +45,14 @@ public final class BurPathCommand implements TabExecutor {
             new Sub("profile", "[player]", "burpath.profile", false),
             new Sub("abilities", "", "burpath.profile", true),
             new Sub("progress", "", "burpath.use", true),
+            new Sub("top", "", "burpath.top", false),
             new Sub("guide", "", "burpath.use", true),
             new Sub("help", "", "burpath.use", false));
     private static final List<Sub> ADMIN = List.of(
             new Sub("setpath", "<player> <path>", "burpath.admin.setpath", false),
             new Sub("settier", "<player> <tier>", "burpath.admin.settier", false),
+            new Sub("setlevel", "<player> <level>", "burpath.admin.setlevel", false),
+            new Sub("setquest", "<player> <done>", "burpath.admin.setquest", false),
             new Sub("reset", "<player>", "burpath.admin.reset", false),
             new Sub("disable", "<ability>", "burpath.admin.abilities", false),
             new Sub("enable", "<ability>", "burpath.admin.abilities", false),
@@ -100,6 +108,7 @@ public final class BurPathCommand implements TabExecutor {
                 case "choose" -> menus.select((Player) sender);
                 case "abilities" -> menus.abilities((Player) sender);
                 case "progress" -> menus.progress((Player) sender);
+                case "top" -> top(sender);
                 case "guide" -> menus.guide((Player) sender);
                 case "profile" -> profile(sender, label, sub, args);
                 default -> help(sender, label);
@@ -190,6 +199,32 @@ public final class BurPathCommand implements TabExecutor {
                         : path.title(configuration.get().tiers().effective(saved.tier())).full());
     }
 
+    /** Lists who got furthest. */
+    private void top(CommandSender sender) {
+        data.top(SHOWN_AT_TOP).whenComplete((players, error) -> {
+            if (error != null) {
+                send(sender, "result.not-loaded");
+                return;
+            }
+            send(sender, players.isEmpty() ? "command.top-none" : "command.top-header");
+            for (int i = 0; i < players.size(); i++) {
+                sender.sendMessage(topEntry(i + 1, players.get(i)));
+            }
+        });
+    }
+
+    private Component topEntry(int rank, PlayerData saved) {
+        Configuration current = configuration.get();
+        PathDefinition path = current.paths().get(saved.path());
+        int tier = current.tiers().effective(saved.tier());
+        String name = name(server.getOfflinePlayer(saved.id()));
+        return current.messages().text("command.top-entry", "rank", rank, "player", name, "path",
+                path == null ? Component.text(saved.path()) : path.displayName(), "tier", tier)
+                .hoverEvent(current.messages().text("command.top-details", "level", Experience.level(saved.points()),
+                        "title", path == null ? "-" : path.title(tier).full()))
+                .clickEvent(ClickEvent.runCommand("/burpath profile " + name));
+    }
+
     private void admin(CommandSender sender, String label, String[] args) {
         if (args.length == 1) {
             if (!allowed(sender, "burpath.admin")) {
@@ -219,7 +254,15 @@ public final class BurPathCommand implements TabExecutor {
         }
         switch (sub.name()) {
             case "setpath" -> setPath(sender, rest[0], rest[1]);
-            case "settier" -> setTier(sender, rest[0], rest[1]);
+            case "settier" -> number(sender, rest[1], configuration.get().tiers().maxTier(), "command.invalid-tier")
+                    .ifPresent(tier -> withTarget(sender, rest[0], target -> admin.setTier(sender,
+                            target.getUniqueId(), name(target), tier)));
+            case "setlevel" -> number(sender, rest[1], HIGHEST_LEVEL, "command.invalid-number")
+                    .ifPresent(level -> withTarget(sender, rest[0], target -> admin.setLevel(sender,
+                            target.getUniqueId(), name(target), level)));
+            case "setquest" -> number(sender, rest[1], HIGHEST_LEVEL, "command.invalid-number")
+                    .ifPresent(done -> withTarget(sender, rest[0], target -> admin.setQuest(sender,
+                            target.getUniqueId(), name(target), done)));
             case "reset" -> withTarget(sender, rest[0], target -> reset(sender, label, target, confirmed));
             case "disable" -> setAbility(sender, rest[0], false);
             case "enable" -> setAbility(sender, rest[0], true);
@@ -237,20 +280,18 @@ public final class BurPathCommand implements TabExecutor {
         }
     }
 
-    private void setTier(CommandSender sender, String player, String number) {
-        int max = configuration.get().tiers().maxTier();
-        int tier;
+    /** A number from 0 to a highest one. For anything else the sender is told what is possible. */
+    private OptionalInt number(CommandSender sender, String text, int max, String message) {
         try {
-            tier = Integer.parseInt(number);
+            int number = Integer.parseInt(text);
+            if (number >= 0 && number <= max) {
+                return OptionalInt.of(number);
+            }
         } catch (NumberFormatException exception) {
-            tier = -1;
+            // Explained below.
         }
-        if (tier < 0 || tier > max) {
-            send(sender, "command.invalid-tier", "max", max);
-            return;
-        }
-        int valid = tier;
-        withTarget(sender, player, target -> admin.setTier(sender, target.getUniqueId(), name(target), valid));
+        send(sender, message, "max", max);
+        return OptionalInt.empty();
     }
 
     private void reset(CommandSender sender, String label, OfflinePlayer target, boolean confirmed) {
@@ -304,7 +345,7 @@ public final class BurPathCommand implements TabExecutor {
         }
         Configuration current = configuration.get();
         return switch (sub.name() + args.length) {
-            case "setpath3", "settier3", "reset3" -> players(sender);
+            case "setpath3", "settier3", "setlevel3", "setquest3", "reset3" -> players(sender);
             case "setpath4" -> current.paths().keySet().stream();
             case "settier4" -> IntStream.rangeClosed(0, current.tiers().maxTier()).mapToObj(String::valueOf);
             case "disable3" -> current.abilities().values().stream().filter(current::isOn).map(Ability::id);

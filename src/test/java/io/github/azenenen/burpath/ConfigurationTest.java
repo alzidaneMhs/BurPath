@@ -62,19 +62,28 @@ class ConfigurationTest extends PluginTestBase {
         }
         assertEquals("Fire, lava and hot blocks hurt 25% less.",
                 configuration().abilities().get("sun-ember-skin").description());
-        assertEquals("You break blocks 12% faster and have 1 more armor.",
+        assertEquals("You break blocks 15% faster and have 2 more armor.",
                 configuration().abilities().get("stone-deep-miner").description());
     }
 
     /** Every mistake is found and named, and nothing of the new configuration is used. */
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
-        "tiers.yml     | level: 150              | level: 50            | tiers.2.level",
-        "tiers.yml     | level: 150              | level: many          | tiers.2.level",
+        "tiers.yml     | level: 200              | level: 5             | tiers.2.level",
+        "tiers.yml     | level: 200              | level: many          | tiers.2.level",
         "tiers.yml     | max-health: 5           | max-health: -5       | tiers.4.max-health",
         "tiers.yml     | max-tier: 5             | max-tier: 9          | max-tier",
         "tiers.yml     | level-rule: at-least    | level-rule: maybe    | level-rule",
         "tiers.yml     | consume-levels: false   | consume-level: false | consume-level",
+        "tiers.yml     | consume-levels: false   | consume-levels: true | consume-levels",
+        "tiers.yml     | level-rule: at-least    | level-rule: exact    | level-rule",
+        "tiers.yml     | level-source: path      | level-source: orbs   | level-source",
+        "quests.yml    | targets: [blaze]        | targets: [blazes]    | sun.3.targets",
+        "quests.yml    | targets: [glowstone]    | target: [glowstone]  | sun.2.targets",
+        "quests.yml    | {type: kill, text: Defeat %amount% blazes | {type: hug, text: Hug blazes | sun.3.type",
+        "quests.yml    | amount: 40, targets: [blaze] | amount: 0, targets: [blaze] | sun.3.amount",
+        "quests.yml    | biomes: ['#minecraft:is_savanna' | biome: ['#minecraft:is_savanna' | sun.4.conditions",
+        "abilities.yml | cooldown: 45s           | interval: 45s        | sun-solar-flare.cooldown",
         "paths.yml     | icon: SUNFLOWER         | icon: SUN            | sun.icon",
         "paths.yml     | [TORCH,                 | [TORCHES,            | sun.tier-icons",
         "paths.yml     | [TORCH,                 | [                    | sun.tier-icons",
@@ -86,11 +95,29 @@ class ConfigurationTest extends PluginTestBase {
         "abilities.yml | type: damage-reduction  | type: laser          | sun-ember-skin.effects",
         "abilities.yml | campfire]               | campfires]           | damage-types",
         "abilities.yml | amount: 0.25            | amount: 25           | sun-ember-skin.effects",
-        "abilities.yml | interval: 20s           | interval: soon       | sun-radiant-pulse.interval",
+        "abilities.yml | interval: 12s           | interval: soon       | sun-radiant-pulse.interval",
         "abilities.yml | trigger: targeted       | trigger: bored       | echo-sixth-sense.trigger",
         "abilities.yml | replaces: [sun-ash-ward] | replaces: [ash]     | sun-flameborn.replaces",
+        "abilities.yml | radius: 7               | radius: 700          | sun-solar-flare.effects",
+        "abilities.yml | wave: SNOWFLAKE         | wave: SNOWFLAKES     | frost-absolute-winter.effects",
+        "abilities.yml | wave: '#FFB627'         | wave: '#FFB6'        | sun-eternal-dawn.effects",
+        "abilities.yml | players: all            | players: some        | sun-solar-flare.effects",
+        "abilities.yml | creatures: none         | creatures: cows      | sun-eternal-dawn.effects",
+        "abilities.yml | damage-type: sonic-boom | damage-type: generic | echo-resounding-blow.effects",
+        "abilities.yml | every: 3                | every: 0             | storm-static-charge.every",
+        "abilities.yml | hold-look: ice          | hold-look: glass     | frost-frost-nova.effects",
+        "abilities.yml | delay: 1s               | delays: 1s           | tide-breaker.effects",
+        "abilities.yml | sneaking: true          | sneaks: true         | tide-breaker.effects",
+        "abilities.yml | drowning: 2             | drowning: much       | tide-breaker.effects",
+        "abilities.yml | radius: 10              | radius: 40           | echo-sixth-sense-ores.effects",
+        "abilities.yml | nether_quartz_ore       | nether_quarts_ore    | echo-sixth-sense-ores.effects",
+        "abilities.yml | {block: soul_fire       | {block: blue_fire    | nether-purgatory.effects",
+        "abilities.yml | duration: 10s           | time: 10s            | wild-primordial-bloom.effects",
+        "abilities.yml | environments: [nether]  | environments: [hell] | nether-underworld-king.effects",
+        "abilities.yml | trigger: fatal          | trigger: death       | stone-unbroken.trigger",
         "config.yml    | delay: 2s               | delay: x             | selection.delay",
         "config.yml    | disabled: []            | disabled: [nothing]  | abilities.disabled",
+        "config.yml    | creatures: all          | creatures: cows      | balance.creatures",
         "config.yml    | chat-style: short       | chat-style: loud     | titles.chat-style",
         "config.yml    | sounds: true            | sounds: perhaps      | presentation.sounds",
         "gui.yml       | confirm: LIME_CONCRETE  | confirm: LIME        | icons.confirm",
@@ -163,7 +190,7 @@ class ConfigurationTest extends PluginTestBase {
         Files.writeString(file("messages.yml"), text);
         assertEquals(List.of(), plugin.configuration().reload());
         assertTrue(configuration().messages().lines("how-to-choose").size() > 1);
-        assertEquals(4, configuration().messages().lines("guide.pages").size());
+        assertEquals(6, configuration().messages().lines("guide.pages").size());
     }
 
     @Test

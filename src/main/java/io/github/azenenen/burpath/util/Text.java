@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
@@ -18,6 +20,18 @@ public final class Text {
     /** Names and descriptions of items are italic unless told otherwise. */
     public static Component upright(Component text) {
         return text.decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE);
+    }
+
+    /** Lets the color of a text change from the first letter to the last. */
+    public static Component gradient(String text, TextColor from, TextColor to) {
+        if (from.equals(to) || text.length() < 2) {
+            return Component.text(text, from);
+        }
+        TextComponent.Builder letters = Component.text();
+        for (int i = 0; i < text.length(); i++) {
+            letters.append(Component.text(text.charAt(i), TextColor.lerp((float) i / (text.length() - 1), from, to)));
+        }
+        return letters.build();
     }
 
     public static String plain(Component text) {

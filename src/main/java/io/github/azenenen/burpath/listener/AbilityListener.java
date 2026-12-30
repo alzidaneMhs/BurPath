@@ -9,11 +9,12 @@ import io.papermc.paper.event.player.PlayerItemCooldownEvent;
 import org.bukkit.Material;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
-import org.bukkit.entity.Enemy;
+import org.bukkit.damage.DamageType;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -26,6 +27,7 @@ import org.bukkit.event.entity.EntityTargetEvent.TargetReason;
 import org.bukkit.event.entity.EntityTargetLivingEntityEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerRespawnEvent.RespawnReason;
+import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.event.player.PlayerToggleSprintEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.potion.PotionEffect;
@@ -46,29 +48,80 @@ public final class AbilityListener implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void onDamage(EntityDamageEvent event) {
+        if (event.getDamageSource().getCausingEntity() instanceof Player attacker
+                && !attacker.equals(event.getEntity())) {
+            double dealt = abilities.damageDealt(attacker, event.getEntity());
+            if (dealt != 1) {
+                event.setDamage(event.getDamage() * dealt);
+            }
+        }
         if (!(event.getEntity() instanceof Player player)) {
             return;
         }
         double left = abilities.damageLeft(player, event.getDamageSource());
-        if (left <= 0) {
+        if (left <= 0 || event.getDamageSource().getDamageType() == DamageType.OUT_OF_WORLD
+                && abilities.trigger(player, Trigger.VOID, null)) {
             event.setCancelled(true);
         } else if (left < 1) {
             event.setDamage(event.getDamage() * left);
         }
     }
 
+    /** Late, when it is clear how much it hurts, but before Minecraft looks for a Totem of Undying. */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onLastChance(EntityDamageEvent event) {
+        if (!(event.getEntity() instanceof Player player)) {
+            return;
+        }
+        DamageType type = event.getDamageSource().getDamageType();
+        Entity attacker = event.getDamageSource().getCausingEntity();
+        Entity direct = event.getDamageSource().getDirectEntity();
+        boolean blow = !abilities.powers().isStriking() && attacker instanceof LivingEntity
+                && !attacker.equals(player);
+        if (blow && (abilities.reactsTo(player, Trigger.BLOW) || abilities.reactsTo(player, Trigger.FATAL))) {
+            // The Path has to be awake before it can answer, and nobody hears of a blow that does not land.
+            abilities.powers().fights().note((LivingEntity) attacker, player);
+        }
+        if (blow && event.getFinalDamage() > 0 && (attacker.equals(direct) || direct instanceof Projectile)
+                && !abilities.powers().holds().isHeld(player) && abilities.reactsTo(player, Trigger.BLOW)
+                && abilities.trigger(player, Trigger.BLOW, attacker)) {
+            event.setCancelled(true);
+            return;
+        }
+        if (event.getFinalDamage() >= player.getHealth() + player.getAbsorptionAmount()
+                && type != DamageType.OUT_OF_WORLD && type != DamageType.GENERIC_KILL
+                && abilities.reactsTo(player, Trigger.FATAL)
+                && abilities.trigger(player, Trigger.FATAL, event.getDamageSource().getCausingEntity())) {
+            event.setCancelled(true);
+        }
+    }
+
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void afterDamage(EntityDamageEvent event) {
         Entity attacker = event.getDamageSource().getCausingEntity();
-        if (attacker instanceof Player player && event.getEntity() instanceof LivingEntity
-                && !attacker.equals(event.getEntity())) {
-            abilities.markCombat(player);
+        // Abilities that work on their own must not keep a fight going that is over.
+        boolean blow = !abilities.powers().isStriking();
+        if (blow && attacker instanceof LivingEntity one && event.getEntity() instanceof LivingEntity other) {
+            abilities.powers().fights().note(one, other);
+        }
+        if (blow && attacker instanceof Player player && !attacker.equals(event.getEntity())
+                && (event.getEntity() instanceof Mob || event.getEntity() instanceof Player)) {
+            LivingEntity victim = (LivingEntity) event.getEntity();
+            abilities.drain(player, Math.min(event.getFinalDamage(), victim.getHealth()));
+            if (abilities.reactsTo(player, Trigger.HIT)) {
+                plugin.getServer().getScheduler().runTask(plugin, () ->
+                        abilities.trigger(player, Trigger.HIT, victim));
+            }
         }
         if (!(event.getEntity() instanceof Player player)) {
             return;
         }
         abilities.markCombat(player);
         boolean attacked = attacker instanceof LivingEntity && !attacker.equals(player);
+        if (attacker instanceof LivingEntity hitter && attacked && blow
+                && attacker.equals(event.getDamageSource().getDirectEntity())) {
+            plugin.getServer().getScheduler().runTask(plugin, () -> abilities.powers().strikeBack(player, hitter));
+        }
         if (abilities.reactsTo(player, Trigger.DAMAGED) || attacked && abilities.reactsTo(player, Trigger.ATTACKED)) {
             // The health changes only after this event. Whoever dies from the hit is not saved by an ability.
             plugin.getServer().getScheduler().runTask(plugin, () -> {
@@ -99,8 +152,9 @@ public final class AbilityListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void afterNotice(EntityTargetLivingEntityEvent event) {
-        if (event.getTarget() instanceof Player player && event.getEntity() instanceof Enemy
-                && !(event.getEntity() instanceof Mob mob && player.equals(mob.getTarget()))
+        // A cow that follows somebody with wheat in their hand does not hunt them.
+        if (event.getTarget() instanceof Player player && event.getEntity() instanceof Mob mob
+                && event.getReason() != TargetReason.TEMPT && !player.equals(mob.getTarget())
                 && abilities.reactsTo(player, Trigger.TARGETED)) {
             abilities.trigger(player, Trigger.TARGETED, event.getEntity());
         }
@@ -110,6 +164,13 @@ public final class AbilityListener implements Listener {
     public void onSprint(PlayerToggleSprintEvent event) {
         if (event.isSprinting() && abilities.reactsTo(event.getPlayer(), Trigger.SPRINT)) {
             abilities.trigger(event.getPlayer(), Trigger.SPRINT, null);
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onKey(PlayerSwapHandItemsEvent event) {
+        if (event.getPlayer().isSneaking() && abilities.activate(event.getPlayer())) {
+            event.setCancelled(true);
         }
     }
 

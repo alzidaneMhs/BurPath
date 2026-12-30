@@ -3,7 +3,7 @@ package io.github.azenenen.burpath.progression;
 /**
  * One Tier from 1 on.
  *
- * @param level       needed experience level
+ * @param level       needed level, see {@link TierTable#pathLevels}
  * @param maxHealth   added health points
  * @param miningSpeed share of extra block breaking speed
  * @param speed       level of the Speed effect, 0 for none

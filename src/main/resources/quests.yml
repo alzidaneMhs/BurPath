@@ -1,0 +1,169 @@
+# BurPath: what players have to do for the Tiers, besides collecting experience. Each Path has its own quests.
+# "quests: false" in tiers.yml turns all of them off. A Tier without an entry here has no quest, and an entry for a
+# Path that is not in paths.yml does nothing.
+#
+# The number in front of a quest is the Tier it is for. Only the quest of the next Tier counts, from zero on. It
+# counts in survival and adventure mode, and not in the disabled worlds of config.yml.
+#
+#   type        kill    Defeat creatures. Without "targets", every hostile creature counts.
+#               mine    Break the blocks in "targets", without Silk Touch.
+#               breed   Feed animals until they have young ones.
+#               fish    Pull something out of the water, for example [cod, salmon].
+#               throw   Throw or shoot the projectiles in "targets".
+#               travel  Move while the "conditions" are met. The amount is in blocks.
+#   text        What players read. %amount% is the amount.
+#   amount      How often, or how far.
+#   targets     Minecraft names of creatures, blocks or items.
+#   conditions  Optional. The same as for abilities, see docs/ABILITIES.md.
+#
+# Take care with blocks that drop themselves, such as logs: players can place and break them again and again.
+
+sun:
+  1:
+    type: kill
+    text: Defeat %amount% zombies or skeletons
+    amount: 50
+    targets: [zombie, husk, zombie_villager, skeleton, stray, bogged]
+  2: {type: mine, text: Break %amount% glowstone, amount: 100, targets: [glowstone]}
+  3: {type: kill, text: Defeat %amount% blazes, amount: 40, targets: [blaze]}
+  4:
+    type: travel
+    text: Travel %amount% blocks through hot places
+    amount: 5000
+    conditions:
+      biomes: ['#minecraft:is_savanna', '#minecraft:is_badlands', '#minecraft:is_nether', desert]
+  5: {type: kill, text: Defeat the Wither, amount: 1, targets: [wither]}
+
+tide:
+  1: {type: fish, text: Catch %amount% fish, amount: 20, targets: [cod, salmon, tropical_fish, pufferfish]}
+  2: {type: kill, text: Defeat %amount% drowned, amount: 40, targets: [drowned]}
+  3:
+    type: travel
+    text: Swim %amount% blocks under water
+    amount: 3000
+    conditions:
+      underwater: true
+  4: {type: kill, text: Defeat %amount% guardians, amount: 50, targets: [guardian]}
+  5: {type: kill, text: Defeat %amount% elder guardians, amount: 3, targets: [elder_guardian]}
+
+echo:
+  1:
+    type: travel
+    text: Sneak %amount% blocks
+    amount: 500
+    conditions:
+      sneaking: true
+  2: {type: mine, text: Break %amount% amethyst clusters, amount: 30, targets: [amethyst_cluster]}
+  3: {type: mine, text: Break %amount% sculk blocks, amount: 200, targets: [sculk, sculk_sensor, sculk_catalyst]}
+  4:
+    type: kill
+    text: Defeat %amount% creatures below height 0
+    amount: 150
+    conditions:
+      below-y: 0
+  5: {type: kill, text: Defeat a Warden, amount: 1, targets: [warden]}
+
+end:
+  1: {type: throw, text: Throw %amount% ender pearls, amount: 30, targets: [ender_pearl]}
+  2: {type: kill, text: Defeat %amount% endermen, amount: 50, targets: [enderman]}
+  3:
+    type: travel
+    text: Travel %amount% blocks in the End
+    amount: 5000
+    conditions:
+      environments: [the_end]
+  4: {type: kill, text: Defeat %amount% shulkers, amount: 40, targets: [shulker]}
+  5: {type: kill, text: Defeat the Ender Dragon, amount: 1, targets: [ender_dragon]}
+
+nether:
+  1: {type: mine, text: Break %amount% Nether quartz ore, amount: 100, targets: [nether_quartz_ore]}
+  2: {type: kill, text: Defeat %amount% hoglins or magma cubes, amount: 40, targets: [hoglin, magma_cube]}
+  3:
+    type: travel
+    text: Travel %amount% blocks in the Nether
+    amount: 5000
+    conditions:
+      environments: [nether]
+  4: {type: kill, text: Defeat %amount% wither skeletons, amount: 50, targets: [wither_skeleton]}
+  5: {type: mine, text: Break %amount% ancient debris, amount: 20, targets: [ancient_debris]}
+
+wild:
+  1: {type: breed, text: Breed %amount% animals, amount: 20}
+  2:
+    type: travel
+    text: Travel %amount% blocks through forests and jungles
+    amount: 5000
+    conditions:
+      biomes: ['#minecraft:is_forest', '#minecraft:is_taiga', '#minecraft:is_jungle']
+  3: {type: kill, text: Defeat %amount% spiders, amount: 60, targets: [spider, cave_spider]}
+  4: {type: breed, text: Breed %amount% animals, amount: 100}
+  5: {type: kill, text: Defeat %amount% ravagers, amount: 3, targets: [ravager]}
+
+stone:
+  1: {type: mine, text: Break %amount% stone or deepslate, amount: 500, targets: [stone, deepslate]}
+  2: {type: mine, text: Break %amount% iron ore, amount: 100, targets: [iron_ore, deepslate_iron_ore]}
+  3:
+    type: travel
+    text: Travel %amount% blocks below height 0
+    amount: 3000
+    conditions:
+      below-y: 0
+  4: {type: mine, text: Break %amount% diamond ore, amount: 40, targets: [diamond_ore, deepslate_diamond_ore]}
+  5: {type: mine, text: Break %amount% deepslate, amount: 5000, targets: [deepslate]}
+
+storm:
+  1:
+    type: travel
+    text: Sprint %amount% blocks
+    amount: 3000
+    conditions:
+      sprinting: true
+  2: {type: kill, text: Defeat %amount% breezes, amount: 10, targets: [breeze]}
+  3: {type: throw, text: Throw %amount% wind charges, amount: 50, targets: [wind_charge]}
+  4: {type: kill, text: Defeat %amount% phantoms, amount: 30, targets: [phantom]}
+  5:
+    type: travel
+    text: Glide %amount% blocks with an elytra
+    amount: 20000
+    conditions:
+      gliding: true
+
+frost:
+  1:
+    type: travel
+    text: Travel %amount% blocks through snowy places
+    amount: 2000
+    conditions:
+      biomes: &snowy [snowy_plains, ice_spikes, snowy_taiga, snowy_beach, snowy_slopes, frozen_peaks, jagged_peaks,
+                      grove, frozen_river, frozen_ocean, deep_frozen_ocean]
+  2: {type: mine, text: Break %amount% ice, amount: 200, targets: [ice, packed_ice, blue_ice]}
+  3: {type: kill, text: Defeat %amount% strays, amount: 40, targets: [stray]}
+  4:
+    type: kill
+    text: Defeat %amount% creatures in snowy places
+    amount: 150
+    conditions:
+      biomes: *snowy
+  5:
+    type: travel
+    text: Travel %amount% blocks through snowy places
+    amount: 15000
+    conditions:
+      biomes: *snowy
+
+void:
+  1:
+    type: kill
+    text: Defeat %amount% creatures in the dark
+    amount: 50
+    conditions:
+      max-light: 7
+  2:
+    type: travel
+    text: Travel %amount% blocks in the dark
+    amount: 2000
+    conditions:
+      max-light: 7
+  3: {type: mine, text: Break %amount% sculk blocks, amount: 200, targets: [sculk, sculk_sensor, sculk_catalyst]}
+  4: {type: kill, text: Defeat %amount% wither skeletons, amount: 50, targets: [wither_skeleton]}
+  5: {type: kill, text: Defeat the Wither, amount: 1, targets: [wither]}

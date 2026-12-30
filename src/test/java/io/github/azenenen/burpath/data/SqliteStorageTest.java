@@ -11,9 +11,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -67,32 +69,73 @@ class SqliteStorageTest {
 
     @Test
     void olderFilesAreBackedUpAndBroughtUpToDate() throws Exception {
-        try (SqliteStorage storage = SqliteStorage.open(file(), List.of(FIRST))) {
-            storage.save(walker, new Change(Kind.SELECT, "Tester"));
-        }
-        assertFalse(Files.exists(folder.resolve("data/burpath.db.v1.bak")));
-        List<List<String>> newer = List.of(FIRST, List.of("ALTER TABLE players ADD COLUMN note TEXT"));
-        try (SqliteStorage storage = SqliteStorage.open(file(), newer)) {
-            assertEquals(walker, storage.load(id));
-        }
+        createFirstVersion();
         Path backup = folder.resolve("data/burpath.db.v1.bak");
-        assertTrue(Files.exists(backup));
-        try (SqliteStorage old = SqliteStorage.open(backup, List.of(FIRST))) {
-            assertEquals(walker, old.load(id));
+        assertFalse(Files.exists(backup));
+        for (int time = 0; time < 2; time++) {
+            try (SqliteStorage storage = SqliteStorage.open(file())) {
+                assertEquals(walker.withXp(PlayerData.NOT_COUNTED), storage.load(id));
+            }
         }
-        // It is not done twice.
-        SqliteStorage.open(file(), newer).close();
+        assertEquals(List.of("sun 3"), readFirstVersion(backup));
+    }
+
+    /** A file as the first version of BurPath left it, with one player. */
+    private void createFirstVersion() throws Exception {
+        SqliteStorage.open(file(), List.of(FIRST)).close();
+        try (Connection connection = DriverManager.getConnection("jdbc:sqlite:" + file());
+             Statement statement = connection.createStatement()) {
+            statement.execute("INSERT INTO players VALUES ('" + id + "', 'sun', 3, " + NOW.toEpochMilli() + ", "
+                    + NOW.plusSeconds(60).toEpochMilli() + ")");
+        }
+    }
+
+    private static List<String> readFirstVersion(Path file) throws Exception {
+        try (Connection connection = DriverManager.getConnection("jdbc:sqlite:" + file);
+             Statement statement = connection.createStatement();
+             ResultSet result = statement.executeQuery("SELECT * FROM players")) {
+            assertEquals(5, result.getMetaData().getColumnCount());
+            List<String> players = new ArrayList<>();
+            while (result.next()) {
+                players.add(result.getString("path") + " " + result.getInt("tier"));
+            }
+            return players;
+        }
     }
 
     @Test
     void aFailedUpdateLeavesTheOldFormatIntact() throws Exception {
-        try (SqliteStorage storage = SqliteStorage.open(file(), List.of(FIRST))) {
-            storage.save(walker, new Change(Kind.SELECT, "Tester"));
-        }
+        createFirstVersion();
         assertThrows(SQLException.class, () -> SqliteStorage.open(file(), List.of(FIRST,
                 List.of("DELETE FROM players", "THIS IS NOT SQL"))));
-        try (SqliteStorage storage = SqliteStorage.open(file(), List.of(FIRST))) {
-            assertEquals(walker, storage.load(id));
+        assertEquals(List.of("sun 3"), readFirstVersion(file()));
+    }
+
+    @Test
+    void experienceAndQuestsAreKept() throws Exception {
+        PlayerData further = walker.withXp(12_345_678_901L).withQuest(42);
+        try (SqliteStorage storage = SqliteStorage.open(file())) {
+            storage.save(walker, new Change(Kind.SELECT, "Tester"));
+            storage.saveProgress(List.of(further));
+        }
+        try (SqliteStorage storage = SqliteStorage.open(file())) {
+            assertEquals(further, storage.load(id));
+            assertEquals(1, storage.history(id, 10).size(), "This is not worth an entry");
+        }
+    }
+
+    @Test
+    void theTopStartsWithTheHighestTierAndThenTheMostExperience() throws Exception {
+        try (SqliteStorage storage = SqliteStorage.open(file())) {
+            assertEquals(List.of(), storage.top(10));
+            PlayerData last = PlayerData.empty(UUID.randomUUID()).withPath("sun", NOW).withXp(1_000_000);
+            PlayerData later = PlayerData.empty(UUID.randomUUID()).withPath("end", NOW)
+                    .withTier(3, NOW.plusSeconds(90)).withXp(500);
+            PlayerData earlier = walker.withXp(500);
+            PlayerData first = PlayerData.empty(UUID.randomUUID()).withPath("void", NOW).withTier(3, NOW).withXp(501);
+            storage.saveProgress(List.of(last, later, earlier, first));
+            assertEquals(List.of(first, earlier, later, last), storage.top(10));
+            assertEquals(List.of(first, earlier), storage.top(2));
         }
     }
 

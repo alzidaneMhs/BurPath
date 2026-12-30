@@ -41,7 +41,11 @@ public final class SqliteStorage implements Storage {
                         tier INTEGER NOT NULL,
                         actor TEXT NOT NULL
                     )""",
-                    "CREATE INDEX history_by_player ON history (uuid, id)"));
+                    "CREATE INDEX history_by_player ON history (uuid, id)"),
+            List.of("ALTER TABLE players ADD COLUMN xp INTEGER NOT NULL DEFAULT " + PlayerData.NOT_COUNTED,
+                    "ALTER TABLE players ADD COLUMN quest INTEGER NOT NULL DEFAULT 0"));
+
+    private static final String COLUMNS = "uuid, path, tier, selected_at, tier_since, xp, quest";
 
     private final Path file;
     private Connection connection;
@@ -137,13 +141,31 @@ public final class SqliteStorage implements Storage {
     @Override
     public PlayerData load(UUID id) throws SQLException {
         try (PreparedStatement statement = connection().prepareStatement(
-                "SELECT path, tier, selected_at, tier_since FROM players WHERE uuid = ?")) {
+                "SELECT " + COLUMNS + " FROM players WHERE uuid = ?")) {
             statement.setString(1, id.toString());
             try (ResultSet result = statement.executeQuery()) {
-                return result.next()
-                        ? new PlayerData(id, result.getString(1), result.getInt(2),
-                                Instant.ofEpochMilli(result.getLong(3)), Instant.ofEpochMilli(result.getLong(4)))
-                        : PlayerData.empty(id);
+                return result.next() ? read(result) : PlayerData.empty(id);
+            }
+        }
+    }
+
+    private static PlayerData read(ResultSet result) throws SQLException {
+        return new PlayerData(UUID.fromString(result.getString(1)), result.getString(2), result.getInt(3),
+                Instant.ofEpochMilli(result.getLong(4)), Instant.ofEpochMilli(result.getLong(5)), result.getLong(6),
+                result.getInt(7));
+    }
+
+    @Override
+    public List<PlayerData> top(int limit) throws SQLException {
+        try (PreparedStatement statement = connection().prepareStatement("SELECT " + COLUMNS
+                + " FROM players ORDER BY tier DESC, xp DESC, tier_since, uuid LIMIT ?")) {
+            statement.setInt(1, limit);
+            try (ResultSet result = statement.executeQuery()) {
+                List<PlayerData> players = new ArrayList<>();
+                while (result.next()) {
+                    players.add(read(result));
+                }
+                return players;
             }
         }
     }
@@ -160,16 +182,29 @@ public final class SqliteStorage implements Storage {
         });
     }
 
+    @Override
+    public void saveProgress(List<PlayerData> players) throws SQLException {
+        transaction(() -> {
+            for (PlayerData player : players) {
+                write(player);
+            }
+        });
+    }
+
     private void write(PlayerData data) throws SQLException {
         try (PreparedStatement statement = connection().prepareStatement("""
-                INSERT INTO players (uuid, path, tier, selected_at, tier_since) VALUES (?, ?, ?, ?, ?)
+                INSERT INTO players (uuid, path, tier, selected_at, tier_since, xp, quest)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT (uuid) DO UPDATE SET path = excluded.path, tier = excluded.tier,
-                    selected_at = excluded.selected_at, tier_since = excluded.tier_since""")) {
+                    selected_at = excluded.selected_at, tier_since = excluded.tier_since,
+                    xp = excluded.xp, quest = excluded.quest""")) {
             statement.setString(1, data.id().toString());
             statement.setString(2, data.path());
             statement.setInt(3, data.tier());
             statement.setLong(4, data.selectedAt().toEpochMilli());
             statement.setLong(5, data.tierSince().toEpochMilli());
+            statement.setLong(6, data.xp());
+            statement.setInt(7, data.quest());
             statement.executeUpdate();
         }
     }

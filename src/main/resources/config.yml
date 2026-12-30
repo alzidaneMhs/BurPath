@@ -18,25 +18,48 @@ abilities:
   activation-messages: true
   # Show the remaining time if an ability would have been triggered but is not ready yet.
   cooldown-messages: true
-  # Without giving or taking damage for this long, a player counts as out of combat.
+  # Tell players above the hotbar when their Path wakes up for a fight and when it rests again.
+  fight-messages: true
+  # A fight is over this long after the last blow. See "only-in-fights" below.
   combat-time: 10s
 
 balance:
+  # What a Path does to others on its own, such as the cold of Absolute Winter, waits for a fight. A fight begins when
+  # the player hits a creature or player, is hit by one, or reaches one with the ability of sneak + F.
+  # false: it works all the time.
+  only-in-fights: true
   # false: no ability can prevent damage completely, for example the fire immunity of the Sun.
   # The limit below then applies to those abilities as well.
   allow-immunity: true
   # The most damage that all abilities of a player together may take away, except for immunities.
   max-damage-reduction: 0.8
-  # Let abilities such as those of the Echo find players, also through walls.
-  detect-players: false
+  # Which creatures abilities reach:
+  #   all      every one, also animals, villagers, golems and calm Endermen
+  #   hostile  only monsters and whatever hunts the player
+  #   none     only players
+  # "creatures" and "players" in abilities.yml limit a single ability.
+  creatures: all
+  # Abilities do nothing to the pets of the player and of their team, nor to what the player rides.
+  spare-pets: true
+  # Let abilities such as those of the Echo find players, also through walls, unless they sneak or are invisible.
+  detect-players: true
   # When the damage comes from another player:
   pvp:
-    # Multiplied with every damage reduction. 0 turns them off, 1 is the same as against mobs.
+    # Multiplied with every damage reduction, except for those of zones, which only last for seconds.
+    # 0 turns them off, 1 is the same as against mobs.
     damage-reduction-multiplier: 0.5
     # Multiplied with the melee damage bonus from tiers.yml.
     melee-damage-multiplier: 1.0
     # Whether a hit by a player can trigger abilities.
     triggered-abilities: true
+    # Whether abilities that reach everybody around, such as Frost Nova, also reach other players. Where PvP is off,
+    # they never do, and players in creative mode cannot be hurt either.
+    area-abilities: true
+    # In a fight with creatures, what a Path does on its own leaves other players alone. In a fight with a player it
+    # reaches everybody around. The abilities of sneak + F always reach everybody.
+    spare-bystanders: true
+    # Players of the same team (/team) are safe from each other's abilities.
+    spare-teams: true
 
 melee-damage:
   # Weaken the bonus if the swing was not fully charged, as Minecraft does with weapon damage.
@@ -55,11 +78,17 @@ presentation:
   # Turn off all sounds or particles of BurPath, including those of abilities.
   sounds: true
   particles: true
+  # Numbers of particles are multiplied with this, from 0.1 to 3. Lower it if players have slow computers.
+  # What the effects look like is in visuals.yml.
+  particle-amount: 1.0
   # Sounds are written as: name volume pitch
   selection-sound: block.enchantment_table.use 1 1
   advancement-sound: ui.toast.challenge_complete 0.7 1.2
   final-sound: entity.ender_dragon.growl 0.5 1.4
   available-sound: block.note_block.chime 1 1.4
+  quest-sound: entity.player.levelup 0.6 1.3
+  # Lights of the Path that circle around players at the final Tier, unless they sneak or are invisible.
+  final-tier-glow: true
   # Tell the whole server when somebody reaches the final Tier.
   announce-final-tier: true
 

@@ -1,13 +1,24 @@
 # BurPath: requirements and rewards of the Tiers.
-# All levels are Minecraft experience levels, the green number above the experience bar.
 
 # The last Tier that can be reached, from 1 to 5. Lowering it does not change saved Tiers: players above it
 # are treated as if they were at this Tier until it is raised again.
 max-tier: 5
 
+# Which levels count for the Tiers:
+#   path       Every player has levels on the Path, apart from the green number above the experience bar. Each
+#              experience point the player collects counts for them, and nothing takes them away: not dying, not
+#              enchanting, not an anvil. A level needs as many points as the same level of Minecraft.
+#   minecraft  The green number above the experience bar.
+level-source: path
+
+# Whether a player also has to finish the quest of a Tier, see quests.yml.
+quests: true
+
+# Only for "level-source: minecraft".
 # at-least: the player needs the level or more. exact: the player needs exactly this level.
 level-rule: at-least
 
+# Only for "level-source: minecraft".
 # Take the required levels away when a player advances. The player is told before and afterwards.
 consume-levels: false
 
@@ -25,16 +36,16 @@ tiers:
     max-health: 1
     mining-speed: 0.05
   2:
-    level: 150
+    level: 200
     max-health: 2
     speed: 2
   3:
-    level: 200
+    level: 300
     max-health: 2
   4:
-    level: 300
+    level: 400
     max-health: 5
     melee-damage: 2
   5:
-    level: 400
+    level: 500
     max-health: 2
