@@ -16,6 +16,9 @@ import org.bukkit.inventory.ItemStack;
 /** One Path with everything it gives, for choosing it or as part of a profile. */
 final class PathMenu extends Menu {
 
+    /** On many screens, Minecraft has no room for more lines than this and cuts off the rest. */
+    private static final int MOST_LINES = 20;
+
     private final PathDefinition path;
     /** The Tier of the player it is about, or -1 while choosing. */
     private final int tier;
@@ -80,11 +83,16 @@ final class PathMenu extends Menu {
             lore.add(tierState(number, tier));
         }
         List<Ability> unlocked = configuration().unlocked(path.id(), Math.max(0, tier));
-        for (Ability ability : configuration().abilitiesOf(path.id())) {
-            if (ability.tier() == number) {
+        List<List<Component>> abilities = configuration().abilitiesOf(path.id()).stream()
+                .filter(ability -> ability.tier() == number)
+                .map(ability -> abilityLines(ability, number <= tier && !unlocked.contains(ability))).toList();
+        // The name of the item is a line as well.
+        int lines = 1 + lore.size() + abilities.stream().mapToInt(List::size).sum() + abilities.size();
+        for (int i = 0; i < abilities.size(); i++) {
+            if (i == 0 || lines <= MOST_LINES) {
                 lore.add(Component.empty());
-                lore.addAll(abilityLines(ability, number <= tier && !unlocked.contains(ability)));
             }
+            lore.addAll(abilities.get(i));
         }
         ItemStack item = item(path.tierIcon(number),
                 text("menu.path.tier", "tier", number, "title", path.title(number).full()), lore);
@@ -94,30 +102,39 @@ final class PathMenu extends Menu {
     }
 
     private List<Component> abilityLines(Ability ability, boolean replaced) {
-        List<Component> lines = new ArrayList<>();
-        if (!configuration().isOn(ability)) {
-            lines.add(text("menu.path.ability-off", "ability", ability.name()));
-            return lines;
+        boolean on = configuration().isOn(ability);
+        if (!on || replaced) {
+            // It does nothing for the player, so its name is enough.
+            return List.of(text(on ? "menu.path.ability-replaced" : "menu.path.ability-off", "ability",
+                    ability.name()));
         }
-        lines.add(text(replaced ? "menu.path.ability-replaced" : "menu.path.ability", "ability", ability.name()));
+        List<Component> lines = new ArrayList<>();
+        lines.add(name(ability));
         lines.addAll(description(ability.description()));
         if (ability.type() == AbilityType.ACTIVE) {
             lines.add(text("menu.path.active"));
         }
-        if (ability.type().needsRest()) {
-            lines.add(text("menu.path.cooldown", "time", time(ability.cooldown())));
-            int left = owner == null || replaced ? 0 : services.abilities().cooldownLeft(owner, ability);
-            if (left > 0) {
-                lines.add(text("menu.path.ready-in", "time", time(left)));
-            }
-        } else if (ability.type() == AbilityType.PERIODIC) {
-            lines.add(text("menu.path.interval", "time", time(ability.interval())));
-        }
         return lines;
     }
 
-    private String time(int ticks) {
-        return Durations.write(configuration().messages(), ticks);
+    /** With how often it works, which would be a line of its own otherwise. */
+    private Component name(Ability ability) {
+        int left = owner == null || !ability.type().needsRest() ? 0
+                : services.abilities().cooldownLeft(owner, ability);
+        if (left > 0) {
+            return name("menu.path.ability-ready-in", ability, left);
+        }
+        if (ability.type().needsRest()) {
+            return name("menu.path.ability-cooldown", ability, ability.cooldown());
+        }
+        return ability.type() == AbilityType.PERIODIC
+                ? name("menu.path.ability-interval", ability, ability.interval())
+                : text("menu.path.ability", "ability", ability.name());
+    }
+
+    private Component name(String message, Ability ability, int ticks) {
+        return text(message, "ability", ability.name(), "time",
+                Durations.write(configuration().messages(), ticks));
     }
 
     private void confirm() {

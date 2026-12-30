@@ -60,10 +60,10 @@ class ConfigurationTest extends PluginTestBase {
             assertFalse(ability.description().isBlank(), ability.id());
             assertFalse(ability.description().contains("%amount"), ability.id() + ": " + ability.description());
         }
-        assertEquals("Fire, lava and hot blocks hurt 25% less.",
+        assertEquals("Fire and lava hurt 25% less.",
                 configuration().abilities().get("sun-ember-skin").description());
-        assertEquals("You break blocks 15% faster and have 2 more armor.",
-                configuration().abilities().get("stone-deep-miner").description());
+        assertEquals("Ice holds you 20% shorter, and freezing hurts 50% less.",
+                configuration().abilities().get("sun-thaw").description());
     }
 
     /** Every mistake is found and named, and nothing of the new configuration is used. */

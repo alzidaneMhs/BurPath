@@ -6,6 +6,8 @@ The ten Paths with the settings BurPath comes with. Everything here can be chang
 Every Path also gets the same rewards for each Tier: more health, faster mining, Speed II and melee damage.
 They are listed in the [README](../README.md#tiers). A stronger ability replaces the weaker one it grew from.
 
+The menus only have room for the most important part of an ability. The whole description is here.
+
 Every Path has one ability that the player starts by **sneaking and pressing F**, the key that swaps the hands.
 All others work on their own. The quests are needed in addition to the Path level; only the one for the next
 Tier counts.
@@ -14,7 +16,7 @@ Tier counts.
 
 Light, warmth and fire. ID: `sun`
 
-**Strongest:** Late game. Burn everybody around you, melt the ice of the Frost, and rise from death once.
+**Strongest:** Late game. Burn everybody around you, melt the ice, and rise from death once.
 
 | Tier | Title | Ability | What it does | Works |
 |---|---|---|---|---|
@@ -47,7 +49,7 @@ Light, warmth and fire. ID: `sun`
 
 Oceans, currents and deep water. ID: `tide`
 
-**Strongest:** In water, more with every Tier. Fight in water, where nobody keeps up with you. On land, throw them back or drown them.
+**Strongest:** In water, more with every Tier. Fight in water, where nobody keeps up. On land, throw them back.
 
 | Tier | Title | Ability | What it does | Works |
 |---|---|---|---|---|
@@ -135,7 +137,7 @@ Pearls, rifts and folded space. ID: `end`
 
 Ash, magma and hostile dimensions. ID: `nether`
 
-**Strongest:** Mid game. Stay close and let them hurt you. The less health you have, the harder you hit.
+**Strongest:** Mid game. Stay close. The less health you have, the harder you hit.
 
 | Tier | Title | Ability | What it does | Works |
 |---|---|---|---|---|
@@ -227,7 +229,7 @@ The toughest of all, for defense and mining. ID: `stone`
 
 Lightning, wind and speed. ID: `storm`
 
-**Strongest:** Early game. Hit fast and often. Every third blow calls lightning. Leap in, strike, leap out.
+**Strongest:** Early game. Hit fast and often. Every third blow calls lightning.
 
 | Tier | Title | Ability | What it does | Works |
 |---|---|---|---|---|

@@ -27,7 +27,7 @@ sun-high-noon:                # The ID. Used by commands and saved in config.yml
 | `tier` | Available from this Tier on, 0 to 5 | 0 |
 | `type` | `passive`, `conditional`, `periodic`, `triggered` or `active`, see below | required |
 | `name` | Shown to players | required |
-| `description` | Shown in menus. `%amount%` is the amount of the first effect, `%amount-2%` of the second | empty |
+| `description` | Shown in menus. Keep it below 75 letters, which are two lines: Minecraft cuts off what does not fit on the screen. `%amount%` is the amount of the first effect, `%amount-2%` of the second | empty |
 | `replaces` | Weaker abilities that stop once this one is unlocked | none |
 | `effects` | One or more effects, see below | required |
 | `conditions` | What must be true, see below | none |

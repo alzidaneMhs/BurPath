@@ -23,10 +23,8 @@ sun:
   tier-icons: [TORCH, GLOWSTONE_DUST, FIRE_CHARGE, BLAZE_POWDER, GOLD_BLOCK, TOTEM_OF_UNDYING]
   theme: Light, warmth and fire
   strongest: Late game
-  style: Burn everybody around you, melt the ice of the Frost, and rise from death once.
-  description: >-
-    A spark settled behind your ribs the first morning you survived. Fire knows its own, and one day
-    it will not touch you at all.
+  style: Burn everybody around you, melt the ice, and rise from death once.
+  description: Fire knows its own, and one day it will not touch you at all.
   particle: FLAME
   melee-multiplier: 1.0
   selectable: true
@@ -38,10 +36,8 @@ tide:
   tier-icons: [NAUTILUS_SHELL, PRISMARINE_SHARD, PRISMARINE_CRYSTALS, TUBE_CORAL, SEA_LANTERN, TRIDENT]
   theme: Oceans, currents and deep water
   strongest: In water, more with every Tier
-  style: Fight in water, where nobody keeps up with you. On land, throw them back or drown them.
-  description: >-
-    You heard the ocean monument hum from the beach. Water makes room for you, and the deep is only
-    another place to build.
+  style: Fight in water, where nobody keeps up. On land, throw them back.
+  description: Water makes room for you, and the deep is only another place to build.
   particle: SPLASH
   melee-multiplier: 1.0
   selectable: true
@@ -54,8 +50,7 @@ echo:
   theme: Sound, vibration and awareness
   strongest: Mid to late game
   style: Hear every blow coming, and answer with booms that no armor stops.
-  description: >-
-    Sculk listens, and it taught you how. Every footstep in the dark draws a line that ends at you.
+  description: Sculk listens, and it taught you how.
   particle: SCULK_SOUL
   melee-multiplier: 1.0
   selectable: true
@@ -68,9 +63,7 @@ end:
   theme: Pearls, rifts and folded space
   strongest: Getting away, at every Tier
   style: Do not fight for long. Be somewhere else before they hit you.
-  description: >-
-    Distance is a habit the Overworld taught you. Pearls stop biting, and when it matters most you are
-    already somewhere else.
+  description: Pearls stop biting, and you are somewhere else when it matters.
   particle: PORTAL
   melee-multiplier: 1.0
   selectable: true
@@ -82,10 +75,8 @@ nether:
   tier-icons: [NETHERRACK, NETHER_WART, LAVA_BUCKET, GILDED_BLACKSTONE, ANCIENT_DEBRIS, NETHERITE_INGOT]
   theme: Ash, magma and hostile dimensions
   strongest: Mid game
-  style: Stay close and let them hurt you. The less health you have, the harder you hit.
-  description: >-
-    You came back through the portal with ash under your skin. The things that live down there have
-    started to hesitate.
+  style: Stay close. The less health you have, the harder you hit.
+  description: You came back through the portal with ash under your skin.
   particle: LAVA
   melee-multiplier: 1.0
   selectable: true
@@ -98,9 +89,7 @@ wild:
   theme: Forests, animals and survival
   strongest: Early game and the final Tier
   style: Let thorns and wolves fight for you, and live on what your blows take.
-  description: >-
-    Something green took root in you and never asked for much. Under open leaves you heal, and the
-    animals no longer look up.
+  description: Something green took root in you and never asked for much.
   particle: HAPPY_VILLAGER
   melee-multiplier: 1.0
   selectable: true
@@ -113,9 +102,7 @@ stone:
   theme: The toughest of all, for defense and mining
   strongest: Early to mid game
   style: Stand still, take less from every blow, and let them break on you.
-  description: >-
-    Rock is patient, and it recognizes patience. It opens faster under your hands, no Path takes a
-    beating like this one, and whoever strikes you breaks first.
+  description: Rock is patient. It opens under your hands, and whoever strikes you breaks.
   particle: WAX_OFF
   melee-multiplier: 1.0
   selectable: true
@@ -127,10 +114,8 @@ storm:
   tier-icons: [FEATHER, WIND_CHARGE, BREEZE_ROD, FIREWORK_ROCKET, ELYTRA, MACE]
   theme: Lightning, wind and speed
   strongest: Early game
-  style: Hit fast and often. Every third blow calls lightning. Leap in, strike, leap out.
-  description: >-
-    You were on the hill when the lightning came down, and you kept running. You have not really
-    stopped since.
+  style: Hit fast and often. Every third blow calls lightning.
+  description: You were on the hill when the lightning came down, and kept running.
   particle: ELECTRIC_SPARK
   melee-multiplier: 1.0
   selectable: true
@@ -143,9 +128,7 @@ frost:
   theme: Ice, snow and controlled movement
   strongest: Late game
   style: Hold them in ice, and let the cold do the rest.
-  description: >-
-    The powder snow closed over you once and then thought better of it. Whatever strikes you now learns
-    how slow the cold can be.
+  description: The powder snow closed over you once and then thought better of it.
   particle: SNOWFLAKE
   melee-multiplier: 1.0
   selectable: true
@@ -158,9 +141,7 @@ void:
   theme: Darkness, silence and dangerous places
   strongest: Early game and hiding
   style: Pull them into the dark, strike, and vanish before they find you.
-  description: >-
-    Below the last torch there is a quiet that most people run from. You stayed, and now it covers for
-    you.
+  description: Below the last torch there is a quiet. You stayed, and it covers for you.
   particle: SQUID_INK
   melee-multiplier: 1.0
   selectable: true

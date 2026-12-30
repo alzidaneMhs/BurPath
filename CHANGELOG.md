@@ -57,7 +57,9 @@
 - Lighter for server and players: effects are only sent to players nearby and move on their own, outlines of ores stay
   instead of being made again every five seconds, and placeholders are only written once. When a whole farm is frozen, only
   the closest 16 get crystals and sounds, which are 246 blocks instead of 1,050 for 150 cows.
+- The texts of all abilities and Paths are short enough for the menus. `docs/PATHS.md` has the whole descriptions.
 - Fixed:
+  - The texts of Tiers with many abilities did not fit on the screen.
   - Whoever drank a stronger potion of Speed before losing their Path or entering a disabled world got Speed II back when the
     potion ended.
   - Fire, black ground and water around held creatures could stay on the screen of players who had moved away.

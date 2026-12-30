@@ -145,7 +145,6 @@ abstract class Menu implements InventoryHolder {
     protected final List<Component> about(PathDefinition path) {
         List<Component> about = new ArrayList<>();
         about.add(text("menu.path.theme", "theme", path.theme()));
-        about.add(Component.empty());
         about.addAll(description(path.description()));
         if (!path.strongest().isEmpty() || !path.style().isEmpty()) {
             about.add(Component.empty());

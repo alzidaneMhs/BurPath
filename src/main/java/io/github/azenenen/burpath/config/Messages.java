@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.ComponentLike;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -14,6 +15,10 @@ import org.bukkit.configuration.ConfigurationSection;
 
 /** messages.yml. Texts that are missing in the file of the server come from the one in the plugin. */
 public final class Messages {
+
+    /** Texts that have no use any more. Files that still have them are fine. */
+    private static final Set<String> OLD_TEXTS = Set.of("menu.select.later-abilities", "menu.path.cooldown",
+            "menu.path.interval", "menu.path.ready-in");
 
     private final Map<String, List<String>> texts;
     private final TagResolver prefix;
@@ -33,7 +38,7 @@ public final class Messages {
         }
         for (String key : file.getKeys(true)) {
             Object value = file.get(key);
-            if (value instanceof ConfigurationSection) {
+            if (value instanceof ConfigurationSection || OLD_TEXTS.contains(key)) {
                 continue;
             }
             if (!texts.containsKey(key)) {

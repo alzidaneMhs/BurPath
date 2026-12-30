@@ -5,7 +5,7 @@ active abilities in part 4.
 
 ## What has been tested so far
 
-382 automated tests run the plugin with its real files and a real database on a simulated server (MockBukkit). **On a
+384 automated tests run the plugin with its real files and a real database on a simulated server (MockBukkit). **On a
 real server, only earlier builds have been started.** One of them loaded on 1.21.11 and showed the selection and the
 introduction, and the owner has tried abilities of an earlier build. The abilities of this build, with their ice, thorns,
 water, zones and dashes, have never run on a real server, and neither have the effects of `visuals.yml`. The simulation
@@ -68,7 +68,7 @@ Cooldowns end when the server restarts.
 - [ ] Join with a new player. After about two seconds the selection opens, with ten Paths.
 - [ ] Every Path has its own icon. The texts fit on the screen, and nothing looks broken.
 - [ ] Click a Path. Every Tier has its own item that fits the Path, and Tier 5 glows. Pointing at one shows its
-      abilities. Back works.
+      abilities, and the title at the top and the last ability are both on the screen. Back works.
 - [ ] The chat explains in three steps how to choose. Click both buttons: one opens the selection, the other the guide.
 - [ ] Close the selection with Esc. The chat tells you how to open it again.
 - [ ] Click the book in the selection. The guide opens, every page fits, and its links work.

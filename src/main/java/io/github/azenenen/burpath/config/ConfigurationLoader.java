@@ -56,7 +56,8 @@ public final class ConfigurationLoader {
                     "e6681c56061416e795886b4cb8b5f36246367491b557ae6c8722fff39b9e6e2b",
                     "1eb9ccfca905074abbf56ae312708bef12286748b5f57fbbb7a41c6c61d0c14b",
                     "c27598b1f132fcd8e7e39d532b9c86863926196c6688440df801514dea500d77",
-                    "9b355f91d3567cf87e8c969d6bc64c559ac997a60674c490ffbd21378218aa31"),
+                    "9b355f91d3567cf87e8c969d6bc64c559ac997a60674c490ffbd21378218aa31",
+                    "5807f8507522f1c31eb48491ebc457fca3815a984a2bce0d9db34de4392c3a3b"),
             "tiers.yml", Set.of("2c53f1073cabf945e56d49c455c9fdb0356db5dfcf6e0c116322a66ef07109cf",
                     "f0cb1d5eda1a4d0efe6768a7a199b2cf7c21b02122d584ee89d0c309ea9d9290"),
             "config.yml", Set.of("c537d9be6a278c1c3da285b7f16765027beeeeea641526b7f05649eb1f4558b6",
@@ -68,7 +69,8 @@ public final class ConfigurationLoader {
                     "605dc0b29607d1f4178b5f8a7457c7ab312d7563ab0cccba0080f0ea2d87a432"),
             "paths.yml", Set.of("b36acd254f290204a4ceec66c775e8a95c1233a12d0384ee673c39cd63e77e70",
                     "b1e655363a063d30faeded074aa02cfa2fc23f283172232e3c37bc8fd1205770",
-                    "36966a15be886bb49234eac5ddd6eab4a22e351298f4e3d48ada0a855de4c2a8"),
+                    "36966a15be886bb49234eac5ddd6eab4a22e351298f4e3d48ada0a855de4c2a8",
+                    "36f3b4792baf9203b86a3529453b3aece9266c17697f3bed88c9e36ad9f6992d"),
             "gui.yml", Set.of("48b8b8a986a5847f3111029ad6e90d36af59f28361f6ba92caf9e0f2e4e617b1",
                     "066092da34153dff1deda56af1750297d1efa69dafed0d0a5762ea8eeffbf367"),
             "messages.yml", Set.of("a51c18025cd91f34d901f762d6b3bf2cf9f367b9c994f1cd57e0fd62e9bae352",
@@ -77,7 +79,8 @@ public final class ConfigurationLoader {
                     "bfd383a5fd183e0e9b55340e1b5a20f169ef4364e462c9c46d5f091aafc79cea",
                     "3b26b5014b4eb13e069350aae779d06f29c7df36bb024795f3aff928924da875",
                     "32f95c099f92252f0101c89205eaf4958e5cc232f7328cc4dc1bc8cecdd02875",
-                    "0d26fc80a175a0dded17be337536a473e6b3e25d16f283b68d60afb4d18a4707"),
+                    "0d26fc80a175a0dded17be337536a473e6b3e25d16f283b68d60afb4d18a4707",
+                    "38742aa8ab09362d0a6c5b3e176e7e8fc967ff06fc88ff37533ec59bf09c79c9"),
             "integrations.yml", Set.of("250ebe517bb7201cff747932aad7c6386ea9f5a3430a6c246753320611dc3aef"));
     private static final Pattern ID = Pattern.compile("[a-z0-9_-]{1,64}");
     /** As many as fit into the selection menu. */

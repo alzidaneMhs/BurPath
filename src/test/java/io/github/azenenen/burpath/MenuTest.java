@@ -6,17 +6,21 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.azenenen.burpath.path.PathDefinition;
 import java.nio.file.Files;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.IntStream;
 import org.bukkit.Material;
+import org.bukkit.entity.Zombie;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.inventory.InventoryType;
+import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.Test;
@@ -145,7 +149,63 @@ class MenuTest extends PluginTestBase {
         assertTrue(shown.contains("Cold Blood (replaced)"), shown);
         assertTrue(shown.contains("Rime Guard"), shown);
         assertTrue(shown.contains("Needs Path level 500\nQuest: Travel 15,000 blocks through snowy places"), shown);
-        assertTrue(shown.contains("Cooldown: 20s"), shown);
+        assertTrue(shown.contains("Rime Guard · 20s cooldown\nWhen you are hit"), shown);
+        assertTrue(shown.contains("Frost Nova · 35s cooldown"), shown);
+
+        spawn(Zombie.class, 2);
+        player.setSneaking(true);
+        new PlayerSwapHandItemsEvent(player, ItemStack.empty(), ItemStack.empty()).callEvent();
+        player.performCommand("burpath abilities");
+        assertTrue(texts(player).contains("Frost Nova · ready in 35s"), texts(player));
+    }
+
+    @Test
+    void abilitiesThatDoNothingAreOnlyNamed() {
+        console("burpath admin disable frost-cold-blood");
+        give(player, "frost", 3);
+        player.performCommand("burpath abilities");
+        assertTrue(texts(player).contains("Cold Blood (turned off)"), texts(player));
+        assertFalse(texts(player).contains("Freezing hurts 50% less"), texts(player));
+    }
+
+    /** Minecraft cuts off what does not fit. Small windows have room for about 23 lines and 320 pixels. */
+    @Test
+    void everythingFitsOnASmallScreen() {
+        List<String> tooLarge = new ArrayList<>();
+        player.performCommand("burpath choose");
+        measure("choose", tooLarge);
+        for (PathDefinition path : configuration().paths().values()) {
+            player.performCommand("burpath choose");
+            click(player, path.name());
+            measure(path.id() + " to choose", tooLarge);
+            for (int tier = 0; tier <= 5; tier++) {
+                give(player, path.id(), tier);
+                for (String command : List.of("burpath", "burpath abilities")) {
+                    player.performCommand(command);
+                    measure(path.id() + " " + tier + " " + command, tooLarge);
+                }
+            }
+            console("burpath admin reset Tester");
+            console("burpath admin reset Tester confirm");
+            settle();
+        }
+        assertEquals(List.of(), tooLarge);
+    }
+
+    private void measure(String menu, List<String> tooLarge) {
+        for (ItemStack item : menu(player).getContents()) {
+            if (item == null || item.lore() == null) {
+                continue;
+            }
+            List<String> lines = new ArrayList<>();
+            lines.add(plain(Objects.requireNonNull(item.getItemMeta().displayName())));
+            item.lore().forEach(line -> lines.add(plain(line)));
+            if (lines.size() > 20) {
+                tooLarge.add(menu + ": " + lines.size() + " lines for " + lines.getFirst());
+            }
+            lines.stream().filter(line -> line.length() > 55)
+                    .forEach(line -> tooLarge.add(menu + ": " + line.length() + " letters in " + line));
+        }
     }
 
     private List<Material> items(int... slots) {

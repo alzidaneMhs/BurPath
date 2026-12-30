@@ -40,7 +40,7 @@ sun-ember-skin:
   tier: 0
   type: passive
   name: Ember Skin
-  description: Fire, lava and hot blocks hurt %amount% less.
+  description: Fire and lava hurt %amount% less.
   effects:
     - type: damage-reduction
       damage-types: [in_fire, on_fire, lava, hot_floor, campfire]
@@ -51,7 +51,7 @@ sun-ash-ward:
   tier: 1
   type: passive
   name: Ash Ward
-  description: Fire, lava and hot blocks hurt %amount% less, and you stop burning sooner.
+  description: Fire and lava hurt %amount% less, and you stop burning sooner.
   replaces: [sun-ember-skin]
   effects:
     - type: damage-reduction
@@ -67,7 +67,7 @@ sun-thaw:
   tier: 1
   type: passive
   name: Thaw
-  description: Your warmth melts ice. It holds you %amount% shorter, and freezing hurts %amount-2% less.
+  description: Ice holds you %amount% shorter, and freezing hurts %amount-2% less.
   effects:
     - type: hold-resistance
       holds: [ice]
@@ -81,8 +81,7 @@ sun-ember-heart:
   tier: 1
   type: passive
   name: Ember Heart
-  description: >-
-    A fire burns inside you. You deal %amount% more damage, and blows and projectiles hurt you %amount-2% less.
+  description: You deal %amount% more damage, and attacks hurt %amount-2% less.
   effects:
     - type: damage-bonus
       amount: 0.1
@@ -95,9 +94,7 @@ sun-solar-flare:
   tier: 1
   type: active
   name: Solar Flare
-  description: >-
-    A wave of fire bursts out of you. It burns everybody around you and throws them back. You can use it while you are
-    frozen, and it breaks the ice.
+  description: Burn everybody around you and throw them back. Also frees you from ice.
   cooldown: 45s
   sound: entity.generic.explode 1 1.2
   particle: LAVA
@@ -116,7 +113,7 @@ sun-flameborn:
   tier: 2
   type: passive
   name: Flameborn
-  description: Fire, lava and hot blocks hurt %amount% less, and you do not keep burning.
+  description: Fire and lava hurt %amount% less, and you do not keep burning.
   replaces: [sun-ash-ward]
   effects:
     # An amount of 1 is immunity. Lower it, or set balance.allow-immunity in config.yml to false, to prevent that.
@@ -133,9 +130,7 @@ sun-radiant-pulse:
   tier: 3
   type: periodic
   name: Radiant Pulse
-  description: >-
-    While you fight, light bursts out of you again and again. It burns everybody around you and lets them glow, even
-    behind walls.
+  description: In a fight, your light burns everybody around you and lets them glow.
   interval: 12s
   sound: block.amethyst_block.chime 0.6 0.8
   particle: END_ROD
@@ -153,7 +148,7 @@ sun-searing-touch:
   tier: 2
   type: triggered
   name: Searing Touch
-  description: Your blows and arrows set fire to whoever they hit, for 4 seconds.
+  description: Your hits set their target on fire for 4 seconds.
   trigger: hit
   cooldown: 3s
   sound: item.firecharge.use 0.5 1.4
@@ -168,8 +163,7 @@ sun-high-noon:
   tier: 4
   type: periodic
   name: High Noon
-  description: >-
-    While you fight, the light comes more often, reaches further and burns longer. The undead burn twice as long.
+  description: In a fight, the light comes sooner, reaches further and burns longer.
   replaces: [sun-radiant-pulse]
   interval: 10s
   sound: block.amethyst_block.chime 0.6 1.0
@@ -192,7 +186,7 @@ sun-meltwater:
   tier: 4
   type: passive
   name: Meltwater
-  description: Your warmth melts ice even faster. It holds you %amount% shorter, and freezing hurts %amount-2% less.
+  description: Ice holds you %amount% shorter, and freezing hurts %amount-2% less.
   replaces: [sun-thaw]
   effects:
     - type: hold-resistance
@@ -218,9 +212,7 @@ sun-eternal-dawn:
   tier: 5
   type: periodic
   name: Eternal Dawn
-  description: >-
-    While you fight, the sun rises every 8 seconds. Everybody around you is burned by it, glows and slows down.
-    Creatures burn until they fall, and players burn for 4 seconds.
+  description: In a fight, everybody around you burns, glows and slows down.
   replaces: [sun-high-noon]
   interval: 8s
   sound: block.amethyst_block.chime 0.6 1.2
@@ -251,8 +243,7 @@ sun-heart-of-the-sun:
   tier: 5
   type: passive
   name: Heart of the Sun
-  description: >-
-    You are as warm as the sun itself. Ice holds you %amount% shorter, and freezing hurts %amount-2% less.
+  description: Ice holds you %amount% shorter, and freezing hurts %amount-2% less.
   replaces: [sun-meltwater]
   effects:
     - type: hold-resistance
@@ -267,7 +258,7 @@ sun-undying-flame:
   tier: 5
   type: triggered
   name: Undying Flame
-  description: Whoever hits you catches fire, player or creature, and keeps burning until water puts it out.
+  description: Whoever hits you burns until water puts it out.
   trigger: attacked
   cooldown: 1s
   sound: item.firecharge.use 0.8 0.9
@@ -282,7 +273,7 @@ sun-daybreak:
   tier: 5
   type: conditional
   name: Daybreak
-  description: In bright light, blows and projectiles hurt %amount% less.
+  description: In bright light, attacks hurt %amount% less.
   conditions:
     min-light: 12
   effects:
@@ -296,9 +287,7 @@ sun-phoenix:
   tier: 5
   type: triggered
   name: Phoenix
-  description: >-
-    You come back from death. Instead of dying, you rise from the flames on burning wings with 3 hearts. Your wounds
-    begin to close, and in a fight, everybody around you is thrown back and burns.
+  description: Instead of dying, you rise with 3 hearts and burn everybody around you.
   trigger: fatal
   cooldown: 5m
   sound: entity.blaze.death 1 0.6
@@ -359,7 +348,7 @@ tide-clear-water:
   tier: 1
   type: conditional
   name: Clear Water
-  description: You see clearly while your head is under water.
+  description: You see clearly under water.
   conditions:
     underwater: true
   effects:
@@ -372,9 +361,7 @@ tide-breaker:
   tier: 1
   type: active
   name: Breaker
-  description: >-
-    A wave throws everybody around you far back. Keep sneaking, and water closes around them: they cannot get away
-    and drown for 5 seconds. It also puts you out if you burn.
+  description: Throw everybody back. Keep sneaking to hold and drown them for 5 seconds.
   cooldown: 45s
   sound: entity.player.splash.high_speed 1 0.8
   particle: SPLASH
@@ -417,7 +404,7 @@ tide-swift-current:
   tier: 2
   type: passive
   name: Swift Current
-  description: Water slows you down less.
+  description: You move faster in water.
   effects:
     - type: attribute
       attribute: water_movement_efficiency
@@ -429,7 +416,7 @@ tide-wet-stone:
   tier: 3
   type: passive
   name: Wet Stone
-  description: You mine faster while your head is under water.
+  description: You mine faster under water.
   effects:
     # Minecraft's base value is 0.2 of the normal speed, so this makes it 0.6.
     - type: attribute
@@ -442,7 +429,7 @@ tide-rainborn:
   tier: 3
   type: conditional
   name: Rainborn
-  description: In water and in the rain, you move %amount% faster and food heals you %amount-2% more.
+  description: In water and rain, you move %amount% faster and food heals %amount-2% more.
   conditions:
     wet: true
   effects:
@@ -471,7 +458,7 @@ tide-pressure-hide:
   tier: 4
   type: passive
   name: Pressure Hide
-  description: Blows and projectiles hurt %amount% less, and Drowned and guardians %amount-2% less on top of that.
+  description: Attacks hurt %amount% less, and those of Drowned and guardians even less.
   effects:
     - type: damage-reduction
       damage-types: [mob_attack, mob_attack_no_aggro, mob_projectile, player_attack, mace_smash, spear, arrow, trident]
@@ -485,7 +472,7 @@ tide-yielding-water:
   tier: 4
   type: passive
   name: Yielding Water
-  description: You give way like water. Blows and projectiles hurt %amount% less, also on land.
+  description: Attacks hurt %amount% less, also on land.
   effects:
     - type: damage-reduction
       damage-types: [mob_attack, mob_attack_no_aggro, mob_projectile, player_attack, mace_smash, spear, arrow, trident]
@@ -496,9 +483,7 @@ tide-king-of-the-sea:
   tier: 5
   type: conditional
   name: King of the Sea
-  description: >-
-    In water you move with the grace of a dolphin, nothing slows you down, your wounds close very fast and you deal
-    %amount-4% more damage.
+  description: In water, you swim like a dolphin, heal fast and deal %amount-4% more damage.
   replaces: [tide-riptide-stride]
   conditions:
     in-water: true
@@ -521,7 +506,7 @@ tide-monsoon:
   tier: 5
   type: conditional
   name: Monsoon
-  description: In water and in the rain, you move %amount% faster and food heals you %amount-2% more.
+  description: In water and rain, you move %amount% faster and food heals %amount-2% more.
   replaces: [tide-rainborn]
   conditions:
     wet: true
@@ -538,7 +523,7 @@ tide-sunken-quarry:
   tier: 5
   type: passive
   name: Sunken Quarry
-  description: Under water you mine as fast as on land.
+  description: You mine as fast under water as on land.
   replaces: [tide-wet-stone]
   effects:
     - type: attribute
@@ -553,7 +538,7 @@ echo-faint-tremor:
   tier: 0
   type: periodic
   name: Faint Tremor
-  description: Now and then you feel who is close to you, creature or player.
+  description: You feel who is close to you.
   interval: 20s
   effects:
     - type: sense
@@ -566,7 +551,7 @@ echo-sharp-ear:
   tier: 1
   type: periodic
   name: Sharp Ear
-  description: You feel creatures and players from further away.
+  description: You feel others from further away.
   replaces: [echo-faint-tremor]
   interval: 15s
   effects:
@@ -580,9 +565,7 @@ echo-shatter-note:
   tier: 1
   type: active
   name: Shatter Note
-  description: >-
-    You scream like a Warden. The boom kills every creature around you in one blow. Bosses and other players are badly
-    wounded, whatever armor they wear.
+  description: Creatures around you die. Players and bosses are badly wounded.
   cooldown: 40s
   sound: entity.warden.sonic_boom 1.5 1
   particle: SCULK_SOUL
@@ -605,7 +588,7 @@ echo-awareness-pulse:
   tier: 2
   type: periodic
   name: Awareness Pulse
-  description: A pulse that only you can see marks every creature and player around you.
+  description: A pulse marks everybody around you. Only you can see it.
   replaces: [echo-sharp-ear]
   interval: 12s
   effects:
@@ -619,7 +602,7 @@ echo-read-the-swing:
   tier: 2
   type: passive
   name: Read the Swing
-  description: You hear a blow before it lands. Blows and projectiles hurt %amount% less.
+  description: Attacks hurt %amount% less.
   effects:
     - type: damage-reduction
       damage-types: [mob_attack, mob_attack_no_aggro, mob_projectile, player_attack, mace_smash, spear, arrow, trident]
@@ -645,8 +628,7 @@ echo-resounding-blow:
   tier: 3
   type: triggered
   name: Resounding Blow
-  description: >-
-    Every 5 seconds your blow or arrow resounds: a boom goes through whoever it hits, whatever armor they wear.
+  description: Your hit is followed by a boom that no armor stops.
   trigger: hit
   cooldown: 5s
   sound: entity.warden.sonic_charge 0.4 1.8
@@ -678,7 +660,7 @@ echo-read-the-battle:
   tier: 4
   type: passive
   name: Read the Battle
-  description: Every fight has a rhythm. Blows and projectiles hurt %amount% less, and you strike %amount-2% faster.
+  description: Attacks hurt %amount% less, and you strike %amount-2% faster.
   replaces: [echo-read-the-swing]
   effects:
     - type: damage-reduction
@@ -694,7 +676,7 @@ echo-perfect-pitch:
   tier: 5
   type: periodic
   name: Perfect Pitch
-  description: Nothing around you moves unheard. Whatever you hear glows, even behind walls.
+  description: You see everybody through walls.
   replaces: [echo-resonance]
   interval: 6s
   effects:
@@ -710,9 +692,7 @@ echo-dead-silence:
   tier: 5
   type: periodic
   name: Dead Silence
-  description: >-
-    While you fight, you silence the world every 6 seconds: creatures close to you stand still for 4 seconds and players
-    for 2, as if time had stopped.
+  description: In a fight, creatures around you stand still for 4 seconds, players for 2.
   interval: 6s
   sound: block.sculk_shrieker.shriek 0.4 1.6
   effects:
@@ -733,9 +713,7 @@ echo-crescendo:
   tier: 5
   type: triggered
   name: Crescendo
-  description: >-
-    Every 4 seconds your blow or arrow resounds and grows louder: a boom goes through whoever it hits, and everybody
-    around you is hurt as well, whatever armor they wear.
+  description: Your hit booms through any armor and hurts everybody around you as well.
   replaces: [echo-resounding-blow]
   trigger: hit
   cooldown: 4s
@@ -761,9 +739,7 @@ echo-foresight:
   tier: 5
   type: triggered
   name: Foresight
-  description: >-
-    You hear a blow before it is struck. Every 9 seconds one of them misses you completely, and you are faster for a
-    moment. Not while somebody holds you.
+  description: One attack misses you completely, and you are faster for a moment.
   trigger: blow
   cooldown: 9s
   sound: block.sculk_sensor.clicking 1 1.8
@@ -778,7 +754,7 @@ echo-sixth-sense:
   tier: 5
   type: triggered
   name: Sixth Sense
-  description: You notice the moment a creature starts to hunt you, and where it is.
+  description: You notice when a creature hunts you.
   trigger: targeted
   cooldown: 10s
   sound: block.sculk_sensor.clicking 0.8 1.2
@@ -790,7 +766,7 @@ echo-sixth-sense-ores:
   tier: 5
   type: periodic
   name: 'Sixth Sense: Ores'
-  description: You feel every ore within 10 blocks. Only you see its outline, through every wall.
+  description: You see ores up to 10 blocks away.
   interval: 5s
   effects:
     - type: ores
@@ -833,9 +809,7 @@ end-far-step:
   tier: 1
   type: active
   name: Far Step
-  description: >-
-    You step through the air to where you look, up to 12 blocks away. Where you were, a purple wave tears 5 hearts out
-    of everybody.
+  description: Teleport up to 12 blocks ahead. Whoever was around you loses 5 hearts.
   cooldown: 15s
   sound: entity.enderman.teleport 1 1.2
   particle: PORTAL
@@ -869,7 +843,7 @@ end-rift-step:
   tier: 3
   type: triggered
   name: Rift Step
-  description: When an attack leaves you badly hurt, you slip through a rift to a safe spot in sight.
+  description: Badly hurt by an attack, you slip away to a safe spot.
   trigger: attacked
   below-health: 0.35
   cooldown: 2m
@@ -884,7 +858,7 @@ end-rift-stride:
   tier: 4
   type: triggered
   name: Rift Stride
-  description: Your rift reaches further and recovers sooner.
+  description: The rift reaches further and is ready sooner.
   replaces: [end-rift-step]
   trigger: attacked
   below-health: 0.35
@@ -900,7 +874,7 @@ end-riftborn:
   tier: 5
   type: triggered
   name: Riftborn
-  description: Your rift reaches even further. You leave it with Resistance, and your wounds close very fast.
+  description: The rift reaches even further. It protects you, and you heal very fast.
   replaces: [end-rift-stride]
   trigger: attacked
   below-health: 0.4
@@ -951,7 +925,7 @@ nether-scorched-hide:
   tier: 1
   type: passive
   name: Scorched Hide
-  description: Fire and hot blocks hurt %amount% less, and magma blocks even less than before.
+  description: Fire and hot blocks hurt %amount% less, and magma even less.
   effects:
     - type: damage-reduction
       damage-types: [hot_floor, in_fire, on_fire, campfire]
@@ -962,10 +936,7 @@ nether-purgatory:
   tier: 1
   type: active
   name: Purgatory
-  description: >-
-    For 5 seconds blue fire burns around you and goes where you go. Everybody in it burns, and the fire does not go
-    out. Arrows, fireballs and everything else that flies stops in the air. Creatures of the Nether hurt you 50% less,
-    and everybody else 25% less.
+  description: For 5 seconds, everybody around you burns and projectiles stop.
   cooldown: 35s
   sound: item.firecharge.use 1 0.6
   particle: SOUL_FIRE_FLAME
@@ -997,7 +968,7 @@ nether-blazing-marrow:
   tier: 2
   type: passive
   name: Blazing Marrow
-  description: Fire, lava and hot blocks hurt %amount% less. Unlike the Sun, you are never immune.
+  description: Fire and lava hurt %amount% less.
   replaces: [nether-scorched-hide]
   effects:
     - type: damage-reduction
@@ -1009,9 +980,7 @@ nether-withering-touch:
   tier: 2
   type: triggered
   name: Withering Touch
-  description: >-
-    Your blows and arrows wither whoever they hit, like those of a wither skeleton. For 3 seconds they lose health fast,
-    whatever armor they wear.
+  description: Your hits wither for 3 seconds, through any armor.
   trigger: hit
   cooldown: 8s
   sound: entity.wither_skeleton.hurt 0.5 0.7
@@ -1029,9 +998,7 @@ nether-wrath:
   tier: 3
   type: conditional
   name: Wrath
-  description: >-
-    The more they hurt you, the harder you hit. In a fight, below half of your health, you deal %amount% more damage,
-    and your blows and arrows heal you by %amount-2% of what they do.
+  description: In a fight below 50% health, you hit %amount% harder, and hits heal you.
   below-health: 0.5
   conditions:
     fighting: true
@@ -1046,7 +1013,7 @@ nether-old-grudge:
   tier: 3
   type: passive
   name: Old Grudge
-  description: Blows and projectiles hurt %amount% less, and creatures of the Nether %amount-2% less on top of that.
+  description: Attacks hurt %amount% less, and those of Nether creatures even less.
   effects:
     - type: damage-reduction
       damage-types: [mob_attack, mob_attack_no_aggro, mob_projectile, player_attack, mace_smash, spear, arrow, trident]
@@ -1060,7 +1027,7 @@ nether-ashen-mantle:
   tier: 4
   type: triggered
   name: Ashen Mantle
-  description: When an attack leaves you hurt, hot ash shields you, throws everybody around you back and burns them.
+  description: Hurt by an attack, you are shielded and burn everybody around you.
   trigger: attacked
   below-health: 0.5
   cooldown: 1m
@@ -1082,7 +1049,7 @@ nether-infernal-mantle:
   tier: 5
   type: triggered
   name: Infernal Mantle
-  description: The mantle comes back sooner, lasts longer and keeps fire away from you.
+  description: The mantle is ready sooner, lasts longer and keeps fire away.
   replaces: [nether-ashen-mantle]
   trigger: attacked
   below-health: 0.5
@@ -1109,9 +1076,7 @@ nether-black-wrath:
   tier: 5
   type: conditional
   name: Black Wrath
-  description: >-
-    Your wrath comes sooner and is worse. In a fight, below 60% of your health, you deal %amount% more damage, and your
-    blows and arrows heal you by %amount-2% of what they do.
+  description: In a fight below 60% health, you hit %amount% harder, and hits heal you.
   replaces: [nether-wrath]
   below-health: 0.6
   conditions:
@@ -1127,9 +1092,7 @@ nether-decay:
   tier: 5
   type: triggered
   name: Decay
-  description: >-
-    Every 5 seconds your blow or arrow lets whoever it hits wither, and everybody around you with them, whatever armor
-    they wear.
+  description: Your hit withers its target and everybody around you.
   replaces: [nether-withering-touch]
   trigger: hit
   cooldown: 5s
@@ -1155,9 +1118,7 @@ nether-sovereign:
   tier: 5
   type: passive
   name: Sovereign of Ash
-  description: >-
-    Blows and projectiles hurt %amount% less, and creatures of the Nether %amount-2% less on top of that. Fire, lava and
-    hot blocks hurt %amount-3% less.
+  description: Attacks hurt %amount% less, from the Nether even less. Fire hurts %amount-3% less.
   replaces: [nether-old-grudge, nether-blazing-marrow]
   effects:
     - type: damage-reduction
@@ -1175,10 +1136,7 @@ nether-underworld-king:
   tier: 5
   type: passive
   name: Underworld King
-  description: >-
-    Lava turns to magma under your feet, and magma cannot hurt you. You break netherrack, basalt and blackstone
-    %amount-3% faster. You deal %amount-4% more damage, and %amount-5% on top of that to creatures of the Nether. In the
-    Nether you have %amount-6% golden hearts that come back.
+  description: You walk on lava and hit %amount-4% harder. 3 golden hearts in the Nether.
   replaces: [nether-magma-walker]
   effects:
     # Three blocks wide in both directions. It turns back into lava a few seconds after the player has left.
@@ -1210,7 +1168,7 @@ wild-green-blood:
   tier: 0
   type: conditional
   name: Green Blood
-  description: In forests, plains and other green places, food heals you %amount% more.
+  description: In green places, food heals you %amount% more.
   conditions:
     biomes: &green ['#minecraft:is_forest', '#minecraft:is_taiga', '#minecraft:is_jungle', '#minecraft:is_savanna',
       plains, sunflower_plains, meadow, cherry_grove, swamp, mangrove_swamp, lush_caves]
@@ -1233,9 +1191,7 @@ wild-natures-wrath:
   tier: 1
   type: active
   name: Nature's Wrath
-  description: >-
-    You heal 5 hearts at once, and some more in the next seconds. Thorns shoot out of the ground and tie everybody
-    around you down for 6 seconds.
+  description: Heal 5 hearts. Thorns hold everybody around you for 6 seconds.
   cooldown: 40s
   sound: block.azalea_leaves.break 1 0.6
   particle: HAPPY_VILLAGER
@@ -1260,7 +1216,7 @@ wild-kinship:
   tier: 2
   type: periodic
   name: Kinship
-  description: Sneak to feel every creature and player around you.
+  description: Sneak to feel everybody around you.
   interval: 5s
   conditions:
     sneaking: true
@@ -1275,7 +1231,7 @@ wild-thorn-friend:
   tier: 3
   type: conditional
   name: Thorn Friend
-  description: In green places, thorns, stings and falls hurt %amount% less.
+  description: In green places, thorns and falls hurt %amount% less.
   conditions:
     biomes: *green
   effects:
@@ -1288,7 +1244,7 @@ wild-bramble-coat:
   tier: 3
   type: triggered
   name: Bramble Coat
-  description: Thorns grow on your skin. Whoever hits you is pricked by them.
+  description: Thorns hurt whoever hits you.
   trigger: attacked
   cooldown: 3s
   sound: enchant.thorns.hit 0.6 0.9
@@ -1305,7 +1261,7 @@ wild-bark-mend:
   tier: 4
   type: triggered
   name: Bark Mend
-  description: When you are badly hurt, your wounds close quickly for a moment.
+  description: Badly hurt, you heal quickly for a moment.
   trigger: damaged
   below-health: 0.4
   cooldown: 90s
@@ -1322,8 +1278,7 @@ wild-pack:
   tier: 4
   type: triggered
   name: Call of the Pack
-  description: >-
-    When somebody attacks you, two wolves come out of the undergrowth and fight for you for 12 seconds.
+  description: When you are attacked, two wolves fight for you for 12 seconds.
   trigger: attacked
   cooldown: 45s
   sound: entity.wolf_angry.growl 1 0.8
@@ -1341,7 +1296,7 @@ wild-heartwood:
   tier: 5
   type: triggered
   name: Heartwood
-  description: Your wounds close much faster and more often, and your skin hardens like bark.
+  description: Badly hurt, you heal much faster and take less damage.
   replaces: [wild-bark-mend]
   trigger: damaged
   below-health: 0.5
@@ -1363,7 +1318,7 @@ wild-lifeblood:
   tier: 5
   type: passive
   name: Lifeblood
-  description: You live on what you fight. Your blows and arrows heal you by %amount% of the damage they do.
+  description: Hits heal you by %amount% of their damage.
   effects:
     - type: life-steal
       amount: 0.2
@@ -1373,8 +1328,7 @@ wild-crown-of-thorns:
   tier: 5
   type: triggered
   name: Crown of Thorns
-  description: >-
-    The thorns on your skin are poisonous now. Whoever hits you is pricked by them and poisoned for 3 seconds.
+  description: Thorns hurt and poison attackers.
   replaces: [wild-bramble-coat]
   trigger: attacked
   cooldown: 3s
@@ -1394,8 +1348,7 @@ wild-alpha:
   tier: 5
   type: triggered
   name: Alpha
-  description: >-
-    When somebody attacks you, three strong wolves come out of the undergrowth and fight for you for 10 seconds.
+  description: When you are attacked, three strong wolves fight for you for 10 seconds.
   replaces: [wild-pack]
   trigger: attacked
   cooldown: 45s
@@ -1414,7 +1367,7 @@ wild-evergreen:
   tier: 5
   type: passive
   name: Evergreen
-  description: Food heals you %amount% more in every place, and you get hungry %amount-2% slower.
+  description: Food heals %amount% more. %amount-2% less hunger.
   replaces: [wild-green-blood, wild-forager]
   effects:
     - type: regeneration
@@ -1427,10 +1380,7 @@ wild-primordial-bloom:
   tier: 5
   type: periodic
   name: Primordial Bloom
-  description: >-
-    While you fight, and when somebody close to you is badly hurt, the ground blooms around you for 10 seconds. In a
-    fight, everybody else is slower in it and loses health. You heal, and so does everybody below 30% health who is not
-    against you, player or creature.
+  description: In a fight, the ground blooms. It heals you and hurts everybody else.
   interval: 20s
   sound: block.flowering_azalea.place 1 0.7
   particle: HAPPY_VILLAGER
@@ -1466,7 +1416,7 @@ stone-steady-hand:
   tier: 0
   type: passive
   name: Steady Hand
-  description: You break blocks %amount% faster.
+  description: You mine %amount% faster.
   effects:
     - type: attribute
       attribute: block_break_speed
@@ -1478,7 +1428,7 @@ stone-quarrier:
   tier: 1
   type: passive
   name: Quarrier
-  description: You break blocks %amount% faster and have %amount-2% more armor.
+  description: You mine %amount% faster and have more armor.
   replaces: [stone-steady-hand]
   effects:
     - type: attribute
@@ -1495,9 +1445,7 @@ stone-bulwark:
   tier: 1
   type: active
   name: Bulwark
-  description: >-
-    You strike the ground and throw everybody around you back. For 8 seconds you take only half the damage, every
-    creature that can fight goes for you instead of your friends, and whoever hits you loses 3 hearts.
+  description: For 8 seconds, take half the damage, draw creatures and hurt attackers.
   cooldown: 45s
   sound: item.mace.smash_ground_heavy 1 0.7
   particle: WAX_OFF
@@ -1523,7 +1471,7 @@ stone-deep-miner:
   tier: 2
   type: passive
   name: Deep Miner
-  description: You break blocks %amount% faster and have %amount-2% more armor.
+  description: You mine %amount% faster and have more armor.
   replaces: [stone-quarrier]
   effects:
     - type: attribute
@@ -1540,7 +1488,7 @@ stone-stone-skin:
   tier: 2
   type: passive
   name: Stone Skin
-  description: Blows and projectiles hurt %amount% less.
+  description: Attacks hurt %amount% less.
   effects:
     - type: damage-reduction
       damage-types: [mob_attack, mob_attack_no_aggro, mob_projectile, player_attack, mace_smash, spear, arrow, trident]
@@ -1551,7 +1499,7 @@ stone-bedrock-bones:
   tier: 3
   type: passive
   name: Bedrock Bones
-  description: Falls, falling blocks, dripstone and being buried hurt %amount% less, and you are harder to push.
+  description: Falls and falling rocks hurt %amount% less, and you are harder to push.
   effects:
     - type: damage-reduction
       damage-types: [fall, falling_block, falling_anvil, falling_stalactite, stalagmite, in_wall]
@@ -1566,9 +1514,7 @@ stone-aftershock:
   tier: 3
   type: triggered
   name: Aftershock
-  description: >-
-    Every 8 seconds your blow lets the ground quake. Everybody around you is hurt, and creatures are slower for 2
-    seconds.
+  description: Your hit shakes the ground and hurts everybody around you.
   trigger: hit
   cooldown: 8s
   sound: item.mace.smash_ground 0.8 0.7
@@ -1590,9 +1536,7 @@ stone-mountain-stance:
   tier: 4
   type: passive
   name: Mountain Stance
-  description: >-
-    You break blocks %amount% faster and have %amount-2% more armor. Blows and projectiles hurt %amount-4% less, and
-    they hardly push you.
+  description: Attacks hurt %amount-4% less and hardly push you. More armor, %amount% faster mining.
   replaces: [stone-deep-miner, stone-stone-skin]
   effects:
     - type: attribute
@@ -1616,8 +1560,7 @@ stone-earthen-grip:
   tier: 4
   type: triggered
   name: Earthen Grip
-  description: >-
-    Whoever hits you sinks into rock with their feet. They cannot get away for 2 seconds, but they can still fight.
+  description: Whoever hits you is stuck in rock for 2 seconds.
   trigger: attacked
   cooldown: 14s
   sound: block.deepslate.place 1 0.6
@@ -1635,10 +1578,7 @@ stone-living-mountain:
   tier: 5
   type: passive
   name: Living Mountain
-  description: >-
-    You break blocks %amount% faster and have %amount-2% more armor and %amount-3% armor toughness. Blows and
-    projectiles hurt %amount-5% less, nothing can push you, and nobody holds you for as long: ice,
-    thorns and water let go %amount-6% sooner.
+  description: Attacks hurt %amount-5% less and never push you. More armor, %amount% faster mining.
   replaces: [stone-mountain-stance]
   effects:
     - type: attribute
@@ -1668,9 +1608,7 @@ stone-worldshaker:
   tier: 5
   type: periodic
   name: Worldshaker
-  description: >-
-    While you fight, the ground quakes every 5 seconds. Everybody around you is hurt, and creatures are slower for 3
-    seconds.
+  description: In a fight, the ground quakes and hurts everybody around you.
   replaces: [stone-aftershock]
   interval: 5s
   sound: item.mace.smash_ground_heavy 0.8 0.6
@@ -1692,9 +1630,7 @@ stone-grasp-of-the-deep:
   tier: 5
   type: triggered
   name: Grasp of the Deep
-  description: >-
-    The ground does not let go of whoever hits you. Creatures cannot get away for 4 seconds and players for 2, but they
-    can still fight.
+  description: Whoever hits you is stuck for 4 seconds, and players for 2.
   replaces: [stone-earthen-grip]
   trigger: attacked
   cooldown: 10s
@@ -1729,9 +1665,7 @@ stone-unbroken:
   tier: 5
   type: triggered
   name: Unbroken
-  description: >-
-    A blow that would kill you does not. You are left with 5 hearts, take much less damage for 5 seconds and throw
-    everybody around you back.
+  description: You survive a deadly blow with 5 hearts and throw everybody back.
   trigger: fatal
   cooldown: 3m
   sound: item.shield.break 1 0.6
@@ -1784,9 +1718,7 @@ storm-thunder-leap:
   tier: 1
   type: active
   name: Thunder Leap
-  description: >-
-    Lightning strikes everybody around you, and the wind throws you to where you look. A moment later it strikes again,
-    wherever you are then. No armor helps against it. You land softly.
+  description: Lightning strikes around you, you leap ahead, and it strikes again.
   cooldown: 15s
   sound: entity.breeze.jump 1 1
   particle: ELECTRIC_SPARK
@@ -1818,9 +1750,7 @@ storm-static-charge:
   tier: 1
   type: triggered
   name: Static Charge
-  description: >-
-    Every blow and arrow that hits charges you. The third one lets go of it, and lightning strikes whoever it hits,
-    whatever armor they wear.
+  description: Every third hit is lightning that no armor stops.
   trigger: hit
   every: 3
   cooldown: 1s
@@ -1838,7 +1768,7 @@ storm-gale-stride:
   tier: 2
   type: passive
   name: Gale Stride
-  description: You move %amount% faster, strike %amount-3% faster and can fall a little further without getting hurt.
+  description: You move %amount% faster and strike %amount-3% faster.
   replaces: [storm-tailwind]
   effects:
     - type: attribute
@@ -1859,8 +1789,7 @@ storm-feather-fall:
   tier: 3
   type: passive
   name: Carried by Wind
-  description: >-
-    Falls hurt %amount% less, and the wind turns blows and projectiles aside, so that they hurt %amount-2% less.
+  description: Falls hurt %amount% less, and attacks %amount-2% less.
   effects:
     - type: damage-reduction
       damage-types: [fall]
@@ -1874,9 +1803,7 @@ storm-chain-lightning:
   tier: 3
   type: triggered
   name: Chain Lightning
-  description: >-
-    Every third blow or arrow that hits lets lightning strike whoever it hits. From there it jumps to everybody around
-    you.
+  description: Every third hit is lightning that jumps to everybody around you.
   replaces: [storm-static-charge]
   trigger: hit
   every: 3
@@ -1899,9 +1826,7 @@ storm-slipstream:
   tier: 4
   type: triggered
   name: Slipstream
-  description: >-
-    Starting to sprint throws you forward and gives you a burst of speed. In a fight, lightning strikes whoever you rush
-    past.
+  description: Sprint to dash ahead. In a fight, lightning strikes whoever you pass.
   trigger: sprint
   cooldown: 20s
   sound: entity.breeze.jump 0.7 1.2
@@ -1928,9 +1853,7 @@ storm-thunderhead:
   tier: 5
   type: triggered
   name: Thunderhead
-  description: >-
-    Starting to sprint shoots you far ahead like lightning, and you are much faster for 5 seconds. In a fight, lightning
-    strikes whoever you rush past.
+  description: Sprint to dash far ahead. In a fight, lightning strikes whoever you pass.
   replaces: [storm-slipstream]
   trigger: sprint
   cooldown: 15s
@@ -1958,8 +1881,7 @@ storm-tempest:
   tier: 5
   type: triggered
   name: Tempest
-  description: >-
-    Already every second blow or arrow that hits lets lightning strike whoever it hits, and everybody around you.
+  description: Every second hit is lightning that jumps to everybody around you.
   replaces: [storm-chain-lightning]
   trigger: hit
   every: 2
@@ -1982,7 +1904,7 @@ storm-storm-king:
   tier: 5
   type: triggered
   name: Storm King
-  description: Whoever hits you is struck by lightning, wherever they are, and so is everybody around you.
+  description: Lightning strikes whoever hits you and everybody around you.
   trigger: attacked
   cooldown: 10s
   effects:
@@ -2000,9 +1922,7 @@ storm-eye-of-the-storm:
   tier: 5
   type: passive
   name: Eye of the Storm
-  description: >-
-    You move %amount% faster and strike %amount-5% faster. Falls hurt %amount-3% less, lightning %amount-4% less, and
-    blows and projectiles %amount-6% less.
+  description: Move %amount% and strike %amount-5% faster. Attacks hurt %amount-6% less, falls %amount-3%.
   replaces: [storm-gale-stride, storm-feather-fall]
   effects:
     - type: attribute
@@ -2059,7 +1979,7 @@ frost-frost-nova:
   tier: 1
   type: active
   name: Frost Nova
-  description: Everybody around you, creature or player, is frozen in a block of ice and cannot move for 5 seconds.
+  description: Freeze everybody around you in ice for 5 seconds.
   cooldown: 35s
   sound: block.glass.break 1 0.7
   particle: SNOWFLAKE
@@ -2092,7 +2012,7 @@ frost-rime-guard:
   tier: 3
   type: triggered
   name: Rime Guard
-  description: When you are hit, frost slows everybody around you for 4 seconds.
+  description: When you are hit, everybody around you slows down for 4 seconds.
   trigger: attacked
   cooldown: 20s
   sound: block.powder_snow.break 1 0.7
@@ -2109,7 +2029,7 @@ frost-glacial-ward:
   tier: 4
   type: triggered
   name: Glacial Ward
-  description: Whoever hits you is frozen in a block of ice for 2 seconds. Everybody around you gets slower.
+  description: Whoever hits you is frozen for 2 seconds. Others around you slow down.
   replaces: [frost-rime-guard]
   trigger: attacked
   cooldown: 14s
@@ -2132,9 +2052,7 @@ frost-heart-of-winter:
   tier: 5
   type: triggered
   name: Heart of Winter
-  description: >-
-    Whoever hits you, player or creature, is frozen in a block of ice for 3 seconds. Everybody around you gets
-    slower and hits less hard, and you take 20% less damage for 3 seconds.
+  description: Whoever hits you is frozen for 3 seconds. Others get slow and weak.
   replaces: [frost-glacial-ward]
   trigger: attacked
   cooldown: 8s
@@ -2162,9 +2080,7 @@ frost-absolute-winter:
   tier: 5
   type: periodic
   name: Absolute Winter
-  description: >-
-    While you fight, cold surrounds you. Creatures close to you freeze and quickly die of it, and players slowly lose
-    health. In snowy places and on snow or ice, it heals you, also without a fight.
+  description: In a fight, the cold hurts everybody around you. Snow and ice heal you.
   interval: 2s
   effects:
     - type: aura
@@ -2205,7 +2121,7 @@ void-dim-eyes:
   tier: 0
   type: passive
   name: Dim Eyes
-  description: Darkness and Blindness wear off %amount% sooner.
+  description: Darkness and Blindness end %amount% sooner.
   effects:
     - type: potion-resistance
       potions: [darkness, blindness]
@@ -2216,7 +2132,7 @@ void-underdark:
   tier: 1
   type: conditional
   name: Underdark
-  description: Deep underground, blows and projectiles hurt %amount% less.
+  description: Deep underground, attacks hurt %amount% less.
   conditions:
     below-y: 40
   effects:
@@ -2229,9 +2145,7 @@ void-abyssal-domain:
   tier: 1
   type: active
   name: Abyssal Domain
-  description: >-
-    For 10 seconds the place where you stand belongs to the void. Everybody in it, creature or player, is blind in
-    the dark, slow, and loses health every second. You take 15% less damage in there.
+  description: For 10 seconds, it is dark around you. Others are slow and lose health.
   cooldown: 1m
   sound: entity.warden.emerge 0.8 0.7
   particle: SQUID_INK
@@ -2259,7 +2173,7 @@ void-hushed-step:
   tier: 2
   type: conditional
   name: Hushed Step
-  description: Out of combat you sneak faster, and creatures notice you from %amount-2% less far away.
+  description: Out of a fight, you sneak faster and are harder to notice.
   conditions:
     sneaking: true
     out-of-combat: 10s
@@ -2286,9 +2200,7 @@ void-shadow-veil:
   tier: 4
   type: triggered
   name: Shadow Veil
-  description: >-
-    When an attack leaves you badly hurt, you vanish for a moment: creatures lose sight of you, and players only see
-    your armor.
+  description: Badly hurt by an attack, you vanish for a moment.
   trigger: attacked
   below-health: 0.35
   cooldown: 90s
@@ -2313,7 +2225,7 @@ void-lightless-veil:
   tier: 5
   type: triggered
   name: Lightless Veil
-  description: The veil reaches further, lasts longer and comes back sooner.
+  description: You vanish for longer, and are ready to do it again sooner.
   replaces: [void-shadow-veil]
   trigger: attacked
   below-health: 0.4
@@ -2338,7 +2250,7 @@ void-one-with-the-dark:
   tier: 5
   type: passive
   name: One with the Dark
-  description: Creatures notice you from %amount% less far away. Darkness and Blindness wear off %amount-2% sooner.
+  description: Creatures notice you %amount% less far away. Darkness ends %amount-2% sooner.
   replaces: [void-unseen, void-dim-eyes]
   effects:
     - type: stealth
@@ -2352,7 +2264,7 @@ void-night-eyes:
   tier: 5
   type: conditional
   name: Night Eyes
-  description: You see clearly where there is almost no light.
+  description: You see clearly in the dark.
   conditions:
     max-light: 4
   effects:
@@ -2365,7 +2277,7 @@ void-void-walker:
   tier: 5
   type: triggered
   name: Void Walker
-  description: The void does not kill you. If you fall out of the world, it carries you back to where you last stood.
+  description: The void does not kill you, but carries you back to safe ground.
   trigger: void
   # Only so that it cannot happen twice at the same moment.
   cooldown: 1s
