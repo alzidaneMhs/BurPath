@@ -202,6 +202,55 @@ public final class Actions {
         }
     }
 
+    /**
+     * Moves the player behind whoever has set off the ability, with a view of their back. Like {@link Blink}, it
+     * only goes to safe places that can be seen from here.
+     *
+     * @param distance how far behind them
+     * @param reach    how far away they can be
+     */
+    public record StepBehind(double distance, double reach) implements Action {
+
+        /** How far to the side it goes if there is no room right behind them, in degrees. */
+        private static final int[] SIDES = {0, 30, -30, 60, -60, 90, -90};
+        private static final double PLAYER_WIDTH = 0.6;
+
+        @Override
+        public boolean run(Context context) {
+            Player player = context.player();
+            Location start = player.getLocation();
+            if (!(context.cause() instanceof LivingEntity target) || target.isDead() || !target.isValid()
+                    || !target.getWorld().equals(start.getWorld())
+                    || target.getLocation().distanceSquared(start) > reach * reach
+                    || player.isInsideVehicle() || player.isGliding() || context.powers().holds().isHeld(player)
+                    || !context.regions().canTeleport(player, start)) {
+                return false;
+            }
+            Location view = target.getLocation();
+            view.setPitch(0);
+            // Large creatures need more room.
+            Vector back = view.getDirection()
+                    .multiply(-distance - Math.max(0, (target.getWidth() - PLAYER_WIDTH) / 2));
+            for (int side : SIDES) {
+                Location goal = Blink.near(context, start,
+                        view.clone().add(back.clone().rotateAroundY(Math.toRadians(side))));
+                if (goal != null && player.teleport(
+                        goal.setDirection(target.getLocation().toVector().subtract(goal.toVector()).setY(0)),
+                        TeleportCause.ENDER_PEARL)) {
+                    player.setFallDistance(0);
+                    // The blow has thrown the player, but they are somewhere else now.
+                    player.setVelocity(new Vector());
+                    if (context.powers().isEnemy(player, target, Creatures.ALL, Powers.Rivals.ALL)) {
+                        // What comes next can be for them, and does not happen without the step.
+                        context.reached().add(target);
+                    }
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
+
     /** Runs another action, but only in the right situation. */
     public record When(List<Condition> conditions, Action action) implements Action {
         @Override

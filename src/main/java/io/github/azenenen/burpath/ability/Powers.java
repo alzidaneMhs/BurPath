@@ -20,6 +20,7 @@ import org.bukkit.entity.Boss;
 import org.bukkit.entity.ElderGuardian;
 import org.bukkit.entity.Enderman;
 import org.bukkit.entity.Enemy;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.PigZombie;
@@ -32,9 +33,13 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
+import org.bukkit.util.Vector;
 
 /** What abilities can do to the world around a player, who they may do it to, and everything that takes a while. */
 public final class Powers {
+
+    /** The cosine of the angle from which on somebody is out of sight. This is a bit wider than a right angle. */
+    private static final double BEHIND = -0.25;
 
     /** Which players an ability reaches, apart from the friends of whoever uses it. */
     public enum Rivals {
@@ -222,6 +227,14 @@ public final class Powers {
     /** Too strong to be held or to die from a single blow. */
     static boolean isBoss(LivingEntity target) {
         return target instanceof Boss || target instanceof Warden || target instanceof ElderGuardian;
+    }
+
+    /** Whether somebody stands where the other one, who may look up or down, cannot see them. */
+    public static boolean isBehind(Entity one, LivingEntity other) {
+        Location view = other.getLocation();
+        view.setPitch(0);
+        Vector way = one.getLocation().toVector().subtract(view.toVector()).setY(0);
+        return way.lengthSquared() > 0.01 && way.normalize().dot(view.getDirection()) < BEHIND;
     }
 
     /** What is left of what an ability wants to reach after config.yml has had its say. */

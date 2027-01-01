@@ -208,9 +208,9 @@ class ActiveAbilityTest extends PluginTestBase {
         ticks(20);
         assertEquals(dry, attribute(player, Attribute.MOVEMENT_SPEED));
         give(player, "tide", 4);
-        assertEquals(9 * 0.95, hurt(player, DamageType.MOB_ATTACK, spawn(Zombie.class, 2), 10), 1e-9);
+        assertEquals(8.5 * 0.9, hurt(player, DamageType.MOB_ATTACK, spawn(Zombie.class, 2), 10), 1e-9);
         player.setHealth(20);
-        assertEquals(9 * 0.95 * 0.75, hurt(player, DamageType.MOB_ATTACK, spawn(Drowned.class, 2), 10), 1e-9);
+        assertEquals(8.5 * 0.9 * 0.75, hurt(player, DamageType.MOB_ATTACK, spawn(Drowned.class, 2), 10), 1e-9);
     }
 
     // The final Tier

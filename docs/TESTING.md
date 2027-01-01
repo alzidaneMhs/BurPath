@@ -5,7 +5,7 @@ active abilities in part 4.
 
 ## What has been tested so far
 
-384 automated tests run the plugin with its real files and a real database on a simulated server (MockBukkit). **On a
+393 automated tests run the plugin with its real files and a real database on a simulated server (MockBukkit). **On a
 real server, only earlier builds have been started.** One of them loaded on 1.21.11 and showed the selection and the
 introduction, and the owner has tried abilities of an earlier build. The abilities of this build, with their ice, thorns,
 water, zones and dashes, have never run on a real server, and neither have the effects of `visuals.yml`. The simulation
@@ -46,7 +46,7 @@ outlines of ores, blocks and particles of effects, and the tags for biomes and d
 
 1. Copy `build/libs/BurPath-1.0.0.jar` into `plugins/` and start the server. If an earlier build is there, stop the
    server first and copy the folder `plugins/BurPath/` somewhere else.
-2. The log must contain `10 Paths and 125 abilities are ready.` and no warnings or errors from BurPath. After an earlier
+2. The log must contain `10 Paths and 138 abilities are ready.` and no warnings or errors from BurPath. After an earlier
    build it also says for each file you never changed that it `is now the one of this version`, and
    `data/burpath.db.v1.bak` exists.
 3. Make yourself an operator: `op <name>` in the console.
@@ -129,7 +129,7 @@ second press shows the remaining time, the items in your hands do not swap, and 
       second they are in a cage of water and drown for 5 seconds. The water leaves nothing wet and no block behind.
 - [ ] Echo, Shatter Note: the wave of the Warden goes to every creature around you, and one blow kills it.
 - [ ] End, Far Step: you go where you look, up to 12 blocks. Never into walls or through them, over a drop or into lava. A
-      purple wave hurts whoever was next to you before. After 15 seconds it works again.
+      purple wave hurts whoever was next to you before. After 8 seconds it works again.
 - [ ] Nether, Purgatory: blue fire on the ground goes with you for 5 seconds. Let a skeleton and a blaze or ghast shoot at
       you: everything stops in the air. Afterwards arrows fall down, and no fire is left on the ground.
 - [ ] Wild, Nature's Wrath: 5 hearts at once, more in the next seconds. Thorns grow out of the ground around every monster,
@@ -188,6 +188,8 @@ second press shows the remaining time, the items in your hands do not swap, and 
 - [ ] Tier 3: in the rain you are faster than in dry weather. Under a roof you are not.
 - [ ] Tier 2: the air does not run out. Tier 5: you swim very fast and mine as fast as on land.
 - [ ] Tier 5: in water your health comes back very fast. On land it does not.
+- [ ] Tier 2: hit something on land. About every 5 seconds water splashes up, and it is slower for 3 seconds. Tier 5: every 3
+      seconds, also everybody around you.
 
 **Echo**
 
@@ -206,10 +208,15 @@ second press shows the remaining time, the items in your hands do not swap, and 
 
 **End**
 
+- [ ] Tier 1: let a zombie hit you. You are 2 blocks behind it and look at its back. The next time after 3 seconds. Then a
+      skeleton from about 10 blocks away, a second player, and an attacker with their back to a wall.
+- [ ] The same while you sneak: you stay. On a tower and next to lava you never land where it hurts.
+- [ ] Tier 1: hit something from behind. There are purple sparks, and it hurts much more than from the front.
+- [ ] Tier 3: a second player who hits you sees nothing for a moment.
 - [ ] Ender pearls hurt less with each Tier, and from Tier 1 the cooldown is shorter.
 - [ ] Tier 3: let a zombie hit you below 35% of your health. You are teleported to a safe place that you could see:
       never into a wall, over a drop, into lava or through a closed door. Try it in a small room, on a tower and in a
-      cave. It works again only after 2 minutes.
+      cave. It works again only after a minute. You do not land next to the zombie again.
 - [ ] Tier 5: the same, and your health comes back quickly afterwards.
 
 **Nether**
@@ -222,8 +229,8 @@ second press shows the remaining time, the items in your hands do not swap, and 
 - [ ] Tier 4: when a hit leaves you below half of your health, everybody around is pushed **away** and burns.
 - [ ] Tier 5: walk and sprint over a lake of lava. It turns to magma before you, 3 blocks wide, does not hurt, and is lava
       again a few seconds after you have left. Stand still in the middle for a minute: you do not fall in.
-- [ ] Tier 5: in the Nether you have 3 golden hearts. Lose some: they are back after about half a minute. Leave the Nether:
-      they are gone.
+- [ ] Tier 5: you have 3 golden hearts in every world. Lose some: they are back after about half a minute, not sooner, even if
+      somebody keeps hitting you.
 - [ ] Tier 5: netherrack breaks faster than for a player of another Path.
 
 **Wild**
@@ -274,6 +281,7 @@ second press shows the remaining time, the items in your hands do not swap, and 
 
 - [ ] Tier 0: Darkness near a Warden or shrieker ends sooner.
 - [ ] Tier 3: zombies notice you later than another player at the same distance.
+- [ ] Tier 2: hit a second player. Their screen gets dark for 4 seconds. The next time after 6 seconds.
 - [ ] Tier 4: when a hit leaves you badly hurt, monsters stop hunting you for a few seconds. Other
       players only see your armor.
 - [ ] Tier 5: jump into the void in the End. You are back where you last stood, without losing hearts. Try it from a bridge

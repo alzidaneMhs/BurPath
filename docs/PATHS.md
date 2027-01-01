@@ -49,23 +49,26 @@ Light, warmth and fire. ID: `sun`
 
 Oceans, currents and deep water. ID: `tide`
 
-**Strongest:** In water, more with every Tier. Fight in water, where nobody keeps up. On land, throw them back.
+**Strongest:** In water, more with every Tier. Fight in water, where nobody keeps up. On land, every hit crashes like a wave.
 
 | Tier | Title | Ability | What it does | Works |
 |---|---|---|---|---|
 | 0 | Path of the Tide | Held Breath | Your air lasts longer under water. | always |
 | 1 | Tidewader | Deep Breath | Your air lasts much longer under water. Replaces Held Breath. | always |
 |  |  | Clear Water | You see clearly while your head is under water. | while the condition holds |
-|  |  | Breaker | A wave throws everybody around you far back. Keep sneaking, and water closes around them: they cannot get away and drown for 5 seconds. It also puts you out if you burn. | **sneak + F**, then 45s cooldown |
+|  |  | Breaker | A wave throws everybody around you far back. Keep sneaking, and water closes around them: they cannot get away and drown for 5 seconds. It also puts you out if you burn. | **sneak + F**, then 20s cooldown |
 | 2 | Brineborn | Gills | You breathe under water. | always |
+|  |  | Crashing Wave | Your blow or arrow crashes like a wave: 1 more heart for players and 3 for creatures, whatever armor they wear, and they are slower for 3 seconds. | when it happens, then 5s cooldown |
 |  |  | Swift Current | Water slows you down less. | always |
 | 3 | Warden of the Reef | Wet Stone | You mine faster while your head is under water. | always |
 |  |  | Rainborn | In water and in the rain, you move 10% faster and food heals you 30% more. | while the condition holds |
 | 4 | Deepwater Beyonder | Riptide Stride | Water hardly slows you down. Replaces Swift Current. | always |
-|  |  | Pressure Hide | Blows and projectiles hurt 5% less, and Drowned and guardians 25% less on top of that. | always |
-|  |  | Yielding Water | You give way like water. Blows and projectiles hurt 10% less, also on land. | always |
+|  |  | Pressure Hide | Blows and projectiles hurt 10% less, and Drowned and guardians 25% less on top of that. | always |
+|  |  | Yielding Water | You give way like water. Blows and projectiles hurt 15% less, also on land. | always |
 | 5 | Tidal Beyonder | King of the Sea | In water you move with the grace of a dolphin, nothing slows you down, your wounds close very fast and you deal 10% more damage. Replaces Riptide Stride. | while the condition holds |
+|  |  | Breaking Surge | The wave comes sooner and hurts whoever you hit more, and everybody around you is hurt and slower as well. Replaces Crashing Wave. | when it happens, then 3s cooldown |
 |  |  | Monsoon | In water and in the rain, you move 20% faster and food heals you 60% more. Replaces Rainborn. | while the condition holds |
+|  |  | High Tide | Blows and projectiles hurt 25% less, also on land. Your blows and arrows heal you by 15% of what they do. Replaces Yielding Water. | always |
 |  |  | Sunken Quarry | Under water you mine as fast as on land. Replaces Wet Stone. | always |
 
 | Quest for Tier | What to do |
@@ -112,17 +115,23 @@ Sound, vibration and awareness. ID: `echo`
 
 Pearls, rifts and folded space. ID: `end`
 
-**Strongest:** Getting away, at every Tier. Do not fight for long. Be somewhere else before they hit you.
+**Strongest:** Mid to late game, and getting away. Let them hit you, step behind them, and strike where they do not look.
 
 | Tier | Title | Ability | What it does | Works |
 |---|---|---|---|---|
 | 0 | Path of the End | Soft Landing | Ender pearls hurt 40% less. | always |
 | 1 | Pearlhand | Quick Hand | Ender pearls hurt 60% less and are ready 20% sooner. Replaces Soft Landing. | always |
-|  |  | Far Step | You step through the air to where you look, up to 12 blocks away. Where you were, a purple wave tears 5 hearts out of everybody. | **sneak + F**, then 15s cooldown |
+|  |  | Far Step | You step through the air to where you look, up to 12 blocks away. Where you were, a purple wave tears 5 hearts out of everybody. | **sneak + F**, then 8s cooldown |
+|  |  | Backstep | When somebody within 12 blocks hits you, you step 2 blocks behind them and look at their back. Not while you sneak, glide, ride or are held, and not if there is no safe place. | when it happens, then 3s cooldown |
+|  |  | Blind Spot | Your blow or arrow from behind tears out 2.5 more hearts from players and 4 from creatures, whatever armor they wear. | when it happens, then 3s cooldown |
 | 2 | Chorus-Touched | Pearl Mastery | Ender pearls hurt 80% less and are ready 40% sooner. Replaces Quick Hand. | always |
-| 3 | Rift Stepper | Rift Step | When an attack leaves you badly hurt, you slip through a rift to a safe spot in sight. | when it happens, then 2m cooldown |
-| 4 | Riftbound Beyonder | Rift Stride | Your rift reaches further and recovers sooner. Replaces Rift Step. | when it happens, then 80s cooldown |
-| 5 | Ender Beyonder | Riftborn | Your rift reaches even further. You leave it with Resistance, and your wounds close very fast. Replaces Rift Stride. | when it happens, then 1m cooldown |
+|  |  | Half Here | A part of you is always elsewhere. Blows and projectiles hurt 15% less. | always |
+| 3 | Rift Stepper | Phantom Step | You step behind whoever hits you, and they cannot see for 1.5 seconds. Replaces Backstep. | when it happens, then 3s cooldown |
+|  |  | Rift Step | When an attack leaves you badly hurt, you slip through a rift to a safe spot in sight. | when it happens, then 1m cooldown |
+| 4 | Riftbound Beyonder | Rift Stride | Your rift reaches further and recovers sooner. Replaces Rift Step. | when it happens, then 45s cooldown |
+|  |  | Elsewhere | Most of you is somewhere else. Blows and projectiles hurt 18% less. Replaces Half Here. | always |
+| 5 | Ender Beyonder | Riftborn | Your rift reaches even further. You leave it with Resistance, and your wounds close very fast. Replaces Rift Stride. | when it happens, then 30s cooldown |
+|  |  | Unseen Blade | Your blow or arrow from behind tears out 2.5 more hearts from players and 7 from creatures, more often than before. It also slows them for 2 seconds and heals you by half a heart. Replaces Blind Spot. | when it happens, then 2s cooldown |
 |  |  | Pearl Ascendant | Ender pearls hurt 100% less and are ready 60% sooner. Replaces Pearl Mastery. | always |
 
 | Quest for Tier | What to do |
@@ -143,7 +152,7 @@ Ash, magma and hostile dimensions. ID: `nether`
 |---|---|---|---|---|
 | 0 | Path of the Nether | Magma Walker | Magma blocks hurt 50% less. | always |
 | 1 | Ashfoot | Scorched Hide | Fire and hot blocks hurt 30% less, and magma blocks even less than before. | always |
-|  |  | Purgatory | For 5 seconds blue fire burns around you and goes where you go. Everybody in it burns, and the fire does not go out. Arrows, fireballs and everything else that flies stops in the air. Creatures of the Nether hurt you 50% less, and everybody else 25% less. | **sneak + F**, then 35s cooldown |
+|  |  | Purgatory | For 5 seconds blue fire burns around you and goes where you go. Everybody in it burns, and the fire does not go out. Arrows, fireballs and everything else that flies stops in the air. Creatures of the Nether hurt you 50% less, and everybody else 35% less. | **sneak + F**, then 25s cooldown |
 | 2 | Cinderblood | Blazing Marrow | Fire, lava and hot blocks hurt 60% less. Unlike the Sun, you are never immune. Replaces Scorched Hide. | always |
 |  |  | Withering Touch | Your blows and arrows wither whoever they hit, like those of a wither skeleton. For 3 seconds they lose health fast, whatever armor they wear. | when it happens, then 8s cooldown |
 | 3 | Basalt Reaver | Wrath | The more they hurt you, the harder you hit. In a fight, below half of your health, you deal 15% more damage, and your blows and arrows heal you by 10% of what they do. | while the condition holds |
@@ -152,8 +161,8 @@ Ash, magma and hostile dimensions. ID: `nether`
 | 5 | Nether Beyonder | Infernal Mantle | The mantle comes back sooner, lasts longer and keeps fire away from you. Replaces Ashen Mantle. | when it happens, then 45s cooldown |
 |  |  | Black Wrath | Your wrath comes sooner and is worse. In a fight, below 60% of your health, you deal 20% more damage, and your blows and arrows heal you by 15% of what they do. Replaces Wrath. | while the condition holds |
 |  |  | Decay | Every 5 seconds your blow or arrow lets whoever it hits wither, and everybody around you with them, whatever armor they wear. Replaces Withering Touch. | when it happens, then 5s cooldown |
-|  |  | Sovereign of Ash | Blows and projectiles hurt 10% less, and creatures of the Nether 25% less on top of that. Fire, lava and hot blocks hurt 75% less. Replaces Old Grudge and Blazing Marrow. | always |
-|  |  | Underworld King | Lava turns to magma under your feet, and magma cannot hurt you. You break netherrack, basalt and blackstone 50% faster. You deal 10% more damage, and 15% on top of that to creatures of the Nether. In the Nether you have 3 golden hearts that come back. Replaces Magma Walker. | always |
+|  |  | Sovereign of Ash | Blows and projectiles hurt 15% less, and creatures of the Nether 25% less on top of that. Fire, lava and hot blocks hurt 75% less. Replaces Old Grudge and Blazing Marrow. | always |
+|  |  | Underworld King | Lava turns to magma under your feet, and magma cannot hurt you. You break netherrack, basalt and blackstone 50% faster. You deal 10% more damage, and 15% on top of that to creatures of the Nether. You have 3 golden hearts, which come back 30 seconds after you have lost some of them. Replaces Magma Walker. | always |
 
 | Quest for Tier | What to do |
 |---|---|
@@ -284,17 +293,21 @@ Ice, snow and controlled movement. ID: `frost`
 
 Darkness, silence and dangerous places. ID: `void`
 
-**Strongest:** Early game and hiding. Pull them into the dark, strike, and vanish before they find you.
+**Strongest:** Mid game and hiding. Pull them into the dark, strike, and vanish before they find you.
 
 | Tier | Title | Ability | What it does | Works |
 |---|---|---|---|---|
 | 0 | Path of the Void | Dim Eyes | Darkness and Blindness wear off 50% sooner. | always |
 | 1 | Duskling | Underdark | Deep underground, blows and projectiles hurt 10% less. | while the condition holds |
-|  |  | Abyssal Domain | For 10 seconds the place where you stand belongs to the void. Everybody in it, creature or player, is blind in the dark, slow, and loses health every second. You take 15% less damage in there. | **sneak + F**, then 1m cooldown |
-| 2 | Stalker in the Gloom | Hushed Step | Out of combat you sneak faster, and creatures notice you from 30% less far away. | while the condition holds |
+|  |  | Abyssal Domain | For 10 seconds the place where you stand belongs to the void. Everybody in it, creature or player, is blind in the dark, slow, and loses health every second. You take 15% less damage in there. | **sneak + F**, then 40s cooldown |
+| 2 | Stalker in the Gloom | Dread | Your blow or arrow darkens the eyes of whoever it hits for 4 seconds and hurts them a little more, whatever armor they wear. | when it happens, then 6s cooldown |
+|  |  | Hushed Step | Out of combat you sneak faster, and creatures notice you from 30% less far away. | while the condition holds |
 | 3 | Umbral Adept | Unseen | Creatures notice you from 25% less far away. | always |
-| 4 | Lightless Beyonder | Shadow Veil | When an attack leaves you badly hurt, you vanish for a moment: creatures lose sight of you, and players only see your armor. | when it happens, then 90s cooldown |
-| 5 | Void Beyonder | Lightless Veil | The veil reaches further, lasts longer and comes back sooner. Replaces Shadow Veil. | when it happens, then 1m cooldown |
+|  |  | Nightstalker | You deal 10% more damage to whoever is in the dark or blind, for example because of Dread and Abyssal Domain. | always |
+| 4 | Lightless Beyonder | Terror | The dread comes sooner and hurts more. Replaces Dread. | when it happens, then 5s cooldown |
+|  |  | Shadow Veil | When an attack leaves you badly hurt, you vanish for a moment: creatures lose sight of you, and players only see your armor. | when it happens, then 1m cooldown |
+| 5 | Void Beyonder | Lightless Veil | The veil reaches further, lasts longer and comes back sooner. Replaces Shadow Veil. | when it happens, then 40s cooldown |
+|  |  | Devouring Dark | You deal 30% more damage to whoever is in the dark or blind. Your blows and arrows heal you by 10% of what they do, and blows and projectiles hurt you 15% less. Replaces Nightstalker. | always |
 |  |  | One with the Dark | Creatures notice you from 40% less far away. Darkness and Blindness wear off 80% sooner. Replaces Unseen and Dim Eyes. | always |
 |  |  | Night Eyes | You see clearly where there is almost no light. | while the condition holds |
 |  |  | Void Walker | The void does not kill you. If you fall out of the world, it carries you back to where you last stood. | when it happens, then 1s cooldown |

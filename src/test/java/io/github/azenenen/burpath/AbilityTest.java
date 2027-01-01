@@ -198,6 +198,8 @@ class AbilityTest extends PluginTestBase {
 
     @Test
     void theRiftOpensOnlyWhenBadlyHurt() {
+        console("burpath admin disable end-backstep");
+        console("burpath admin disable end-phantom-step");
         give(player, "end", 3);
         Location start = player.getLocation();
         attack(25, 10);
@@ -205,8 +207,8 @@ class AbilityTest extends PluginTestBase {
 
         attack(12, 6);
         double distance = player.getLocation().distance(start);
-        assertTrue(distance > 2 && distance < 10, "Moved " + distance);
-        assertEquals(6, player.getHealth());
+        assertTrue(distance > 2 && distance < 14, "Moved " + distance);
+        assertEquals(12 - 6 * 0.85, player.getHealth(), 1e-9);
 
         Location second = player.getLocation();
         attack(12, 6);
@@ -215,6 +217,8 @@ class AbilityTest extends PluginTestBase {
 
     @Test
     void theRiftNeedsASafePlaceInSight() {
+        console("burpath admin disable end-backstep");
+        console("burpath admin disable end-phantom-step");
         watch(false);
         give(player, "end", 3);
         Location start = player.getLocation();
@@ -241,6 +245,8 @@ class AbilityTest extends PluginTestBase {
 
     @Test
     void otherPluginsCanPreventAnAbility() {
+        console("burpath admin disable end-backstep");
+        console("burpath admin disable end-phantom-step");
         watch(true);
         give(player, "end", 3);
         Location start = player.getLocation();

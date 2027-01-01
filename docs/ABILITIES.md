@@ -91,6 +91,7 @@ in `config.yml` change this for all abilities, and `in-peace: true` for a single
 | `damaged` | The player was hurt by anything and lives |
 | `attacked` | The player was hurt by a creature or player, also from a distance, and lives |
 | `hit` | The player has hit a creature or player, also from a distance |
+| `backstab` | The same as `hit`, but whoever it was did not look at the player |
 | `blow` | A creature or player is about to hit the player. If an action works, the blow misses. Not while somebody holds the player |
 | `targeted` | A creature starts to hunt the player, also a golem or a wolf |
 | `sprint` | The player starts to sprint |
@@ -131,7 +132,7 @@ Quests use the same conditions, see `quests.yml`.
 | `hunger` | `amount`, at most `0.5` |
 | `regeneration` | `amount`: how much more a full stomach heals |
 | `stealth` | `amount`, at most `0.9`: creatures notice the player from less far away |
-| `damage-bonus` | `amount`: `0.25` is 25% more damage by the player, also from a distance and with abilities. `targets`: only to these creatures |
+| `damage-bonus` | `amount`: `0.25` is 25% more damage by the player, also from a distance and with abilities. `targets`: only to these creatures. `if-target-has`: only while they have one of these potion effects, for example `[darkness, blindness]` |
 | `mining-bonus` | `blocks`, `amount`: breaks these blocks faster |
 | `golden-hearts` | `amount` in health points, `refill`: how long they take to come back after some were lost |
 | `lava-walk` | No settings. Lava below the player is magma, 3 blocks wide, and turns back a few seconds after they have left |
@@ -147,6 +148,7 @@ Several damage reductions multiply: 50% and 20% leave 40% of the damage. Togethe
 | `potion-burst` | `effect`, `level`, `duration` |
 | `heal` | `amount` in health points |
 | `blink` | `distance`, 2 to 32. A safe place in sight, away from the attacker if possible. With `ahead: true` it goes where the player looks |
+| `step-behind` | Only for `attacked` and other triggers with somebody behind them. A safe place in sight, `distance` blocks behind them, 1 to 8, or beside them if there is no room. They can be up to `reach` blocks away, 2 to 64. Not while the player is held, rides or glides. An `aura` with `who: reached` after it is for them, but only if the step has worked |
 | `leap` | `strength`, 0.1 to 4. Throws the player to where they look, always a little upwards. With `flat: true` it goes straight ahead, however high the player looks, and with `up: true` straight up |
 | `break-free` | No settings. Nobody holds the player any longer. An active ability with it can be used while the player is frozen |
 | `extinguish` | No settings. The player stops burning |

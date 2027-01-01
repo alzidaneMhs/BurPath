@@ -30,17 +30,22 @@
   nobody, and 10 seconds after the last blow it rests again. A fight with creatures leaves other players alone.
   `only-in-fights`, `spare-bystanders` and `fight-messages` in `config.yml` change this.
 - The menus tell when every Path is strongest and how to play it. `strongest` and `style` in `paths.yml` change it.
+- `step-behind`, the trigger `backstab` and `if-target-has` for `damage-bonus` in `abilities.yml`.
 - `every` in `abilities.yml` for abilities that need several blows, and `charge` in `visuals.yml` for how that looks.
 - Stronger Paths:
   - Sun: Solar Flare hits everybody around. Eternal Dawn every 8 seconds, with damage. New: Undying Flame.
     Reworked against the Frost: ice melts sooner, Solar Flare breaks it, and blows burn. New at Tier 5: Phoenix, which brings
     the player back from death on burning wings.
   - Tide: Breaker throws far and can hold and drown everybody around. King of the Sea replaces Heart of the Tide.
+    New: Crashing Wave, Breaking Surge and High Tide for fights on land. Breaker every 20 seconds.
   - Echo: Shatter Note is the attack of the Warden and kills creatures at once. Perfect Pitch lets creatures glow. New:
     Dead Silence, and Sixth Sense finds ores. New: Resounding Blow and Crescendo, and Foresight lets blows miss.
-  - End: Far Step every 15 seconds, with a wave where you were. Riftborn heals.
+  - End: Far Step every 8 seconds, with a wave where you were. Riftborn heals, and every rift is ready about twice as often.
+    New: Backstep and Phantom Step, which bring the player behind whoever hits them, and Blind Spot and Unseen Blade for blows
+    from behind. Half Here and Elsewhere against blows.
   - Nether: Purgatory replaces Cinder Cloak. Underworld King replaces Magma Walker.
-    New: Withering Touch, and Wrath, which hits harder the less health is left.
+    New: Withering Touch, and Wrath, which hits harder the less health is left. Golden hearts in every world, and Purgatory every
+    25 seconds.
   - Wild: Nature's Wrath replaces Second Bloom. New: Primordial Bloom, thorns against whoever hits the player, wolves that fight
     for them, and blows that heal.
   - Stone: now clearly the toughest Path. Bulwark strikes back and draws creatures away from friends. New: Stone Skin and
@@ -49,6 +54,8 @@
     New at Tier 1: Static Charge, with lightning on every third blow, and Thunder Leap strikes twice.
   - Frost: Frost Nova, Glacial Ward and Heart of Winter freeze in a block of ice. New: Absolute Winter.
   - Void: Abyssal Domain replaces Umbral Cloak. New: Void Walker.
+    New: Dread and Terror, which darken the eyes, and Nightstalker and Devouring Dark, which hit harder whoever is in the dark.
+    Abyssal Domain every 40 seconds, and the veils are ready sooner.
 - New effects for `abilities.yml`: zones, holding, golden hearts, bonuses for damage and mining, ores, and more.
 - Effects for every Path: magic circles, crystals, waves, pillars of light and circling blocks for active abilities, for
   the strongest others and for reaching a Tier. Every Path has a symbol and two colors. `visuals.yml` changes all of it, and
@@ -59,6 +66,7 @@
   the closest 16 get crystals and sounds, which are 246 blocks instead of 1,050 for 150 cows.
 - The texts of all abilities and Paths are short enough for the menus. `docs/PATHS.md` has the whole descriptions.
 - Fixed:
+  - Golden hearts came back every second instead of every 30 seconds while somebody kept hitting the player.
   - The texts of Tiers with many abilities did not fit on the screen.
   - Whoever drank a stronger potion of Speed before losing their Path or entering a disabled world got Speed II back when the
     potion ended.

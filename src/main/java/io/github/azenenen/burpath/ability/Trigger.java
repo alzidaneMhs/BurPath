@@ -8,6 +8,8 @@ public enum Trigger {
     ATTACKED,
     /** The player has hit a creature or player, also from a distance. */
     HIT,
+    /** The same, but whoever it was looked somewhere else. */
+    BACKSTAB,
     /** A creature or player is about to hit the player. If something happens, the blow misses. */
     BLOW,
     /** A creature starts to hunt the player. */

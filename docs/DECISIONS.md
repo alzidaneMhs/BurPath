@@ -64,18 +64,28 @@ particles at the final Tier, the list of who got furthest, and more help in figh
   and numbers that are felt through diamond would kill a player without armor with one key press.
 - **The Nether is about wounds.** It hits harder the less health is left, and its blows wither. Purgatory was all it had for
   a fight, so it fell behind after Tier 2.
-- **Tide, End and Void stay as they are.** The Tide rules in water, the End gets away, and the Void hides. The owner looked at
-  them and wants no change. In water, the Tide wins about two of three duels at Tier 3 and all of them at Tier 5.
+- **The End steps behind whoever hits it.** This is an idea of the owner: every 3 seconds, 2 blocks behind the attacker. Alone it
+  changed little, because an attacker has to wait for their next blow anyway. That is why blows from behind hurt more. The
+  attacker can be 12 blocks away, less than what the rift reaches, so that an arrow does not bring a player back who has just
+  got away. Whoever sneaks stays where they are, for example on a bridge.
+- **Tide and Void only became a little stronger,** as the owner wanted, but both had nothing for a normal fight on land. Now
+  their blows do something: they crash like a wave, or darken the eyes. The Void hits harder whoever is in the dark. In water,
+  the Tide wins about three of four duels at Tier 3 and all of them at Tier 5.
+- **The golden hearts of the Nether are for everywhere.** They were only there in the Nether, where players rarely fight.
 - **The numbers come from simulated duels.** Two players with diamond armor and a sword fought thousands of times with the
   real code of the plugin on the simulated server. How many of their duels against all nine other Paths they win, in percent:
 
   | Tier | Sun | Tide, on land | Echo | End | Nether | Wild | Stone | Storm | Frost | Void |
   |---|---|---|---|---|---|---|---|---|---|---|
-  | 1 | 46 | 29 | 52 | 14 | 47 | 71 | 70 | 74 | 50 | 47 |
-  | 2 | 54 | 26 | 49 | 10 | 53 | 65 | 82 | 71 | 38 | 52 |
-  | 3 | 55 | 21 | 68 | 14 | 72 | 49 | 81 | 64 | 37 | 41 |
-  | 4 | 52 | 18 | 69 | 12 | 69 | 53 | 85 | 75 | 38 | 30 |
-  | 5 | 70 | 6 | 69 | 20 | 60 | 75 | 70 | 55 | 68 | 7 |
+  | 1 | 45 | 36 | 44 | 34 | 52 | 72 | 59 | 65 | 48 | 45 |
+  | 2 | 50 | 53 | 36 | 51 | 54 | 52 | 68 | 64 | 26 | 47 |
+  | 3 | 44 | 37 | 58 | 64 | 66 | 40 | 65 | 58 | 22 | 49 |
+  | 4 | 39 | 46 | 56 | 57 | 63 | 34 | 69 | 59 | 18 | 61 |
+  | 5 | 53 | 28 | 53 | 65 | 59 | 55 | 56 | 31 | 61 | 39 |
+
+  Before the End, Nether, Tide and Void became stronger, the End won 8 to 20 percent, the Tide 3 at Tier 5 and the Void 11.
+  Everybody else wins less often than before because of that, above all the Frost at Tiers 3 and 4.
+  The owner wants to leave the Frost like that, because it is a Path for the late game.
 
   The simulation knows no terrain, no bows and no skill, and a few percent more or less are chance. It only shows large
   differences.

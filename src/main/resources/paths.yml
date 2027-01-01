@@ -36,7 +36,7 @@ tide:
   tier-icons: [NAUTILUS_SHELL, PRISMARINE_SHARD, PRISMARINE_CRYSTALS, TUBE_CORAL, SEA_LANTERN, TRIDENT]
   theme: Oceans, currents and deep water
   strongest: In water, more with every Tier
-  style: Fight in water, where nobody keeps up. On land, throw them back.
+  style: Fight in water, where nobody keeps up. On land, every hit crashes like a wave.
   description: Water makes room for you, and the deep is only another place to build.
   particle: SPLASH
   melee-multiplier: 1.0
@@ -61,8 +61,8 @@ end:
   icon: ENDER_PEARL
   tier-icons: [END_STONE, CHORUS_FRUIT, ENDER_EYE, SHULKER_SHELL, END_CRYSTAL, DRAGON_EGG]
   theme: Pearls, rifts and folded space
-  strongest: Getting away, at every Tier
-  style: Do not fight for long. Be somewhere else before they hit you.
+  strongest: Mid to late game, and getting away
+  style: Let them hit you, step behind them, and strike where they do not look.
   description: Pearls stop biting, and you are somewhere else when it matters.
   particle: PORTAL
   melee-multiplier: 1.0
@@ -139,7 +139,7 @@ void:
   icon: OBSIDIAN
   tier-icons: [COAL, INK_SAC, PHANTOM_MEMBRANE, WITHER_ROSE, CRYING_OBSIDIAN, RESPAWN_ANCHOR]
   theme: Darkness, silence and dangerous places
-  strongest: Early game and hiding
+  strongest: Mid game and hiding
   style: Pull them into the dark, strike, and vanish before they find you.
   description: Below the last torch there is a quiet. You stayed, and it covers for you.
   particle: SQUID_INK

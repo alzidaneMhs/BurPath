@@ -315,11 +315,14 @@ public final class AbilityService {
     /** Gives golden hearts back some time after they were lost. The time also runs while the player is away. */
     private void gild(Player player, Active active) {
         if (active.effect() instanceof Lasting.GoldenHearts hearts) {
-            if (player.getAbsorptionAmount() >= hearts.amount()) {
-                rest(player, active.ability(), hearts.refill());
-            } else if (cooldownLeft(player.getUniqueId(), active.ability()) == 0) {
+            if (player.getAbsorptionAmount() < hearts.amount()) {
+                if (cooldownLeft(player.getUniqueId(), active.ability()) > 0) {
+                    return;
+                }
                 player.setAbsorptionAmount(hearts.amount());
             }
+            // Also right after they came back, because they may be lost again before the next look at them.
+            rest(player, active.ability(), hearts.refill());
         }
     }
 
@@ -519,7 +522,7 @@ public final class AbilityService {
     /** What damage by the player is multiplied with. */
     public double damageDealt(Player player, Entity target) {
         return 1 + lasting(player, Lasting.DamageBonus.class)
-                .filter(bonus -> bonus.targets().isEmpty() || bonus.targets().contains(target.getType()))
+                .filter(bonus -> bonus.isFor(target))
                 .mapToDouble(Lasting.DamageBonus::amount).sum();
     }
 

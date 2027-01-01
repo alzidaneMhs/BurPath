@@ -13,7 +13,6 @@ import org.bukkit.GameMode;
 import org.bukkit.GameRules;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.block.Biome;
 import org.bukkit.block.Block;
@@ -331,6 +330,142 @@ class PowerTest extends PluginTestBase {
         assertEquals(20, besides.getHealth(), "No step, no wave");
     }
 
+    /** Turns somebody, so that they look away from the player or at them. */
+    private static void look(LivingEntity who, float yaw) {
+        who.setRotation(yaw, 0);
+    }
+
+    @Test
+    void theEndStepsBehindItsAttacker() {
+        give(player, "end", 1);
+        Location start = player.getLocation();
+        PlayerMock rival = rival(3);
+        // Towards the player in the west
+        look(rival, 90);
+        attackedBy(rival, 2);
+        Location place = player.getLocation();
+        double beyond = place.getX() - rival.getLocation().getX();
+        assertTrue(beyond > 1 && beyond < 3, "Two blocks behind, not " + place);
+        assertTrue(place.getDirection().getX() < -0.9, "With a view of their back");
+        assertEquals(new Vector(), player.getVelocity());
+        assertFalse(rival.hasPotionEffect(PotionEffectType.BLINDNESS));
+
+        player.teleport(start);
+        attackedBy(rival, 2);
+        assertEquals(start, player.getLocation(), "Every 3 seconds");
+        ticks(3 * 20);
+        attackedBy(rival, 2);
+        assertTrue(player.getLocation().getX() > 3);
+    }
+
+    @Test
+    void theStepBehindNeedsRoomAndCanBeRefused() {
+        give(player, "end", 3);
+        Location start = player.getLocation();
+        Zombie zombie = spawn(Zombie.class, 3);
+        look(zombie, 90);
+        player.setSneaking(true);
+        attackedBy(zombie, 1);
+        assertEquals(start, player.getLocation(), "Whoever sneaks stays");
+        player.setSneaking(false);
+        plugin.platform.safe = false;
+        attackedBy(zombie, 1);
+        assertEquals(start, player.getLocation(), "No room");
+        assertFalse(zombie.hasPotionEffect(PotionEffectType.BLINDNESS), "No step, no blindness");
+        plugin.platform.safe = true;
+        attackedBy(spawn(Zombie.class, 13), 1);
+        assertEquals(start, player.getLocation(), "Too far away");
+        PlayerMock frost = rival(-3);
+        give(frost, "frost", 1);
+        frost.setSneaking(true);
+        new PlayerSwapHandItemsEvent(frost, ItemStack.empty(), ItemStack.empty()).callEvent();
+        attackedBy(zombie, 1);
+        assertEquals(start, player.getLocation(), "Held");
+        ticks(5 * 20 + 1);
+
+        attackedBy(zombie, 1);
+        assertTrue(player.getLocation().getX() > 3);
+        assertTrue(zombie.hasPotionEffect(PotionEffectType.BLINDNESS));
+    }
+
+    /** Both happen at once, and the player must not end up next to the attacker again. */
+    @Test
+    void theRiftComesAfterTheStep() {
+        for (int tier = 3; tier <= 5; tier++) {
+            give(player, "end", tier);
+            ticks(61 * 20);
+            player.setHealth(9);
+            Zombie zombie = spawn(Zombie.class, 3);
+            look(zombie, 90);
+            attackedBy(zombie, 3);
+            assertTrue(player.getLocation().distance(zombie.getLocation()) > 4, "Tier " + tier);
+            zombie.remove();
+        }
+    }
+
+    @Test
+    void theEndHitsHarderFromBehind() {
+        give(player, "end", 1);
+        Zombie zombie = spawn(Zombie.class, 2);
+        look(zombie, 90);
+        strikeAt(zombie, 1);
+        assertEquals(19, zombie.getHealth(), 0.001, "It looks at the player");
+        look(zombie, -90);
+        strikeAt(zombie, 1);
+        assertEquals(10, zombie.getHealth(), 0.001, "4 hearts more");
+        strikeAt(zombie, 1);
+        assertEquals(9, zombie.getHealth(), 0.001, "Every 3 seconds");
+
+        give(player, "end", 5);
+        PlayerMock rival = rival(2);
+        look(rival, -90);
+        player.setHealth(10);
+        strikeAt(rival, 1);
+        assertEquals(14, rival.getHealth(), 0.001);
+        assertTrue(rival.hasPotionEffect(PotionEffectType.SLOWNESS));
+        assertEquals(11, player.getHealth(), 0.001);
+    }
+
+    /** Lets the player hit somebody and waits for what that triggers. */
+    private void strikeAt(LivingEntity target, double damage) {
+        hurt(target, DamageType.PLAYER_ATTACK, player, damage);
+        ticks(1);
+    }
+
+    @Test
+    void theTideCrashesOnLandAsWell() {
+        give(player, "tide", 2);
+        Zombie zombie = spawn(Zombie.class, 2);
+        PlayerMock rival = rival(-2);
+        strikeAt(zombie, 1);
+        assertEquals(13, zombie.getHealth(), 0.001);
+        assertTrue(zombie.hasPotionEffect(PotionEffectType.SLOWNESS));
+        assertEquals(20, rival.getHealth(), "Only whom it hits");
+
+        give(player, "tide", 5);
+        player.setHealth(10);
+        strikeAt(rival, 2);
+        assertEquals(10.3, player.getHealth(), 0.001, "15% of the blow");
+        assertEquals(20 - 2 - 4 - 1, rival.getHealth(), 0.001);
+        assertEquals(7.5, hurt(player, DamageType.PLAYER_ATTACK, spawn(Zombie.class, 2), 10) / 0.9, 0.001);
+    }
+
+    @Test
+    void theVoidHitsHarderInTheDark() {
+        give(player, "void", 3);
+        Zombie zombie = spawn(Zombie.class, 2);
+        assertEquals(1, hurt(zombie, DamageType.PLAYER_ATTACK, player, 1), 0.001);
+        ticks(1);
+        assertTrue(zombie.hasPotionEffect(PotionEffectType.DARKNESS));
+        assertEquals(1.1, hurt(zombie, DamageType.PLAYER_ATTACK, player, 1), 0.001);
+
+        give(player, "void", 5);
+        player.setHealth(10);
+        assertEquals(1.3, hurt(zombie, DamageType.PLAYER_ATTACK, player, 1), 0.001);
+        assertEquals(10.13, player.getHealth(), 0.001);
+        assertEquals(10 * 0.85 * 0.9, hurt(player, DamageType.MOB_ATTACK, zombie, 10), 0.001, "Deep underground");
+    }
+
     @Test
     void theRiftHeals() {
         give(player, "end", 5);
@@ -423,9 +558,6 @@ class PowerTest extends PluginTestBase {
         assertEquals(11, hurt(spawn(Zombie.class, 3), DamageType.PLAYER_ATTACK, player, 10), 1e-9);
         assertEquals(11, hurt(rival(3), DamageType.PLAYER_ATTACK, player, 10), 1e-9);
         ticks(20);
-        assertEquals(0, player.getAbsorptionAmount());
-        world().setEnvironment(World.Environment.NETHER);
-        ticks(20);
         assertEquals(6, player.getAbsorptionAmount());
         ticks(20);
         player.setAbsorptionAmount(1);
@@ -433,6 +565,15 @@ class PowerTest extends PluginTestBase {
         assertEquals(1, player.getAbsorptionAmount());
         ticks(6 * 20);
         assertEquals(6, player.getAbsorptionAmount(), "After 30 seconds");
+
+        // Lost at once each time, before the plugin has looked at them again
+        int returned = 0;
+        for (int tick = 0; tick < 65 * 20; tick++) {
+            player.setAbsorptionAmount(0);
+            ticks(1);
+            returned += player.getAbsorptionAmount() > 0 ? 1 : 0;
+        }
+        assertEquals(2, returned, "Twice in 65 seconds");
     }
 
     @Test

@@ -334,6 +334,18 @@ abilities:
       - {shape: puff, paint: SPLASH, points: 40, spread: 0.4}
       - {shape: puff, paint: BUBBLE_POP, points: 14, spread: 0.4, speed: 0.05}
       - {shape: helix, paint: '#DFFBFF #2E9BDA', radius: 0.8, height: 2, strands: 2, turns: 1, duration: 12t, follows: true}
+  tide-crashing-wave:
+    hit:
+      - {shape: surge, blocks: [light_blue_stained_glass, blue_stained_glass], radius: 1.8, height: 0.9, count: 8, duration: 12t}
+      - {shape: puff, paint: SPLASH, points: 24, spread: 0.4}
+      - {shape: ring, paint: '#DFFBFF #2E9BDA', from: 0.3, radius: 1.8, duration: 6t, height: 0.6, size: 1.3}
+  tide-breaking-surge:
+    cast:
+      - {shape: surge, blocks: [light_blue_stained_glass, cyan_stained_glass], radius: 5, height: 1.3, count: 16, duration: 14t}
+      - {shape: ring, paint: '#F0FEFF #2E9BDA', radius: 5, duration: 9t, height: 0.6, size: 1.7}
+    hit:
+      - {shape: puff, paint: SPLASH, points: 28, spread: 0.4}
+      - {shape: helix, paint: '#DFFBFF #2E9BDA', radius: 0.8, height: 2, strands: 2, turns: 1, duration: 10t, follows: true}
   tide-king-of-the-sea:
     cast:
       - {shape: surge, blocks: [light_blue_stained_glass, cyan_stained_glass], radius: 3.5, height: 1.2, count: 16, duration: 16t}
@@ -399,6 +411,28 @@ abilities:
     hit:
       - {shape: puff, paint: REVERSE_PORTAL, points: 24, spread: 0.3, speed: 0.15}
       - {shape: puff, paint: WITCH, points: 10, spread: 0.4}
+  end-backstep:
+    cast:
+      - {shape: burst, paint: REVERSE_PORTAL, points: 24, speed: 0.2, ball: true, height: 1, at-start: true}
+      - {shape: streak, paint: '#E9C2FF #7A2FD0', gap: 0.4, size: 1}
+      - {shape: ring, paint: '#E9C2FF #5B1FA0', from: 1.4, radius: 0.3, duration: 6t, height: 0.2}
+  end-phantom-step:
+    cast:
+      - {shape: burst, paint: REVERSE_PORTAL, points: 36, speed: 0.25, ball: true, height: 1, at-start: true}
+      - {shape: puff, paint: LARGE_SMOKE, points: 14, spread: 0.4, speed: 0.02, at-start: true}
+      - {shape: streak, paint: '#F0D6FF #7A2FD0', gap: 0.35, size: 1.2}
+      - {shape: helix, paint: '#E9C2FF #5B1FA0', radius: 0.8, height: 2.2, strands: 2, turns: 1, duration: 10t, follows: true}
+  end-blind-spot:
+    hit:
+      - {shape: puff, paint: CRIT, points: 18, spread: 0.3, speed: 0.4}
+      - {shape: puff, paint: WITCH, points: 12, spread: 0.35}
+      - {shape: arc, paint: '#F0D6FF #7A2FD0', jag: 0.2, duration: 6t, size: 1.1}
+  end-unseen-blade:
+    hit:
+      - {shape: puff, paint: CRIT, points: 26, spread: 0.35, speed: 0.5}
+      - {shape: arc, paint: '#FFD9FB #7A2FD0', jag: 0.2, duration: 7t, size: 1.4}
+      - {shape: spikes, blocks: [purple_stained_glass, crying_obsidian], radius: 0.8, count: 5, height: 1.1, lean: 30, duration: 14t}
+      - {shape: ring, paint: '#FFD9FB #5B1FA0', from: 0.2, radius: 1.5, duration: 6t, size: 1.4}
   end-rift-step: &rift
     cast:
       - {shape: ring, paint: '#E9C2FF #5B1FA0', from: 2.5, radius: 0.4, duration: 8t, at-start: true}
@@ -735,6 +769,17 @@ abilities:
     hit:
       - {shape: puff, paint: SQUID_INK, points: 10, spread: 0.4, speed: 0.02}
       - {shape: helix, paint: '#8E5CD6 #0A0512', radius: 0.9, end-radius: 0.3, height: 2.2, strands: 3, turns: -1.5, duration: 20t, follows: true}
+  void-dread:
+    hit:
+      - {shape: gather, paint: '#5B2E91', radius: 1.8, points: 18, duration: 9t}
+      - {shape: puff, paint: SQUID_INK, points: 12, spread: 0.3, height: 1.5, speed: 0.03}
+      - {shape: puff, paint: SCULK_SOUL, points: 5, spread: 0.3, speed: 0.04}
+  void-terror:
+    hit:
+      - {shape: gather, paint: '#8E5CD6', radius: 2.4, points: 28, duration: 9t}
+      - {shape: helix, paint: '#5B2E91 #0A0512', radius: 0.8, height: 2.2, strands: 3, turns: -1.4, duration: 14t, follows: true, size: 1.3}
+      - {shape: puff, paint: SQUID_INK, points: 18, spread: 0.35, height: 1.5, speed: 0.04}
+      - {shape: puff, paint: SCULK_SOUL, points: 8, spread: 0.3, speed: 0.05}
   void-shadow-veil:
     cast:
       - {shape: puff, paint: LARGE_SMOKE, points: 40, spread: 0.7, speed: 0.03}

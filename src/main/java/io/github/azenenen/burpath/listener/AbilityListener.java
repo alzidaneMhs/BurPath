@@ -4,6 +4,7 @@ import com.destroystokyo.paper.event.player.PlayerPostRespawnEvent;
 import io.github.azenenen.burpath.ability.AbilityService;
 import io.github.azenenen.burpath.ability.EffectKeeper;
 import io.github.azenenen.burpath.ability.Lasting;
+import io.github.azenenen.burpath.ability.Powers;
 import io.github.azenenen.burpath.ability.Trigger;
 import io.papermc.paper.event.player.PlayerItemCooldownEvent;
 import org.bukkit.Material;
@@ -108,9 +109,15 @@ public final class AbilityListener implements Listener {
                 && (event.getEntity() instanceof Mob || event.getEntity() instanceof Player)) {
             LivingEntity victim = (LivingEntity) event.getEntity();
             abilities.drain(player, Math.min(event.getFinalDamage(), victim.getHealth()));
-            if (abilities.reactsTo(player, Trigger.HIT)) {
-                plugin.getServer().getScheduler().runTask(plugin, () ->
-                        abilities.trigger(player, Trigger.HIT, victim));
+            // They turn around when they feel it, so it has to be known now who looks where.
+            boolean unseen = abilities.reactsTo(player, Trigger.BACKSTAB) && Powers.isBehind(player, victim);
+            if (unseen || abilities.reactsTo(player, Trigger.HIT)) {
+                plugin.getServer().getScheduler().runTask(plugin, () -> {
+                    abilities.trigger(player, Trigger.HIT, victim);
+                    if (unseen) {
+                        abilities.trigger(player, Trigger.BACKSTAB, victim);
+                    }
+                });
             }
         }
         if (!(event.getEntity() instanceof Player player)) {

@@ -242,7 +242,8 @@ public final class AbilityParser {
             case "damage-bonus" -> {
                 double amount = node.requiredNumber("amount", 0, 10);
                 shown = Text.percent(amount);
-                effects.add(new Lasting.DamageBonus(node.each("targets", lookup::entity, "an entity"), amount));
+                effects.add(new Lasting.DamageBonus(node.each("targets", lookup::entity, "an entity"),
+                        node.each("if-target-has", lookup::potion, "a potion effect"), amount));
             }
             case "mining-bonus" -> {
                 double amount = node.requiredNumber("amount", 0, 10);
@@ -302,6 +303,8 @@ public final class AbilityParser {
             case "heal" -> actions.add(new Actions.Heal(node.requiredNumber("amount", 0, 100)));
             case "blink" -> actions.add(new Actions.Blink(node.requiredNumber("distance", 2, 32),
                     node.flag("ahead", false)));
+            case "step-behind" -> actions.add(new Actions.StepBehind(node.number("distance", 2, 1, 8),
+                    node.number("reach", 16, 2, 64)));
             case "leap" -> actions.add(new Actions.Leap(node.requiredNumber("strength", 0.1, 4),
                     node.flag("flat", false), node.flag("up", false)));
             case "break-free" -> actions.add(new Actions.BreakFree());
@@ -333,8 +336,8 @@ public final class AbilityParser {
                         node.ticks("glow", 0)));
             }
             case "warn" -> actions.add(new Actions.Warn());
-            default -> unknownType(node, type, "potion-burst, heal, blink, leap, extinguish, break-free, aura, zone, "
-                    + "later, mend, pack, taunt, endure, rescue, ores, hide, sense, warn",
+            default -> unknownType(node, type, "potion-burst, heal, blink, step-behind, leap, extinguish, break-free, aura, "
+                    + "zone, later, mend, pack, taunt, endure, rescue, ores, hide, sense, warn",
                     "periodic, triggered and active");
         }
     }

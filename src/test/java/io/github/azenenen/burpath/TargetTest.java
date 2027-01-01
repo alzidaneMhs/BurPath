@@ -402,7 +402,7 @@ class TargetTest extends PluginTestBase {
         press();
         assertEquals(5, hurt(player, DamageType.MOB_ATTACK, spawn(Blaze.class, 12), 10), 1e-9);
         player.setHealth(20);
-        assertEquals(7.5, hurt(player, DamageType.MOB_ATTACK, zombie, 10), 1e-9);
+        assertEquals(6.5, hurt(player, DamageType.MOB_ATTACK, zombie, 10), 1e-9);
         player.setHealth(20);
         assertEquals(10, hurt(player, DamageType.FALL, null, 10), 1e-9);
     }

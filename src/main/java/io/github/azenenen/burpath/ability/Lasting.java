@@ -5,7 +5,9 @@ import org.bukkit.Material;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeModifier.Operation;
 import org.bukkit.damage.DamageType;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.potion.PotionEffectType;
 
 /** An effect that stays for as long as its ability is on. Amounts are shares from 0 to 1 unless noted. */
@@ -63,9 +65,16 @@ public sealed interface Lasting {
     /**
      * More damage by the player.
      *
-     * @param targets empty for all
+     * @param targets  empty for all
+     * @param affected only to those who have one of these potion effects, or empty for all
      */
-    record DamageBonus(Set<EntityType> targets, double amount) implements Lasting {
+    record DamageBonus(Set<EntityType> targets, Set<PotionEffectType> affected, double amount) implements Lasting {
+
+        boolean isFor(Entity target) {
+            return (targets.isEmpty() || targets.contains(target.getType()))
+                    && (affected.isEmpty() || target instanceof LivingEntity living
+                    && affected.stream().anyMatch(living::hasPotionEffect));
+        }
     }
 
     /** Breaks some blocks faster. */
