@@ -88,6 +88,11 @@ public record Zone(double radius, int duration, int interval, boolean follows, b
     }
 
     @Override
+    public boolean needsFight() {
+        return onlyIfNeeded && actions.stream().allMatch(Action::needsFight);
+    }
+
+    @Override
     public boolean run(Context context) {
         if (onlyIfNeeded && !Action.runAll(actions, context)) {
             return false;

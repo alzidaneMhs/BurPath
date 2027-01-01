@@ -224,9 +224,11 @@ public final class ProgressionService {
 
     private void giveBack(Player player, int levels) {
         if (levels > 0) {
-            if (player.isOnline()) {
-                player.setLevel(player.getLevel() + levels);
-                announcer.levelsReturned(player, levels);
+            // Whoever has left and come back in the meantime is a new player for the server.
+            Player present = player.getServer().getPlayer(player.getUniqueId());
+            if (present != null) {
+                present.setLevel(present.getLevel() + levels);
+                announcer.levelsReturned(present, levels);
             } else {
                 logger.warning(player.getName() + " left before " + levels
                         + " levels of a failed advancement could be returned.");

@@ -120,6 +120,11 @@ public record Aura(double radius, Who who, Creatures creatures, Rivals rivals, b
     }
 
     @Override
+    public boolean needsFight() {
+        return !inPeace;
+    }
+
+    @Override
     public double reach() {
         return !atStart && (who == Who.AROUND || who == Who.BOTH) ? radius : 0;
     }

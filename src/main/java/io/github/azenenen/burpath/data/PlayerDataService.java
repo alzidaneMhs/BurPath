@@ -264,17 +264,20 @@ public final class PlayerDataService {
     private void loadOnline(Player player) {
         UUID id = player.getUniqueId();
         load(id).whenComplete((data, error) -> {
-            if (!player.isOnline() || online.containsKey(id)) {
+            // Whoever has left and come back in the meantime is a new player for the server.
+            Player present = plugin.getServer().getPlayer(id);
+            if (present == null || online.containsKey(id)) {
                 return;
             }
             if (error == null) {
-                publish(player, data);
+                publish(present, data);
             } else {
                 plugin.getLogger().log(Level.SEVERE, "Could not load " + player.getName() + ". BurPath stays off for "
                         + "this player and tries again.", error);
                 plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
-                    if (player.isOnline() && !online.containsKey(id)) {
-                        loadOnline(player);
+                    Player waiting = plugin.getServer().getPlayer(id);
+                    if (waiting != null && !online.containsKey(id)) {
+                        loadOnline(waiting);
                     }
                 }, retryTicks);
             }

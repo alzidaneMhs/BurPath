@@ -22,7 +22,6 @@ import org.bukkit.damage.DamageType;
 import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
-import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 import org.bukkit.inventory.Inventory;
@@ -75,13 +74,12 @@ public final class FakePlatform implements Platform {
     @Override
     @SuppressWarnings({"UnstableApiUsage", "deprecation", "removal"})
     public boolean strike(LivingEntity target, Player attacker, double damage, DamageType type) {
-        EntityDamageEvent event = new EntityDamageByEntityEvent(attacker, target, DamageCause.CUSTOM,
+        EntityDamageEvent event = PluginTestBase.land(target, attacker, DamageCause.CUSTOM,
                 DamageSource.builder(type).withCausingEntity(attacker).withDirectEntity(attacker).build(), damage);
-        if (!event.callEvent()) {
+        if (event.isCancelled()) {
             return false;
         }
         strikes.add(type);
-        target.setHealth(Math.max(0, target.getHealth() - event.getFinalDamage()));
         return true;
     }
 

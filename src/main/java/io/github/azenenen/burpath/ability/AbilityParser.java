@@ -336,8 +336,8 @@ public final class AbilityParser {
                         node.ticks("glow", 0)));
             }
             case "warn" -> actions.add(new Actions.Warn());
-            default -> unknownType(node, type, "potion-burst, heal, blink, step-behind, leap, extinguish, break-free, aura, "
-                    + "zone, later, mend, pack, taunt, endure, rescue, ores, hide, sense, warn",
+            default -> unknownType(node, type, "potion-burst, heal, blink, step-behind, leap, extinguish, break-free, "
+                    + "aura, zone, later, mend, pack, taunt, endure, rescue, ores, hide, sense, warn",
                     "periodic, triggered and active");
         }
     }

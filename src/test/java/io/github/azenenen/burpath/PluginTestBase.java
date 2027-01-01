@@ -3,6 +3,7 @@ package io.github.azenenen.burpath;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.common.base.Function;
 import io.github.azenenen.burpath.config.Configuration;
 import io.github.azenenen.burpath.data.PlayerData;
 import io.github.azenenen.burpath.data.PlayerDataService;
@@ -12,7 +13,9 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
@@ -33,6 +36,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
+import org.bukkit.event.entity.EntityDamageEvent.DamageModifier;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.AfterEach;
@@ -230,14 +234,30 @@ public abstract class PluginTestBase {
         if (attacker != null) {
             source.withCausingEntity(attacker).withDirectEntity(attacker);
         }
-        EntityDamageEvent event = attacker == null
-                ? new EntityDamageEvent(victim, DamageCause.CUSTOM, source.build(), damage)
-                : new EntityDamageByEntityEvent(attacker, victim, DamageCause.ENTITY_ATTACK, source.build(), damage);
-        if (!event.callEvent()) {
-            return -1;
+        EntityDamageEvent event = land(victim, attacker, attacker == null ? DamageCause.CUSTOM
+                : DamageCause.ENTITY_ATTACK, source.build(), damage);
+        return event.isCancelled() ? -1 : event.getDamage();
+    }
+
+    /** Like on a server, golden hearts take their part first, and it does not count as final damage. */
+    @SuppressWarnings({"deprecation", "Guava"})
+    static EntityDamageEvent land(LivingEntity victim, Entity attacker, DamageCause cause, DamageSource source,
+                                  double damage) {
+        Function<Double, Double> golden = left -> -Math.min(left, victim.getAbsorptionAmount());
+        Map<DamageModifier, Double> parts = new EnumMap<>(Map.of(DamageModifier.BASE, damage,
+                DamageModifier.ABSORPTION, golden.apply(damage)));
+        Map<DamageModifier, Function<Double, Double>> rules = Map.of(DamageModifier.BASE, left -> 0.0,
+                DamageModifier.ABSORPTION, golden);
+        EntityDamageEvent event = attacker == null ? new EntityDamageEvent(victim, cause, source, parts, rules)
+                : new EntityDamageByEntityEvent(attacker, victim, cause, source, parts, rules);
+        if (event.callEvent()) {
+            double taken = -event.getDamage(DamageModifier.ABSORPTION);
+            if (taken > 0) {
+                victim.setAbsorptionAmount(victim.getAbsorptionAmount() - taken);
+            }
+            victim.setHealth(Math.max(0, victim.getHealth() - event.getFinalDamage()));
         }
-        victim.setHealth(Math.max(0, victim.getHealth() - event.getFinalDamage()));
-        return event.getDamage();
+        return event;
     }
 
     /** The player has just fought with somebody, who is as healthy as before. */

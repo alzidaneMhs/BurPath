@@ -65,6 +65,21 @@ class AbilityTest extends PluginTestBase {
         return new EntityTargetLivingEntityEvent(zombie, player, reason).callEvent();
     }
 
+    @Test
+    void nobodyIsAskedAboutAPowerThatWaitsForAFight() {
+        watch(false);
+        give(player, "sun", 5);
+        Zombie zombie = spawn(Zombie.class, 3);
+        zombie.getAttribute(Attribute.MAX_HEALTH).setBaseValue(200);
+        zombie.setHealth(200);
+        ticks(20 * 20);
+        assertEquals(List.of(), activated);
+        hurt(zombie, DamageType.PLAYER_ATTACK, player, 1);
+        ticks(21);
+        assertTrue(activated.contains("sun-eternal-dawn"), activated.toString());
+        assertTrue(zombie.getHealth() < 199);
+    }
+
     // Damage
 
     @Test

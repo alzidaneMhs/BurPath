@@ -343,10 +343,17 @@ public final class AbilityService {
     private void runPeriodic(Player player, Session session, Ability ability) {
         int next = session.nextRun.computeIfAbsent(ability.id(), id -> now() + ability.interval());
         // Without anything to do it stays ready, and starts as soon as somebody comes close enough.
-        if (now() >= next && player.getGameMode() != GameMode.SPECTATOR && isAllowedHere(player, ability)
+        if (now() >= next && player.getGameMode() != GameMode.SPECTATOR && !isAsleep(player, ability)
+                && isAllowedHere(player, ability)
                 && allMet(player, ability.conditions()) && run(player, session, ability, null)) {
             session.nextRun.put(ability.id(), now() + ability.interval());
         }
+    }
+
+    /** Most players are in peace most of the time, so nobody is asked about what only happens in a fight. */
+    private boolean isAsleep(Player player, Ability ability) {
+        return ability.needsFight() && configuration.get().settings().onlyInFights()
+                && !powers.fights().isFighting(player);
     }
 
     private boolean isAllowedHere(Player player, Ability ability) {
@@ -362,6 +369,7 @@ public final class AbilityService {
     /**
      * Runs the abilities that react to something, unless they are not ready.
      *
+     * @param cause who did it, or {@code null}
      * @return whether anything happened
      */
     public boolean trigger(Player player, Trigger trigger, Entity cause) {
@@ -369,6 +377,8 @@ public final class AbilityService {
         if (session == null || !session.triggers.contains(trigger) || !player.isOnline() || player.isDead()) {
             return false;
         }
+        // Players who hurt themself, for example with their own TNT, are no enemy to answer.
+        Entity other = player.equals(cause) ? null : cause;
         boolean worked = false;
         Settings settings = configuration.get().settings();
         for (Ability ability : session.unlocked) {
@@ -379,12 +389,12 @@ public final class AbilityService {
             boolean tells = left > 0 && settings.cooldownMessages() && ability.cooldown() > SHORT_REST
                     && now() >= session.nextCooldownMessage.getOrDefault(ability.id(), 0);
             // Regions and conditions take the longest to look at, so they come last.
-            if (left > 0 && !tells || cause instanceof Player && !(ability.pvp() && settings.pvpTriggers())
+            if (left > 0 && !tells || other instanceof Player && !(ability.pvp() && settings.pvpTriggers())
                     || !isAllowedHere(player, ability) || !allMet(player, ability.conditions())) {
                 continue;
             }
             if (left == 0) {
-                if (isCharged(player, session, ability) && run(player, session, ability, cause)) {
+                if (isCharged(player, session, ability) && run(player, session, ability, other)) {
                     session.charges.remove(ability.id());
                     worked = true;
                 }

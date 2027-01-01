@@ -253,6 +253,45 @@ class FightTest extends PluginTestBase {
     }
 
     @Test
+    void goldenHeartsDoNotHideADeadlyBlow() {
+        PlayerMock rival = rival(3);
+        for (String path : List.of("sun", "stone")) {
+            give(player, path, 5);
+            player.setHealth(4);
+            player.setAbsorptionAmount(4);
+            assertEquals(6, blow(rival, player, 6), 2, "They take most of it");
+            assertTrue(player.getHealth() < 4 && !player.isDead(), path);
+
+            player.setHealth(4);
+            player.setAbsorptionAmount(4);
+            player.setNoDamageTicks(0);
+            // More than what is left, but less than the golden hearts on top of that once more.
+            assertEquals(-1, hurt(player, DamageType.GENERIC, null, 9), path);
+            assertTrue(player.getHealth() > 4, path);
+            assertEquals(player.getMaximumNoDamageTicks(), player.getNoDamageTicks(), "As after every other blow");
+            assertTrue(player.getLastDamage() >= 20);
+        }
+    }
+
+    @Test
+    void thePhoenixAlsoHelpsAgainstTheOwnTnt() throws Exception {
+        configure("config.yml", "triggered-abilities: true", "triggered-abilities: false");
+        give(player, "sun", 5);
+        assertEquals(-1, hurt(player, DamageType.PLAYER_EXPLOSION, player, 500));
+        assertFalse(player.isDead());
+    }
+
+    @Test
+    void foresightAlsoSavesGoldenHearts() {
+        give(player, "echo", 5);
+        Zombie zombie = strongZombie(2);
+        player.setAbsorptionAmount(8);
+        assertEquals(-1, blow(zombie, player, 3));
+        assertEquals(8, player.getAbsorptionAmount());
+        assertTrue(blow(zombie, player, 3) > 0, "Only one of them");
+    }
+
+    @Test
     void theFlareBreaksTheIce() {
         give(player, "sun", 1);
         PlayerMock rival = rival(4);

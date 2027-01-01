@@ -6,6 +6,7 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import net.kyori.adventure.inventory.Book;
 import org.bukkit.Location;
 import org.bukkit.Particle;
@@ -41,9 +42,14 @@ public class TestPlayer extends PlayerMock {
     final List<Particle> particles = new ArrayList<>();
     /** The last book that was opened, or {@code null}. */
     Book book;
+    private double lastDamage;
 
     public TestPlayer(ServerMock server, String name) {
-        super(server, name);
+        this(server, name, UUID.randomUUID());
+    }
+
+    TestPlayer(ServerMock server, String name, UUID id) {
+        super(server, name, id);
         MISSING.forEach((attribute, value) ->
                 attributes.putIfAbsent(attribute, new AttributeInstanceMock(attribute, value)));
     }
@@ -93,6 +99,16 @@ public class TestPlayer extends PlayerMock {
         } catch (ReflectiveOperationException exception) {
             throw new AssertionError(exception);
         }
+    }
+
+    @Override
+    public double getLastDamage() {
+        return lastDamage;
+    }
+
+    @Override
+    public void setLastDamage(double damage) {
+        lastDamage = damage;
     }
 
     @Override

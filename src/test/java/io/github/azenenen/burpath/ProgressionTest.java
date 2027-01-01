@@ -22,6 +22,7 @@ import org.bukkit.inventory.EquipmentSlotGroup;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.junit.jupiter.api.Test;
+import org.mockbukkit.mockbukkit.entity.PlayerMock;
 import org.mockbukkit.mockbukkit.MockBukkit;
 
 class ProgressionTest extends PluginTestBase {
@@ -128,6 +129,27 @@ class ProgressionTest extends PluginTestBase {
         assertEquals(130, player.getLevel());
         assertEquals(20, maxHealth(player));
         assertEquals(1, errors.size());
+        errors.clear();
+    }
+
+    @Test
+    void whoeverComesBackWhileTheStorageFailsGetsThePathLater() {
+        PlayerMock before = join("Late");
+        give(before, "stone", 4);
+        leave(before);
+        plugin.storageFails = true;
+        rejoin(before);
+        leave(before);
+        // The same player, but a new object, as on a server.
+        PlayerMock after = new TestPlayer(server, "Late", before.getUniqueId());
+        server.addPlayer(after);
+        settle();
+        assertEquals(20, maxHealth(after));
+        plugin.storageFails = false;
+        ticks(600);
+        settle();
+        assertEquals(30, maxHealth(after));
+        assertEquals(20, maxHealth(before));
         errors.clear();
     }
 

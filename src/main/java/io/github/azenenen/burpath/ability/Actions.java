@@ -269,6 +269,11 @@ public final class Actions {
         }
 
         @Override
+        public boolean needsFight() {
+            return action.needsFight();
+        }
+
+        @Override
         public double reach() {
             return action.reach();
         }
@@ -340,6 +345,10 @@ public final class Actions {
         public boolean run(Context context) {
             Player player = context.player();
             player.setHealth(Math.min(health, EffectKeeper.maxHealth(player)));
+            // The blow does not land, so Minecraft would not give the short rest that follows every other one. A
+            // second attacker in the same moment would then kill the player after all.
+            player.setNoDamageTicks(player.getMaximumNoDamageTicks());
+            player.setLastDamage(Math.max(player.getLastDamage(), EffectKeeper.maxHealth(player)));
             return true;
         }
     }

@@ -83,18 +83,26 @@ public final class AbilityListener implements Listener {
             // The Path has to be awake before it can answer, and nobody hears of a blow that does not land.
             abilities.powers().fights().note((LivingEntity) attacker, player);
         }
-        if (blow && event.getFinalDamage() > 0 && (attacker.equals(direct) || direct instanceof Projectile)
+        if (blow && loss(event) > 0 && (attacker.equals(direct) || direct instanceof Projectile)
                 && !abilities.powers().holds().isHeld(player) && abilities.reactsTo(player, Trigger.BLOW)
                 && abilities.trigger(player, Trigger.BLOW, attacker)) {
             event.setCancelled(true);
             return;
         }
-        if (event.getFinalDamage() >= player.getHealth() + player.getAbsorptionAmount()
+        // What golden hearts take is not part of the final damage any more.
+        if (event.getFinalDamage() >= player.getHealth()
                 && type != DamageType.OUT_OF_WORLD && type != DamageType.GENERIC_KILL
                 && abilities.reactsTo(player, Trigger.FATAL)
-                && abilities.trigger(player, Trigger.FATAL, event.getDamageSource().getCausingEntity())) {
+                && abilities.trigger(player, Trigger.FATAL, attacker)) {
             event.setCancelled(true);
         }
+    }
+
+    /** What a player loses from it, golden hearts as well. A blow that a shield stops costs nothing. */
+    @SuppressWarnings("deprecation")
+    private static double loss(EntityDamageEvent event) {
+        return event.getFinalDamage() - (event.isApplicable(EntityDamageEvent.DamageModifier.ABSORPTION)
+                ? event.getDamage(EntityDamageEvent.DamageModifier.ABSORPTION) : 0);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

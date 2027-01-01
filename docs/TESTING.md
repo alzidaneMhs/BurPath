@@ -5,7 +5,7 @@ active abilities in part 4.
 
 ## What has been tested so far
 
-393 automated tests run the plugin with its real files and a real database on a simulated server (MockBukkit). **On a
+398 automated tests run the plugin with its real files and a real database on a simulated server (MockBukkit). **On a
 real server, only earlier builds have been started.** One of them loaded on 1.21.11 and showed the selection and the
 introduction, and the owner has tried abilities of an earlier build. The abilities of this build, with their ice, thorns,
 water, zones and dashes, have never run on a real server, and neither have the effects of `visuals.yml`. The simulation
@@ -180,6 +180,7 @@ second press shows the remaining time, the items in your hands do not swap, and 
 - [ ] Tier 5, Phoenix: let something deadly hit you, for example fall from very high, and then in a fight. You do not die, but
       rise into the air with burning wings and 3 hearts, and in a fight everybody around is thrown back and burns. You land
       softly and keep your items. A second time within 5 minutes you die.
+- [ ] The same with golden hearts: eat a golden apple first, then let something deadly hit you. The Phoenix still comes.
 - [ ] The wings are at your back when you turn, beat, and are gone after 5 seconds. A Totem of Undying is not used up.
 
 **Tide**
@@ -255,6 +256,7 @@ second press shows the remaining time, the items in your hands do not swap, and 
 - [ ] Tier 5: zombies cannot push you, and hurt you clearly less than a player of another Path.
 - [ ] Tier 5: let something deadly hit you, for example fall from very high. You live with 5 hearts. A second time within 3
       minutes you die. With a Totem of Undying in your hand, the totem is not used up the first time.
+- [ ] The same after a golden apple, and with two or more creatures that hit you at once. You live with 5 hearts.
 
 **Storm**
 

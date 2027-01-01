@@ -42,6 +42,11 @@ public record Ability(String id, String path, int tier, AbilityType type, String
         return actions.stream().anyMatch(Action::breaksFree);
     }
 
+    /** Whether nothing of it can happen outside of a fight. */
+    public boolean needsFight() {
+        return type != AbilityType.ACTIVE && !actions.isEmpty() && actions.stream().allMatch(Action::needsFight);
+    }
+
     /** How far away somebody can be so that it still does something to them, or 0 if it is not about others. */
     public double reach() {
         return actions.stream().mapToDouble(Action::reach).max().orElse(0);

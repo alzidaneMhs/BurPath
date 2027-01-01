@@ -68,6 +68,11 @@ public interface Action {
         return false;
     }
 
+    /** Whether it does nothing at all outside of a fight, unless the player starts it themself. */
+    default boolean needsFight() {
+        return false;
+    }
+
     /** How far it looks for somebody around the player, or 0 if it does not. */
     default double reach() {
         return 0;

@@ -28,7 +28,7 @@ All of them can be cancelled and run on the main thread.
 |---|---|
 | `PathSelectEvent` | A player has confirmed a Path, before it is saved |
 | `TierAdvanceEvent` | A player has confirmed an advancement, before it is saved. Path level and quest have been checked, and no levels have been taken yet |
-| `AbilityActivateEvent` | A triggered, periodic or active ability is about to run. Cancelling does not start the cooldown. A periodic one that finds nothing to do tries again every second, with this event each time |
+| `AbilityActivateEvent` | A triggered, periodic or active ability is about to run. Cancelling does not start the cooldown. A periodic one that finds nothing to do tries again every second, with this event each time. One that only works in a fight does not call it before there is one |
 
 Administrator commands do not call the first two.
 
