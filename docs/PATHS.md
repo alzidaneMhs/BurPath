@@ -97,7 +97,7 @@ Sound, vibration and awareness. ID: `echo`
 | 4 | Resonant Beyonder | Resonance | The pulse reaches even further and comes even more often. Replaces Wide Hearing. | every 8s |
 |  |  | Read the Battle | Every fight has a rhythm. Blows and projectiles hurt 15% less, and you strike 15% faster. Replaces Read the Swing. | always |
 | 5 | Echo Beyonder | Perfect Pitch | Nothing around you moves unheard. Whatever you hear glows, even behind walls. Replaces Resonance. | every 6s |
-|  |  | Dead Silence | While you fight, you silence the world every 6 seconds: creatures close to you stand still for 4 seconds and players for 2, as if time had stopped. | every 6s |
+|  |  | Dead Silence | While you fight, you silence the world every 6 seconds: creatures close to you stand still for 5 seconds and players for 3, as if time had stopped. | every 6s |
 |  |  | Crescendo | Every 4 seconds your blow or arrow resounds and grows louder: a boom goes through whoever it hits, and everybody around you is hurt as well, whatever armor they wear. Replaces Resounding Blow. | when it happens, then 4s cooldown |
 |  |  | Foresight | You hear a blow before it is struck. Every 9 seconds one of them misses you completely, and you are faster for a moment. Not while somebody holds you. | when it happens, then 9s cooldown |
 |  |  | Sixth Sense | You notice the moment a creature starts to hunt you, and where it is. | when it happens, then 10s cooldown |

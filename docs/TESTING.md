@@ -201,8 +201,8 @@ second press shows the remaining time, the items in your hands do not swap, and 
 - [ ] Tier 5: about every 9 seconds a blow does nothing at all to you, and you are very fast for 2 seconds.
 - [ ] The text also counts animals and players. Players who sneak are not found, and your own pets are not counted.
 - [ ] Tier 5: you are told when a creature starts to hunt you, also an iron golem. A cow that you lead with wheat does not.
-- [ ] Tier 5: what the text finds glows through walls. In a fight, a creature that comes close stops for 4 seconds,
-      about every 6, and a player for 2.
+- [ ] Tier 5: what the text finds glows through walls. In a fight, a creature that comes close stops for 5 seconds,
+      about every 6, and a player for 3.
 - [ ] Tier 5: go into a cave. Ores within 10 blocks have an outline in their color, only for you, and it does not flicker.
       Break one: its outline is gone after at most 5 seconds.
 

@@ -39,7 +39,7 @@ particles at the final Tier, the list of who got furthest, and more help in figh
   lost: swapping still works without sneaking.
 - **Abilities reach every creature and every player.** The owner asked for literally all of them. Before, only monsters and
   players in a fight were reached, and an ability seemed to need a zombie. The price is that a fight also hurts farm animals
-  and villagers close to it. What works on its own is weaker for players: Dead Silence holds them for 2 seconds instead of 4,
+  and villagers close to it. What works on its own is weaker for players: Dead Silence holds them for 3 seconds instead of 5,
   Eternal Dawn burns them for 4 seconds instead of all the time, and Absolute Winter takes half a heart instead of four.
   `creatures` and `players` can limit all abilities or a single one.
 - **A Path sleeps until its player fights.** The owner does not want anybody to get into a fight by accident, now that every
@@ -81,11 +81,13 @@ particles at the final Tier, the list of who got furthest, and more help in figh
   | 2 | 50 | 53 | 36 | 51 | 54 | 52 | 68 | 64 | 26 | 47 |
   | 3 | 44 | 37 | 58 | 64 | 66 | 40 | 65 | 58 | 22 | 49 |
   | 4 | 39 | 46 | 56 | 57 | 63 | 34 | 69 | 59 | 18 | 61 |
-  | 5 | 53 | 28 | 53 | 65 | 59 | 55 | 56 | 31 | 61 | 39 |
+  | 5 | 51 | 26 | 82 | 58 | 56 | 52 | 52 | 26 | 56 | 41 |
 
   Before the End, Nether, Tide and Void became stronger, the End won 8 to 20 percent, the Tide 3 at Tier 5 and the Void 11.
   Everybody else wins less often than before because of that, above all the Frost at Tiers 3 and 4.
   The owner wants to leave the Frost like that, because it is a Path for the late game.
+  The Echo won 53 percent at Tier 5 before Dead Silence became a second longer. The owner knows the difference and wants to
+  keep it every 6 seconds. With `interval: 8s` it would win about 58 percent.
 
   The simulation knows no terrain, no bows and no skill, and a few percent more or less are chance. It only shows large
   differences.

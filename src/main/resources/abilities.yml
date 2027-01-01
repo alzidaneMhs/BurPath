@@ -750,21 +750,21 @@ echo-dead-silence:
   tier: 5
   type: periodic
   name: Dead Silence
-  description: In a fight, creatures around you stand still for 4 seconds, players for 2.
+  description: In a fight, creatures around you stand still for 5 seconds, players for 3.
   interval: 6s
   sound: block.sculk_shrieker.shriek 0.4 1.6
   effects:
     - type: aura
       radius: 5
       players: none
-      hold: 4s
+      hold: 5s
       wave: SCULK_SOUL
     # Whoever cannot move for most of a fight has none.
     - type: aura
       radius: 5
       creatures: none
       players: all
-      hold: 2s
+      hold: 3s
 
 echo-crescendo:
   path: echo

@@ -273,11 +273,15 @@ class PowerTest extends PluginTestBase {
         assertFalse(canHit(rival));
         assertEquals(0, displays(), "Time has no look");
         ticks(2 * 20);
+        assertFalse(canMove(rival), "3 seconds");
+        ticks(20);
         assertTrue(canMove(rival), "Players are free sooner");
         assertTrue(canHit(rival));
-        ticks(2 * 20);
+        ticks(20);
+        assertFalse(zombie.hasAI(), "5 seconds");
+        ticks(20);
         assertTrue(zombie.hasAI());
-        ticks(2 * 20);
+        ticks(20);
         assertFalse(zombie.hasAI(), "Every 6 seconds");
         assertFalse(canMove(rival));
     }
