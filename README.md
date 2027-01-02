@@ -3,12 +3,12 @@
 Supernatural Paths for Paper and Purpur survival servers. Every player chooses one of ten Paths, gets an
 ability right away, and grows with the experience they collect until they are a Beyonder.
 
-> **Status: hardly tried on a real server.** Version 1.0.0 is covered by 398 automated tests on a simulated
+> **Status: hardly tried on a real server.** Version 1.0.0 is covered by 424 automated tests on a simulated
 > server. The owner has tried an earlier build on a real one, but not yet the stronger abilities of this build.
 > The tests cannot show how it looks, sounds and feels, and they do not run other plugins. Use a test server
 > first and go through [Testing](docs/TESTING.md).
 
-- Ten Paths: Sun, Tide, Echo, End, Nether, Wild, Stone, Storm, Frost and Void, with 138 abilities. Some are strongest early, others late.
+- Ten Paths: Sun, Tide, Echo, End, Nether, Wild, Stone, Storm, Frost and Void, with 143 abilities. Some are strongest early, others late.
 - One ability of every Path is started by the player: sneak and press F.
 - A Path sleeps until its player fights, so nobody gets into a fight by accident.
 - In a fight, abilities reach every creature and every player nearby. Pets and the own team are safe, and settings limit the rest.

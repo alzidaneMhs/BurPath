@@ -243,7 +243,8 @@ public final class AbilityParser {
                 double amount = node.requiredNumber("amount", 0, 10);
                 shown = Text.percent(amount);
                 effects.add(new Lasting.DamageBonus(node.each("targets", lookup::entity, "an entity"),
-                        node.each("if-target-has", lookup::potion, "a potion effect"), amount));
+                        node.each("if-target-has", lookup::potion, "a potion effect"),
+                        node.ticks("after-teleport", 0), amount));
             }
             case "mining-bonus" -> {
                 double amount = node.requiredNumber("amount", 0, 10);
@@ -302,7 +303,8 @@ public final class AbilityParser {
             case "potion-burst" -> actions.add(new Actions.PotionBurst(burst(node)));
             case "heal" -> actions.add(new Actions.Heal(node.requiredNumber("amount", 0, 100)));
             case "blink" -> actions.add(new Actions.Blink(node.requiredNumber("distance", 2, 32),
-                    node.flag("ahead", false)));
+                    node.flag("ahead", false), node.flag("out-of-sight", false)));
+            case "way-back" -> actions.add(new Actions.WayBack(Math.max(20, node.ticks("duration", 100))));
             case "step-behind" -> actions.add(new Actions.StepBehind(node.number("distance", 2, 1, 8),
                     node.number("reach", 16, 2, 64)));
             case "leap" -> actions.add(new Actions.Leap(node.requiredNumber("strength", 0.1, 4),
@@ -336,8 +338,8 @@ public final class AbilityParser {
                         node.ticks("glow", 0)));
             }
             case "warn" -> actions.add(new Actions.Warn());
-            default -> unknownType(node, type, "potion-burst, heal, blink, step-behind, leap, extinguish, break-free, "
-                    + "aura, zone, later, mend, pack, taunt, endure, rescue, ores, hide, sense, warn",
+            default -> unknownType(node, type, "potion-burst, heal, blink, way-back, step-behind, leap, extinguish, "
+                    + "break-free, aura, zone, later, mend, pack, taunt, endure, rescue, ores, hide, sense, warn",
                     "periodic, triggered and active");
         }
     }
@@ -351,7 +353,10 @@ public final class AbilityParser {
                 node.option("damage-type", Harmful.class, Harmful.MAGIC).type, potions(node),
                 node.ticks("ignite", 0), node.flag("until-water", false), node.ticks("freeze", 0),
                 node.number("knockback", 0, 0, 5), node.ticks("hold", 0),
-                node.option("hold-look", Look.class, Look.NONE), node.number("drowning", 0, 0, 100));
+                node.option("hold-look", Look.class, Look.NONE), node.number("drowning", 0, 0, 100),
+                new Aura.Air(around ? node.number("radius-fliers", 0, 1, MAX_RADIUS) : 0, node.ticks("grounded", 0),
+                        node.number("pull", 0, 0, 2), node.number("lift", 0, 0, 2),
+                        node.number("more-in-the-air", 0, 0, 2)));
         return new Aura(around ? radius(node) : node.number("radius", 1, 1, MAX_RADIUS), who,
                 node.option("creatures", Creatures.class, Creatures.ALL),
                 node.option("players", Powers.Rivals.class, Powers.Rivals.ALL), node.flag("undead-only", false),

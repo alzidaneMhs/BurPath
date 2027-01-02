@@ -369,7 +369,7 @@ class MenuTest extends PluginTestBase {
         player.performCommand("burpath choose");
         assertTrue(texts(player).contains("Strongest: Early game"));
         assertTrue(texts(player).contains("Strongest: At noon"));
-        assertTrue(texts(player).contains("Every third blow"));
+        assertTrue(texts(player).contains("Throw them into the air"));
     }
 
     private void assertComplete() {

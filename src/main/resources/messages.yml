@@ -53,8 +53,12 @@ ability:
   no-effect: '<gray><ability> has no effect right now'
   # The same, because nobody is close enough. It does not matter where the player looks.
   no-target: '<gray><ability>: no creature or player within <white><radius></white> blocks'
+  # The player has teleported, and can go back to where they came from.
+  way-back: '<ability> <gray>· press again within <white><time></white> to return'
   # Somebody else's ability keeps the player in place.
   held: '<aqua>You cannot move for <white><time></white>'
+  # Somebody else's ability has brought the player down from the air.
+  grounded: '<aqua>You cannot fly for <white><time></white>'
   # <hostile> is how many of them are monsters.
   sense: '<count> <gray>nearby, <red><hostile></red> hostile · closest: <white><name></white>, <distance> m <direction>'
   warn: '<white><name></white> <gray>is hunting you · <distance> m <direction>'

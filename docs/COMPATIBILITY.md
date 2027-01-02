@@ -32,7 +32,8 @@ needs it more, set `enabled: false` for the active abilities in `abilities.yml`.
 **Plugins that change experience:** BurPath counts what players get after those plugins have changed it. Plugins that
 store experience in bottles or give it back after dying can make the same points count twice.
 
-**Other protection plugins:** four things concern them. The teleport of the Path of the End counts as an ender pearl.
+**Other protection plugins:** four things concern them. Every teleport of the Path of the End, also the way
+back, counts as an ender pearl.
 Damage to players, animals and villagers is an attack by the player who used the ability; if it is prevented, nothing else
 of that hit happens either. Fire is announced with the event for a player who sets somebody on fire. Underworld King changes
 lava to magma for a moment, with the same event as Frost Walker. No ability breaks blocks. Potion effects and holding do no
@@ -44,7 +45,8 @@ villagers have to protect them; if in doubt, put them into a region that denies 
 **Teams:** plugins for name tags and ranks sometimes put many players into the same team of the main scoreboard. Abilities
 then do not reach them. `balance.pvp.spare-teams: false` helps.
 
-**Anti-cheat plugins:** dashes, leaps, knockback and being held move players in ways that such plugins may not expect.
+**Anti-cheat plugins:** dashes, leaps, knockback, wind, being held and being brought down from the air move players in ways
+that such plugins may not expect.
 If one complains, look for an exception for velocity and teleports by plugins.
 
 **Anti-Xray:** Sixth Sense shows ores through walls on purpose, also if the server hides them.
@@ -60,7 +62,10 @@ happens.
 
 - Abilities that hurt animals and villagers have the consequences that Minecraft knows: golems get angry, prices rise, and
   one calm zombified piglin or Enderman that is hit fights back, the piglins all together.
-- The Wither and the Ender Dragon ignore potion effects, and no boss can be held.
+- The Wither and the Ender Dragon ignore potion effects, and no boss can be held or moved by wind.
+- Whoever the Echo brings down falls with the speed that the server sends, and can steer a little if nobody holds them. With a
+  bad connection, it can take a moment until their own game closes the wings. Plugins that let players fly with `/fly` are
+  respected again when the time is over, but players have to start to fly themselves.
 - Experience that Mending uses for repairs does not count for the Path. Neither does `/xp`.
 - After a crash, up to a minute of experience and quest progress is missing. Paths and Tiers are saved at once.
 - Quests cannot tell apart everything that a player could repeat on purpose. Blocks that drop themselves can be placed

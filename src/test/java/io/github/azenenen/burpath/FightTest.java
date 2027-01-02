@@ -401,7 +401,7 @@ class FightTest extends PluginTestBase {
         for (int i = 0; i < 3; i++) {
             blow(player, zombie, 1);
         }
-        assertEquals(200 - 3 - 12 - 5, zombie.getHealth());
+        assertEquals(200 - 3 - 3 - 12 - 5, zombie.getHealth(), "With the wind of the second one");
         assertEquals(195, other.getHealth());
         assertEquals(20, bystander.getHealth(), "They do not fight with the player");
     }

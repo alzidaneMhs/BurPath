@@ -733,16 +733,20 @@ class PowerTest extends PluginTestBase {
         PlayerMock rival = rival(4);
         fight(rival);
         attackedBy(archer, 1);
+        assertEquals(16, near.getHealth(), "The wind comes first");
+        assertTrue(near.getVelocity().getY() > 0.7);
+        ticks(10);
         assertEquals(6, archer.getHealth(), "Wherever they are");
         assertEquals(6, near.getHealth());
         assertEquals(20, far.getHealth());
-        assertEquals(17, rival.getHealth());
+        assertEquals(16.5, rival.getHealth());
         assertEquals(2, plugin.platform.lightning, "More thunder would only be loud");
-        ticks(9 * 20);
+        ticks(8 * 20);
         attackedBy(archer, 1);
         assertEquals(6, archer.getHealth());
-        ticks(20);
+        ticks(30);
         attackedBy(archer, 1);
+        ticks(10);
         assertEquals(0, archer.getHealth());
     }
 

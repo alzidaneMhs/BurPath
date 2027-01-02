@@ -132,7 +132,7 @@ Quests use the same conditions, see `quests.yml`.
 | `hunger` | `amount`, at most `0.5` |
 | `regeneration` | `amount`: how much more a full stomach heals |
 | `stealth` | `amount`, at most `0.9`: creatures notice the player from less far away |
-| `damage-bonus` | `amount`: `0.25` is 25% more damage by the player, also from a distance and with abilities. `targets`: only to these creatures. `if-target-has`: only while they have one of these potion effects, for example `[darkness, blindness]` |
+| `damage-bonus` | `amount`: `0.25` is 25% more damage by the player, also from a distance and with abilities. `targets`: only to these creatures. `if-target-has`: only while they have one of these potion effects, for example `[darkness, blindness]`. `after-teleport: 3s`: only for so long after a teleport of an ability, an ender pearl or chorus fruit |
 | `mining-bonus` | `blocks`, `amount`: breaks these blocks faster |
 | `golden-hearts` | `amount` in health points, `refill`: how long they take to come back after some were lost |
 | `lava-walk` | No settings. Lava below the player is magma, 3 blocks wide, and turns back a few seconds after they have left |
@@ -147,7 +147,8 @@ Several damage reductions multiply: 50% and 20% leave 40% of the damage. Togethe
 |---|---|
 | `potion-burst` | `effect`, `level`, `duration` |
 | `heal` | `amount` in health points |
-| `blink` | `distance`, 2 to 32. A safe place in sight, away from the attacker if possible. With `ahead: true` it goes where the player looks |
+| `blink` | `distance`, 2 to 32. A safe place in sight, away from the attacker if possible. With `ahead: true` it goes where the player looks. With `out-of-sight: true` it turns around a corner, if there is one, to where the attacker cannot see the player, and creatures within 40 blocks lose the player |
+| `way-back` | `duration`, at least a second. Only after a teleport of the same `active` ability that has worked: until then, the same keys bring the player back to where it began, and the cooldown begins again. Not while they are held or ride, if the place is no longer safe, or from more than 64 blocks away |
 | `step-behind` | Only for `attacked` and other triggers with somebody behind them. A safe place in sight, `distance` blocks behind them, 1 to 8, or beside them if there is no room. They can be up to `reach` blocks away, 2 to 64. Not while the player is held, rides or glides. An `aura` with `who: reached` after it is for them, but only if the step has worked |
 | `leap` | `strength`, 0.1 to 4. Throws the player to where they look, always a little upwards. With `flat: true` it goes straight ahead, however high the player looks, and with `up: true` straight up |
 | `break-free` | No settings. Nobody holds the player any longer. An active ability with it can be used while the player is frozen |
@@ -202,6 +203,10 @@ all.
 | `ignite`, `freeze` | How long | none |
 | `until-water` | `true`: they burn until something puts the fire out. Leaving the server does not help | `false` |
 | `knockback` | 0 to 5, away from the middle | 0 |
+| `pull`, `lift` | 0 to 2 blocks per tick. Wind that draws them to the middle, or throws them up, at most 3 blocks above it. Knockback resistance helps against both. It does not move bosses, whoever is held or whoever rides, and does not lift whoever glides | 0 |
+| `more-in-the-air` | `0.3` is 30% more damage to whoever has at least one empty block below them | 0 |
+| `radius-fliers` | How far it reaches players and hostile creatures in the air, if that is further than `radius`: whoever glides or flies, and whoever is too high for a jump | `radius` |
+| `grounded` | For how long players cannot glide, fly or use Riptide. Whoever does falls down without getting hurt, and is no longer pulled down when they land or the time is over. Creatures in the air are only pushed down once | none |
 | `hold` | How long they cannot move. Bosses can, but get Slowness IV for as long | none |
 | `hold-look` | `none`, `ice`, `thorns`, `rock` or `water`. With `none` and `ice` they cannot hit or use anything either | `none` |
 | `drowning` | Damage per second while they cannot move | 0 |

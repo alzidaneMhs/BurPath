@@ -62,7 +62,9 @@ public final class Powers {
     private final Fights fights = new Fights(this);
     private final Stage stage;
     private final Holds holds = new Holds(this);
+    private final Fliers fliers = new Fliers(this);
     private final Zones zones = new Zones(this);
+    private final WaysBack waysBack = new WaysBack(this);
     private final Embers embers;
     private final MagmaPath magma = new MagmaPath(this);
     private final SafeGround ground = new SafeGround(this);
@@ -112,8 +114,16 @@ public final class Powers {
         return holds;
     }
 
+    public Fliers fliers() {
+        return fliers;
+    }
+
     public Zones zones() {
         return zones;
+    }
+
+    public WaysBack waysBack() {
+        return waysBack;
     }
 
     public Embers embers() {
@@ -146,6 +156,7 @@ public final class Powers {
 
     /** Every tick. Costs nothing while nothing is going on. */
     public void tick() {
+        fliers.tick();
         holds.tick();
         zones.tick();
         embers.tick();
@@ -159,6 +170,8 @@ public final class Powers {
     public void clear() {
         zones.closeAll();
         holds.releaseAll();
+        fliers.clear();
+        waysBack.clear();
         magma.restoreAll();
         outlines.clear();
         packs.dismissAll();

@@ -67,8 +67,10 @@ public sealed interface Lasting {
      *
      * @param targets  empty for all
      * @param affected only to those who have one of these potion effects, or empty for all
+     * @param after    only for so many ticks after the player has teleported, or 0 for always
      */
-    record DamageBonus(Set<EntityType> targets, Set<PotionEffectType> affected, double amount) implements Lasting {
+    record DamageBonus(Set<EntityType> targets, Set<PotionEffectType> affected, int after, double amount)
+            implements Lasting {
 
         boolean isFor(Entity target) {
             return (targets.isEmpty() || targets.contains(target.getType()))

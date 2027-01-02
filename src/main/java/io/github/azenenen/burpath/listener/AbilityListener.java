@@ -29,6 +29,8 @@ import org.bukkit.event.entity.EntityTargetLivingEntityEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerRespawnEvent.RespawnReason;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
+import org.bukkit.event.player.PlayerTeleportEvent.TeleportCause;
 import org.bukkit.event.player.PlayerToggleSprintEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.potion.PotionEffect;
@@ -250,8 +252,19 @@ public final class AbilityListener implements Listener {
         }
     }
 
+    /** An ability that teleports is an ender pearl for the server, so that other plugins can forbid it. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onTeleport(PlayerTeleportEvent event) {
+        if (event.getCause() == TeleportCause.ENDER_PEARL || event.getCause() == TeleportCause.CONSUMABLE_EFFECT) {
+            abilities.teleported(event.getPlayer());
+        }
+    }
+
     @EventHandler
     public void onWorldChange(PlayerChangedWorldEvent event) {
+        // Neither of them means anything in another world.
+        abilities.powers().fliers().forget(event.getPlayer());
+        abilities.powers().waysBack().forget(event.getPlayer());
         abilities.refresh(event.getPlayer());
     }
 

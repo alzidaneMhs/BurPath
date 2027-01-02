@@ -2,6 +2,7 @@ package io.github.azenenen.burpath.listener;
 
 import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
 import io.github.azenenen.burpath.ability.AbilityService;
+import io.github.azenenen.burpath.ability.Fliers;
 import io.github.azenenen.burpath.ability.Holds;
 import io.github.azenenen.burpath.ability.Lasting;
 import io.github.azenenen.burpath.ability.MagmaPath;
@@ -21,26 +22,36 @@ import org.bukkit.event.block.BlockExplodeEvent;
 import org.bukkit.event.block.BlockPistonExtendEvent;
 import org.bukkit.event.block.BlockPistonRetractEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.entity.EntityMountEvent;
 import org.bukkit.event.entity.EntityTargetEvent;
+import org.bukkit.event.entity.EntityToggleGlideEvent;
 import org.bukkit.event.entity.ProjectileHitEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerRiptideEvent;
+import org.bukkit.event.player.PlayerToggleFlightEvent;
 
 /** Keeps the rules of what abilities have done to the world: held players, stopped projectiles and hardened lava. */
 public final class PowerListener implements Listener {
 
+    /** Blocks per tick. Whoever falls can move a little to the side, even without moving forward. */
+    private static final double DRIFT = 0.25;
+
     private final AbilityService abilities;
     private final Holds holds;
+    private final Fliers fliers;
     private final MagmaPath magma;
     private final Packs packs;
 
     public PowerListener(AbilityService abilities) {
         this.abilities = abilities;
         this.holds = abilities.powers().holds();
+        this.fliers = abilities.powers().fliers();
         this.magma = abilities.powers().magma();
         this.packs = abilities.powers().packs();
     }
@@ -53,6 +64,11 @@ public final class PowerListener implements Listener {
         }
         Location from = event.getFrom();
         Location to = event.getTo();
+        if (fliers.isSinking(event.getPlayer()) && to.getY() <= from.getY()
+                && Math.hypot(to.getX() - from.getX(), to.getZ() - from.getZ()) < DRIFT) {
+            // Putting them back every time would stop their fall, and they would hang in the air.
+            return;
+        }
         if (to.getX() != from.getX() || to.getZ() != from.getZ() || to.getY() > from.getY()) {
             event.setTo(new Location(from.getWorld(), from.getX(), Math.min(from.getY(), to.getY()), from.getZ(),
                     to.getYaw(), to.getPitch()));
@@ -62,7 +78,39 @@ public final class PowerListener implements Listener {
     /** Nobody can ride away. */
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onMount(EntityMountEvent event) {
-        if (holds.isHeld(event.getEntity())) {
+        if (holds.isHeld(event.getEntity()) || fliers.isSinking(event.getEntity())) {
+            event.setCancelled(true);
+        }
+    }
+
+    // Whoever was brought down from the air cannot fly again at once.
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onGlide(EntityToggleGlideEvent event) {
+        if (event.isGliding() && fliers.refuses(event.getEntity())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onFly(PlayerToggleFlightEvent event) {
+        if (event.isFlying() && fliers.refuses(event.getPlayer())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onRiptide(PlayerRiptideEvent event) {
+        if (fliers.refuses(event.getPlayer())) {
+            event.setCancelled(true);
+        }
+    }
+
+    /** They did not choose to fall. */
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onLanding(EntityDamageEvent event) {
+        if ((event.getCause() == DamageCause.FALL || event.getCause() == DamageCause.FLY_INTO_WALL)
+                && fliers.isSinking(event.getEntity())) {
             event.setCancelled(true);
         }
     }
@@ -108,6 +156,8 @@ public final class PowerListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onDeath(EntityDeathEvent event) {
         holds.forget(event.getEntity());
+        fliers.forget(event.getEntity());
+        abilities.powers().waysBack().forget(event.getEntity());
         abilities.powers().embers().forget(event.getEntity());
         abilities.powers().fights().forget(event.getEntity());
     }

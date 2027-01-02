@@ -5,7 +5,7 @@ active abilities in part 4.
 
 ## What has been tested so far
 
-398 automated tests run the plugin with its real files and a real database on a simulated server (MockBukkit). **On a
+424 automated tests run the plugin with its real files and a real database on a simulated server (MockBukkit). **On a
 real server, only earlier builds have been started.** One of them loaded on 1.21.11 and showed the selection and the
 introduction, and the owner has tried abilities of an earlier build. The abilities of this build, with their ice, thorns,
 water, zones and dashes, have never run on a real server, and neither have the effects of `visuals.yml`. The simulation
@@ -46,7 +46,7 @@ outlines of ores, blocks and particles of effects, and the tags for biomes and d
 
 1. Copy `build/libs/BurPath-1.0.0.jar` into `plugins/` and start the server. If an earlier build is there, stop the
    server first and copy the folder `plugins/BurPath/` somewhere else.
-2. The log must contain `10 Paths and 138 abilities are ready.` and no warnings or errors from BurPath. After an earlier
+2. The log must contain `10 Paths and 143 abilities are ready.` and no warnings or errors from BurPath. After an earlier
    build it also says for each file you never changed that it `is now the one of this version`, and
    `data/burpath.db.v1.bak` exists.
 3. Make yourself an operator: `op <name>` in the console.
@@ -127,17 +127,20 @@ second press shows the remaining time, the items in your hands do not swap, and 
 - [ ] Sun, Solar Flare: a ring of fire runs outwards. **Everybody** around you loses a little more than 4 hearts, burns and flies back.
 - [ ] Tide, Breaker: monsters fly far back. Let go of the sneak key: nothing more happens. Next time, keep sneaking: after a
       second they are in a cage of water and drown for 5 seconds. The water leaves nothing wet and no block behind.
-- [ ] Echo, Shatter Note: the wave of the Warden goes to every creature around you, and one blow kills it.
+- [ ] Echo, Shatter Note: the wave of the Warden goes to every creature around you, and one blow kills it. A second player
+      cannot move for 1.5 seconds.
 - [ ] End, Far Step: you go where you look, up to 12 blocks. Never into walls or through them, over a drop or into lava. A
-      purple wave hurts whoever was next to you before. After 8 seconds it works again.
+      purple wave hurts whoever was next to you before. Particles mark that place. Press the keys again within 5 seconds, but
+      not at once: you are back there. After 8 seconds it works again. Put a block where you were: you cannot return.
 - [ ] Nether, Purgatory: blue fire on the ground goes with you for 5 seconds. Let a skeleton and a blaze or ghast shoot at
       you: everything stops in the air. Afterwards arrows fall down, and no fire is left on the ground.
 - [ ] Wild, Nature's Wrath: 5 hearts at once, more in the next seconds. Thorns grow out of the ground around every monster,
       lean towards it, and hold it for 6 seconds.
 - [ ] Stone, Bulwark: monsters are thrown back and then all come to you, also those that hunted somebody else. You lose half
       as much for 8 seconds, and whoever hits you loses 3 hearts.
-- [ ] Storm, Thunder Leap: lightning strikes everybody within 5 blocks, you fly where you look, and less than a second later
-      it strikes again around you. You land softly. An anti-cheat plugin does not complain.
+- [ ] Storm, Thunder Leap: the wind throws everybody within 5 blocks into the air, and you fly where you look. Lightning
+      strikes them while they are in the air, and a moment later whoever is around you. You land softly. An anti-cheat plugin
+      does not complain, neither about you nor about a second player who was thrown up.
 - [ ] Frost, Frost Nova: every monster is in a block of ice that fits its size, does not move for 5 seconds, and moves as
       always afterwards. Try a zombie, a spider, a slime, a creeper about to explode and a flying phantom.
 - [ ] Void, Abyssal Domain: the ground turns black. It stays there for 10 seconds when you walk away, and is as before
@@ -198,6 +201,14 @@ second press shows the remaining time, the items in your hands do not swap, and 
       20 seconds. The direction is right when you turn around.
 - [ ] Tier 2: only you see particles above monsters. Use a second player to check.
 - [ ] Tier 3: every 5 seconds a boom goes from you to whoever you hit. Tier 5: also to everybody around you.
+- [ ] **A second player with an elytra,** the most important test of this Path. Tier 1, Shatter Note: let them glide past you
+      within 20 blocks. They stop, fall quickly, and are not hurt by the fall. Nothing shakes or throws them back. They are told
+      for how long they cannot fly, and after 4 seconds they can glide and use rockets as always.
+- [ ] The same with a player who uses Riptide in the rain, with `/fly` of another plugin, and high above the void in the End:
+      there they only sink slowly, and can open their wings again before it is too late.
+- [ ] Tier 3: shoot an arrow at somebody who glides. They fall, and can glide again after 2 seconds. Tier 5: fight somebody
+      who glides around you within 16 blocks. Every 6 seconds they fall and are held for 3 seconds.
+- [ ] Bees and parrots more than 8 blocks away survive Shatter Note. Phantoms in the air up to 20 blocks away do not.
 - [ ] Tier 4: your attack recharges a little faster, and monsters hurt you a little less.
 - [ ] Tier 5: about every 9 seconds a blow does nothing at all to you, and you are very fast for 2 seconds.
 - [ ] The text also counts animals and players. Players who sneak are not found, and your own pets are not counted.
@@ -217,7 +228,13 @@ second press shows the remaining time, the items in your hands do not swap, and 
 - [ ] Ender pearls hurt less with each Tier, and from Tier 1 the cooldown is shorter.
 - [ ] Tier 3: let a zombie hit you below 35% of your health. You are teleported to a safe place that you could see:
       never into a wall, over a drop, into lava or through a closed door. Try it in a small room, on a tower and in a
-      cave. It works again only after a minute. You do not land next to the zombie again.
+      cave. It works again only after a minute. You do not land next to the zombie again, and it no longer hunts you.
+- [ ] Tier 3: the same with a second player who hits you next to a house or a hill. Most of the time they cannot see where you
+      are, and they see nothing for 2.5 seconds. On an empty plain you are at least far away.
+- [ ] Tier 4, Long Step: up to 18 blocks. A player of the Storm who chases you cannot sprint after you at once. Return, and
+      wait for the cooldown of 10 seconds. Try it as well while somebody of the Echo or Frost holds you: you stay.
+- [ ] Tier 2: hit something right after an ender pearl, and again 5 seconds later. The first blow does a little more damage.
+- [ ] In a region that forbids ender pearls, neither the step nor the way back works.
 - [ ] Tier 5: the same, and your health comes back quickly afterwards.
 
 **Nether**
@@ -264,12 +281,17 @@ second press shows the remaining time, the items in your hands do not swap, and 
 - [ ] Tier 1: hit a zombie three times, also with arrows. The first two blows each add a small light that circles around you,
       with a sound. The third one calls lightning. After a fight it begins again.
 - [ ] Tier 3: the lightning also reaches everybody within 6 blocks. Tier 5: already with every second blow.
-- [ ] Many blows in a row do not sound like a thunderstorm to players far away. Only the landing of Thunder Leap and Storm King
-      make real thunder.
-- [ ] Tier 4: rush past a zombie in a fight. Lightning strikes it.
+- [ ] Tier 2: the second blow throws a zombie about 2 blocks up, and the third one strikes it there. Then a second player, one
+      with netherite armor, who should rise less, and the Warden, who stays where it is.
+- [ ] Many blows in a row do not sound like a thunderstorm to players far away. Only Thunder Leap, Cyclone and Storm King make
+      real thunder.
+- [ ] Tier 4, Cyclone: where you land, a whirlwind stays for 3 seconds. Monsters and players are pulled to its middle and float
+      up and down, and lightning strikes them every second. Afterwards everybody moves as always. It feels fair to the
+      second player: they can still hit, shoot and get out with an ender pearl.
+- [ ] Tier 4: rush past a zombie in a fight. The wind throws it aside. Tier 5: lightning strikes it as well.
 - [ ] Tier 4: starting to sprint throws you forward and makes you faster. Speed II is there again right after it.
 - [ ] Tier 5: the same, clearly further, every 15 seconds.
-- [ ] Tier 5: let a zombie hit you. Lightning strikes it and every other monster around you, every 10
+- [ ] Tier 5: let a zombie hit you. It and every other monster around you is thrown up, and then struck by lightning, every 10
       seconds. Nothing burns.
 
 **Frost**

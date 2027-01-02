@@ -83,6 +83,8 @@ public final class AbilityService {
         private Material digging = Material.AIR;
         private int lastCombat;
         private int hiddenUntil;
+        /** When the player has teleported the last time, by an ability or an ender pearl. */
+        private int teleported = Integer.MIN_VALUE / 2;
         private boolean repairing;
     }
 
@@ -159,6 +161,8 @@ public final class AbilityService {
     /** Takes everything back before a player leaves or the plugin stops. */
     public void leave(Player player) {
         powers.holds().forget(player);
+        powers.fliers().forget(player);
+        powers.waysBack().forget(player);
         powers.ground().forget(player);
         powers.fights().forget(player);
         powers.packs().dismiss(player);
@@ -431,6 +435,10 @@ public final class AbilityService {
                 continue;
             }
             found = true;
+            if (powers.waysBack().isReady(player, ability)) {
+                goBack(player, session, ability);
+                continue;
+            }
             int left = cooldownLeft(player.getUniqueId(), ability);
             // Whoever presses a key gets an answer every time.
             if (left > 0) {
@@ -441,6 +449,19 @@ public final class AbilityService {
             }
         }
         return found;
+    }
+
+    /** The second half of an ability that has already begun, so it does not have to be ready. */
+    private void goBack(Player player, Session session, Ability ability) {
+        Location here = player.getLocation();
+        if (powers.holds().isFrozen(player) || !new AbilityActivateEvent(player, ability.id()).callEvent()
+                || !powers.waysBack().take(player)) {
+            player.sendActionBar(configuration.get().messages().text("ability.no-effect", "ability", ability.name()));
+            return;
+        }
+        // Two steps, and then a whole break.
+        rest(player, ability, ability.cooldown());
+        show(player, session, ability, here);
     }
 
     /** Tells apart that nobody is there from everything else, because only the player can do something about that. */
@@ -467,7 +488,6 @@ public final class AbilityService {
         if (!new AbilityActivateEvent(player, ability.id()).callEvent()) {
             return false;
         }
-        Configuration current = configuration.get();
         // Before the actions, because they can cause events that would trigger the ability again.
         if (ability.cooldown() > 0) {
             rest(player, ability, ability.cooldown());
@@ -488,6 +508,13 @@ public final class AbilityService {
             }
             return false;
         }
+        show(player, session, ability, start);
+        return true;
+    }
+
+    /** Lets everybody see and hear that an ability has worked. */
+    private void show(Player player, Session session, Ability ability, Location start) {
+        Configuration current = configuration.get();
         if (ability.sound() != null && current.settings().sounds()) {
             if (ability.type() == AbilityType.ACTIVE) {
                 // Everybody around should notice that something is coming.
@@ -503,10 +530,12 @@ public final class AbilityService {
         }
         powers.stage().play(powers.stage().look(ability.id()).cast(), Spot.around(player, start));
         if (ability.type().needsRest() && !ability.hasOwnText() && current.settings().activationMessages()) {
-            player.sendActionBar(current.messages().text("ability.activated", "ability",
-                    Component.text(ability.name(), session.path.color())));
+            Component name = Component.text(ability.name(), session.path.color());
+            int wayBack = powers.waysBack().ticksLeft(player, ability);
+            player.sendActionBar(wayBack == 0 ? current.messages().text("ability.activated", "ability", name)
+                    : current.messages().text("ability.way-back", "ability", name, "time",
+                            Durations.write(current.messages(), wayBack)));
         }
-        return true;
     }
 
     /** Ticks until the ability is ready, 0 if it is. */
@@ -531,9 +560,19 @@ public final class AbilityService {
 
     /** What damage by the player is multiplied with. */
     public double damageDealt(Player player, Entity target) {
-        return 1 + lasting(player, Lasting.DamageBonus.class)
+        Session session = sessions.get(player.getUniqueId());
+        return session == null ? 1 : 1 + lasting(player, Lasting.DamageBonus.class)
                 .filter(bonus -> bonus.isFor(target))
+                .filter(bonus -> bonus.after() == 0 || now() - session.teleported <= bonus.after())
                 .mapToDouble(Lasting.DamageBonus::amount).sum();
+    }
+
+    /** Notes that a player has folded space, and is somewhere else than others expect. */
+    public void teleported(Player player) {
+        Session session = sessions.get(player.getUniqueId());
+        if (session != null) {
+            session.teleported = now();
+        }
     }
 
     /** What is left of damage to the player, from 0 to 1. */

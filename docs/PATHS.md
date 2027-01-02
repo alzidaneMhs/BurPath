@@ -83,22 +83,22 @@ Oceans, currents and deep water. ID: `tide`
 
 Sound, vibration and awareness. ID: `echo`
 
-**Strongest:** Mid to late game. Hear every blow coming, and answer with booms that no armor stops.
+**Strongest:** Mid to late game. Nobody gets away. Your booms stun, and bring down whoever flies.
 
 | Tier | Title | Ability | What it does | Works |
 |---|---|---|---|---|
 | 0 | Path of the Echo | Faint Tremor | Now and then you feel who is close to you, creature or player. | every 20s |
 | 1 | Hushed Ear | Sharp Ear | You feel creatures and players from further away. Replaces Faint Tremor. | every 15s |
-|  |  | Shatter Note | You scream like a Warden. The boom kills every creature around you in one blow. Bosses and other players are badly wounded, whatever armor they wear. | **sneak + F**, then 40s cooldown |
+|  |  | Shatter Note | You scream like a Warden. The boom kills every creature within 8 blocks in one blow. Bosses and other players are badly wounded, whatever armor they wear, and players cannot move for 1.5 seconds. Players and hostile creatures in the air hear it from 20 blocks away: they fall, and players cannot fly again for 4 seconds. | **sneak + F**, then 40s cooldown |
 | 2 | Sculk-Touched | Awareness Pulse | A pulse that only you can see marks every creature and player around you. Replaces Sharp Ear. | every 12s |
 |  |  | Read the Swing | You hear a blow before it lands. Blows and projectiles hurt 10% less. | always |
 | 3 | Reader of Tremors | Wide Hearing | The pulse reaches further and comes more often. Replaces Awareness Pulse. | every 10s |
-|  |  | Resounding Blow | Every 5 seconds your blow or arrow resounds: a boom goes through whoever it hits, whatever armor they wear. | when it happens, then 5s cooldown |
+|  |  | Resounding Blow | Every 5 seconds your blow or arrow resounds: a boom goes through whoever it hits, whatever armor they wear. Whoever flies falls, and players cannot fly again for 2 seconds. | when it happens, then 5s cooldown |
 | 4 | Resonant Beyonder | Resonance | The pulse reaches even further and comes even more often. Replaces Wide Hearing. | every 8s |
 |  |  | Read the Battle | Every fight has a rhythm. Blows and projectiles hurt 15% less, and you strike 15% faster. Replaces Read the Swing. | always |
 | 5 | Echo Beyonder | Perfect Pitch | Nothing around you moves unheard. Whatever you hear glows, even behind walls. Replaces Resonance. | every 6s |
-|  |  | Dead Silence | While you fight, you silence the world every 6 seconds: creatures close to you stand still for 5 seconds and players for 3, as if time had stopped. | every 6s |
-|  |  | Crescendo | Every 4 seconds your blow or arrow resounds and grows louder: a boom goes through whoever it hits, and everybody around you is hurt as well, whatever armor they wear. Replaces Resounding Blow. | when it happens, then 4s cooldown |
+|  |  | Dead Silence | While you fight, you silence the world every 6 seconds: creatures within 5 blocks stand still for 5 seconds and players for 3, as if time had stopped. Whoever flies within 16 blocks falls and is held as well, and players cannot fly again for 4 seconds. | every 6s |
+|  |  | Crescendo | Every 4 seconds your blow or arrow resounds and grows louder: a boom goes through whoever it hits, and everybody around you is hurt as well, whatever armor they wear. Whoever flies falls, and players cannot fly again for 2 seconds. Replaces Resounding Blow. | when it happens, then 4s cooldown |
 |  |  | Foresight | You hear a blow before it is struck. Every 9 seconds one of them misses you completely, and you are faster for a moment. Not while somebody holds you. | when it happens, then 9s cooldown |
 |  |  | Sixth Sense | You notice the moment a creature starts to hunt you, and where it is. | when it happens, then 10s cooldown |
 |  |  | Sixth Sense: Ores | You feel every ore within 10 blocks. Only you see its outline, through every wall. | every 5s |
@@ -115,22 +115,25 @@ Sound, vibration and awareness. ID: `echo`
 
 Pearls, rifts and folded space. ID: `end`
 
-**Strongest:** Mid to late game, and getting away. Let them hit you, step behind them, and strike where they do not look.
+**Strongest:** Mid to late game, and getting away. Step behind them, strike, and be gone before they have turned around.
 
 | Tier | Title | Ability | What it does | Works |
 |---|---|---|---|---|
 | 0 | Path of the End | Soft Landing | Ender pearls hurt 40% less. | always |
 | 1 | Pearlhand | Quick Hand | Ender pearls hurt 60% less and are ready 20% sooner. Replaces Soft Landing. | always |
-|  |  | Far Step | You step through the air to where you look, up to 12 blocks away. Where you were, a purple wave tears 5 hearts out of everybody. | **sneak + F**, then 8s cooldown |
+|  |  | Far Step | You step through the air to where you look, up to 12 blocks away. Where you were, a purple wave tears 5 hearts out of everybody, and particles mark the place. Within 5 seconds the same keys bring you back there, and the cooldown begins again. | **sneak + F**, then 8s cooldown |
 |  |  | Backstep | When somebody within 12 blocks hits you, you step 2 blocks behind them and look at their back. Not while you sneak, glide, ride or are held, and not if there is no safe place. | when it happens, then 3s cooldown |
 |  |  | Blind Spot | Your blow or arrow from behind tears out 2.5 more hearts from players and 4 from creatures, whatever armor they wear. | when it happens, then 3s cooldown |
 | 2 | Chorus-Touched | Pearl Mastery | Ender pearls hurt 80% less and are ready 40% sooner. Replaces Quick Hand. | always |
 |  |  | Half Here | A part of you is always elsewhere. Blows and projectiles hurt 15% less. | always |
+|  |  | Folded Blade | Your blade is still folded when you arrive. For 3 seconds after every teleport, also with an ender pearl or chorus fruit, you deal 10% more damage. | always |
 | 3 | Rift Stepper | Phantom Step | You step behind whoever hits you, and they cannot see for 1.5 seconds. Replaces Backstep. | when it happens, then 3s cooldown |
-|  |  | Rift Step | When an attack leaves you badly hurt, you slip through a rift to a safe spot in sight. | when it happens, then 1m cooldown |
-| 4 | Riftbound Beyonder | Rift Stride | Your rift reaches further and recovers sooner. Replaces Rift Step. | when it happens, then 45s cooldown |
+|  |  | Rift Step | When an attack leaves you with less than 35% of your health, you slip through a rift to a safe spot up to 12 blocks away, around a corner if there is one, where your attacker cannot see you. Everybody close to where you were is blind for 2.5 seconds, and creatures lose you. | when it happens, then 1m cooldown |
+| 4 | Riftbound Beyonder | Rift Stride | Your rift reaches 14 blocks, blinds for 3 seconds and recovers sooner. Replaces Rift Step. | when it happens, then 45s cooldown |
+|  |  | Long Step | You step up to 18 blocks to where you look. Everybody you leave loses 5 hearts and is blind for 2 seconds. Within 6 seconds the same keys bring you back. Replaces Far Step. | **sneak + F**, then 10s cooldown |
+|  |  | Rift Edge | For 3 seconds after every teleport you deal 15% more damage. Replaces Folded Blade. | always |
 |  |  | Elsewhere | Most of you is somewhere else. Blows and projectiles hurt 18% less. Replaces Half Here. | always |
-| 5 | Ender Beyonder | Riftborn | Your rift reaches even further. You leave it with Resistance, and your wounds close very fast. Replaces Rift Stride. | when it happens, then 30s cooldown |
+| 5 | Ender Beyonder | Riftborn | Your rift reaches 16 blocks and opens below 40% of your health. You leave it with Resistance, and your wounds close very fast. Replaces Rift Stride. | when it happens, then 30s cooldown |
 |  |  | Unseen Blade | Your blow or arrow from behind tears out 2.5 more hearts from players and 7 from creatures, more often than before. It also slows them for 2 seconds and heals you by half a heart. Replaces Blind Spot. | when it happens, then 2s cooldown |
 |  |  | Pearl Ascendant | Ender pearls hurt 100% less and are ready 60% sooner. Replaces Pearl Mastery. | always |
 
@@ -236,23 +239,25 @@ The toughest of all, for defense and mining. ID: `stone`
 
 ## Path of the Storm
 
-Lightning, wind and speed. ID: `storm`
+Wind, lightning and speed. ID: `storm`
 
-**Strongest:** Early game. Hit fast and often. Every third blow calls lightning.
+**Strongest:** Early game. Throw them into the air with your wind, and let lightning strike them there.
 
 | Tier | Title | Ability | What it does | Works |
 |---|---|---|---|---|
 | 0 | Path of the Storm | Light Step | You move 3% faster. | always |
 | 1 | Child of the Breeze | Tailwind | You move 6% faster and strike 10% faster. Replaces Light Step. | always |
-|  |  | Thunder Leap | Lightning strikes everybody around you, and the wind throws you to where you look. A moment later it strikes again, wherever you are then. No armor helps against it. You land softly. | **sneak + F**, then 15s cooldown |
-|  |  | Static Charge | Every blow and arrow that hits charges you. The third one lets go of it, and lightning strikes whoever it hits, whatever armor they wear. | when it happens, then 1s cooldown |
+|  |  | Thunder Leap | The wind throws everybody around you into the air, and you to where you look. Lightning strikes them where they were, and then whoever is around you when you arrive. It hurts 30% more in the air, and no armor helps against it. You land softly. | **sneak + F**, then 15s cooldown |
+|  |  | Static Charge | Every blow and arrow that hits charges you. The third one lets go of it, and lightning strikes whoever it hits, whatever armor they wear. It hurts 30% more in the air. | when it happens, then 1s cooldown |
 | 2 | Gale Runner | Gale Stride | You move 8% faster, strike 15% faster and can fall a little further without getting hurt. Replaces Tailwind. | always |
+|  |  | Updraft | The wind in your second blow throws whoever it hits into the air, so that the lightning of the third one finds them there. | when it happens, then 5s cooldown |
 | 3 | Skybreaker | Carried by Wind | Falls hurt 40% less, and the wind turns blows and projectiles aside, so that they hurt 5% less. | always |
-|  |  | Chain Lightning | Every third blow or arrow that hits lets lightning strike whoever it hits. From there it jumps to everybody around you. Replaces Static Charge. | when it happens, then 1s cooldown |
-| 4 | Tempest Beyonder | Slipstream | Starting to sprint throws you forward and gives you a burst of speed. In a fight, lightning strikes whoever you rush past. | when it happens, then 20s cooldown |
-| 5 | Storm Beyonder | Thunderhead | Starting to sprint shoots you far ahead like lightning, and you are much faster for 5 seconds. In a fight, lightning strikes whoever you rush past. Replaces Slipstream. | when it happens, then 15s cooldown |
-|  |  | Tempest | Already every second blow or arrow that hits lets lightning strike whoever it hits, and everybody around you. Replaces Chain Lightning. | when it happens, then 1s cooldown |
-|  |  | Storm King | Whoever hits you is struck by lightning, wherever they are, and so is everybody around you. | when it happens, then 10s cooldown |
+|  |  | Chain Lightning | Every third blow or arrow that hits lets lightning strike whoever it hits. From there it jumps to everybody around you. It hurts 30% more in the air. Replaces Static Charge. | when it happens, then 1s cooldown |
+| 4 | Tempest Beyonder | Slipstream | Starting to sprint throws you forward and gives you a burst of speed. In a fight, the wind throws aside whoever you rush past. | when it happens, then 20s cooldown |
+|  |  | Cyclone | The wind throws everybody around you into the air, and you to where you look. There a whirlwind stays for 3 seconds: it pulls everybody within 6 blocks to its middle and lifts them, and lightning strikes them every second. Replaces Thunder Leap. | **sneak + F**, then 20s cooldown |
+| 5 | Storm Beyonder | Thunderhead | Starting to sprint shoots you far ahead like lightning, and you are much faster for 5 seconds. In a fight, wind and lightning throw aside whoever you rush past. Replaces Slipstream. | when it happens, then 15s cooldown |
+|  |  | Tempest | Already every second blow or arrow that hits lets lightning strike whoever it hits, and everybody around you. It hurts 30% more in the air. Replaces Chain Lightning. | when it happens, then 1s cooldown |
+|  |  | Storm King | When somebody hits you, the wind throws them and everybody around you into the air, wherever your attacker is. Half a second later lightning strikes them there. | when it happens, then 10s cooldown |
 |  |  | Eye of the Storm | You move 12% faster and strike 15% faster. Falls hurt 70% less, lightning 75% less, and blows and projectiles 15% less. Replaces Gale Stride and Carried by Wind. | always |
 
 | Quest for Tier | What to do |

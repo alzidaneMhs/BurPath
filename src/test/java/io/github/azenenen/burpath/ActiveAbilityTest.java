@@ -55,7 +55,8 @@ class ActiveAbilityTest extends PluginTestBase {
             String name = configuration().unlocked(path, 1).stream()
                     .filter(ability -> ability.type() == AbilityType.ACTIVE).findFirst().orElseThrow().name();
             assertFalse(press(true), path);
-            assertEquals(name, actionBar(player));
+            String started = actionBar(player);
+            assertEquals(path.equals("end") ? name + " · press again within 5s to return" : name, started);
             // It answers every time, not only once in a while.
             for (int i = 0; i < 2; i++) {
                 assertFalse(press(true), path);
@@ -138,12 +139,13 @@ class ActiveAbilityTest extends PluginTestBase {
         Zombie left = spawn(Zombie.class, 3);
         Zombie landing = spawn(Zombie.class, 12);
         press(true);
-        assertEquals(12, left.getHealth());
+        assertEquals(17, left.getHealth(), "Only wind at first");
+        assertTrue(left.getVelocity().getY() > 0.7);
         assertEquals(20, landing.getHealth());
         player.teleport(player.getLocation().add(10, 0, 0));
         ticks(17);
-        assertEquals(12, left.getHealth());
-        assertEquals(12, landing.getHealth());
+        assertEquals(13, left.getHealth());
+        assertEquals(13, landing.getHealth());
     }
 
     @Test

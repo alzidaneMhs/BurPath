@@ -9,6 +9,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 import net.kyori.adventure.key.Key;
 import org.bukkit.Color;
@@ -35,6 +36,8 @@ public final class FakePlatform implements Platform {
     boolean rain;
     float charge = 1;
     boolean clear = true;
+    /** Walls between two places. */
+    BiPredicate<Location, Location> sight = (from, to) -> true;
     boolean safe = true;
     int lightning;
     /** What abilities have hurt somebody with. */
@@ -124,7 +127,7 @@ public final class FakePlatform implements Platform {
 
     @Override
     public boolean isClear(Location from, Location to) {
-        return clear;
+        return clear && sight.test(from, to);
     }
 
     @Override

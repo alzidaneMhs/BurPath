@@ -1,6 +1,7 @@
 package io.github.azenenen.burpath.ability;
 
 import io.github.azenenen.burpath.util.Text;
+import io.github.azenenen.burpath.visual.Spot;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -122,12 +123,17 @@ public final class Actions {
      * Moves the player to a safe place that can be seen from here, away from the attacker if possible. Walls,
      * the world border, unloaded chunks and regions that forbid it are respected.
      *
-     * @param ahead whether it goes where the player looks instead
+     * @param ahead  whether it goes where the player looks instead
+     * @param hidden whether it turns around a corner, if there is one, to where the attacker cannot see the player.
+     *               Creatures lose the player either way
      */
-    public record Blink(double distance, boolean ahead) implements Action {
+    public record Blink(double distance, boolean ahead, boolean hidden) implements Action {
 
         private static final int ATTEMPTS = 40;
+        private static final int CORNERS = 24;
         private static final int VERTICAL = 3;
+        private static final double EYES = 1.6;
+        private static final Hide LOST = new Hide(40, 3 * 20);
 
         @Override
         public boolean run(Context context) {
@@ -136,15 +142,41 @@ public final class Actions {
                 return false;
             }
             Location start = player.getLocation();
-            for (int attempt = 0; attempt < ATTEMPTS; attempt++) {
-                Location goal = candidate(context, start, attempt);
+            boolean hunted = hidden && context.cause() instanceof LivingEntity hunter && hunter.isValid()
+                    && hunter.getWorld().equals(start.getWorld());
+            for (int attempt = hunted ? -CORNERS : 0; attempt < ATTEMPTS; attempt++) {
+                Location goal = attempt < 0 ? corner(context, start, (LivingEntity) context.cause())
+                        : candidate(context, start, attempt);
                 // Region plugins know how to deny ender pearls, also those that BurPath does not know.
                 if (goal != null && player.teleport(goal, TeleportCause.ENDER_PEARL)) {
                     player.setFallDistance(0);
+                    if (hidden) {
+                        LOST.run(context);
+                    }
                     return true;
                 }
             }
             return false;
+        }
+
+        /**
+         * A place that the hunter cannot see. It takes two steps to get there, each of them in sight of the one
+         * before, so this does not lead through walls either.
+         */
+        private Location corner(Context context, Location start, LivingEntity hunter) {
+            ThreadLocalRandom random = ThreadLocalRandom.current();
+            Vector first = new Vector(0, 0, distance * random.nextDouble(0.3, 0.7))
+                    .rotateAroundY(random.nextDouble(2 * Math.PI));
+            Location turn = near(context, start, start.clone().add(first));
+            if (turn == null) {
+                return null;
+            }
+            double angle = random.nextDouble(Math.toRadians(30), Math.toRadians(120));
+            Vector second = first.clone().normalize().multiply(distance * random.nextDouble(0.4, 0.8))
+                    .rotateAroundY(random.nextBoolean() ? angle : -angle);
+            Location goal = near(context, turn, turn.clone().add(second), turn.clone().add(0, EYES, 0));
+            return goal == null || goal.distanceSquared(hunter.getLocation()) < distance * distance / 4
+                    || context.platform().isClear(hunter.getEyeLocation(), goal.clone().add(0, EYES, 0)) ? null : goal;
         }
 
         private Location candidate(Context context, Location start, int attempt) {
@@ -170,8 +202,13 @@ public final class Actions {
             return near(context, start, start.clone().add(away.normalize().multiply(length)));
         }
 
-        /** A safe place at, above or below a point, or {@code null}. */
+        /** A safe place at, above or below a point that the player can see, or {@code null}. */
         private static Location near(Context context, Location start, Location around) {
+            return near(context, start, around, context.player().getEyeLocation());
+        }
+
+        /** @param eyes where it has to be visible from */
+        private static Location near(Context context, Location start, Location around, Location eyes) {
             if (!around.isChunkLoaded() || !around.getWorld().getWorldBorder().isInside(around)) {
                 return null;
             }
@@ -181,7 +218,7 @@ public final class Actions {
                         around.getBlockY() + height, around.getBlockZ() + 0.5, start.getYaw(), start.getPitch());
                 if (goal.getY() > goal.getWorld().getMinHeight() && goal.getY() < goal.getWorld().getMaxHeight() - 2
                         && context.platform().isSafe(goal)
-                        && context.platform().isClear(context.player().getEyeLocation(), goal.clone().add(0, 1.6, 0))
+                        && context.platform().isClear(eyes, goal.clone().add(0, EYES, 0))
                         && wayIsAllowed(context, start, goal)) {
                     return goal;
                 }
@@ -189,7 +226,19 @@ public final class Actions {
             return null;
         }
 
-        private static boolean wayIsAllowed(Context context, Location start, Location goal) {
+        /** Where a player can return to who stood, swam or jumped here a moment ago, or {@code null}. */
+        static Location below(Context context, Location place) {
+            for (int height = 0; height <= VERTICAL; height++) {
+                Location goal = place.clone().subtract(0, height, 0);
+                goal.setY(height == 0 ? place.getY() : goal.getBlockY());
+                if (goal.getY() > goal.getWorld().getMinHeight() && context.platform().isSafe(goal)) {
+                    return goal;
+                }
+            }
+            return null;
+        }
+
+        static boolean wayIsAllowed(Context context, Location start, Location goal) {
             Vector way = goal.toVector().subtract(start.toVector());
             int steps = Math.max(1, (int) Math.ceil(way.length()));
             for (int step = 1; step <= steps; step++) {
@@ -198,6 +247,31 @@ public final class Actions {
                     return false;
                 }
             }
+            return true;
+        }
+    }
+
+    /**
+     * Lets the player return to where the ability began, with the same key. Only after a teleport that has worked.
+     *
+     * @param ticks how long they can
+     */
+    public record WayBack(int ticks) implements Action {
+        @Override
+        public boolean run(Context context) {
+            Player player = context.player();
+            Location start = context.start();
+            if (!player.getWorld().equals(start.getWorld()) || player.getLocation().distanceSquared(start) < 1) {
+                return false;
+            }
+            Location goal = Blink.below(context, start);
+            if (goal == null) {
+                return false;
+            }
+            Powers powers = context.powers();
+            powers.waysBack().open(goal, ticks, context);
+            // Whoever follows can see it as well, and wait there.
+            powers.stage().play(powers.stage().look(context.ability().id()).charge(), Spot.at(goal, player));
             return true;
         }
     }

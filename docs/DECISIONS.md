@@ -58,8 +58,22 @@ particles at the final Tier, the list of who got furthest, and more help in figh
   of those against it miss.
 - **Every Path has its time.** The owner wants some to be strongest early, some in the middle and some late, each with its
   own way to play. `strongest` and `style` in `paths.yml` tell players before they choose, because they can only choose once.
+- **Nobody flies away from the Echo.** The owner found that its stun did nothing to players with an elytra. Three things were
+  wrong: it only reached 5 blocks every 6 seconds and only from Tier 5 on, holding somebody never closed their wings, and
+  whoever pressed a key in the air was put back with every step and hung there. Now whoever flies is reached from further
+  away, falls first and is held then, and the wings stay closed a little longer than the stun. On the ground nothing
+  reaches further than before, so the answer to the Echo is to land, keep away from it, or break the line with a pearl.
+- **Falling because of the Echo does not hurt,** and over the void players only sink slowly. A stun that ends with a deadly
+  fall from 100 blocks would not be a stun. Nobody stays stuck either: landing, dying, leaving, another world, another
+  game mode, and the end of the time all set them free.
+- **Far away, the Echo only reaches enemies in the air.** Shatter Note kills creatures with one blow. With 20 blocks for
+  everything that flies, it would empty the next bee farm.
 - **The Storm is for the early game.** It had nothing to hurt anybody with before Tier 5. Now every third blow is lightning
   from Tier 1 on, and Thunder Leap strikes twice. Most of it does not grow with the Tiers, while other Paths catch up.
+- **The Storm is wind first, and lightning after it.** The owner found it too much like a Path of thunder. The wind throws
+  others into the air, and lightning hurts 30% more there, so that one leads to the other. To pay for it, its lightning
+  became weaker on the ground. Knockback resistance, such as that of netherite, helps against the wind and with it against
+  the additional damage, and Cyclone has a longer break than Thunder Leap.
 - **The lightning of the Storm ignores armor.** With the damage of real lightning, diamond armor left almost nothing of it,
   and numbers that are felt through diamond would kill a player without armor with one key press.
 - **The Nether is about wounds.** It hits harder the less health is left, and its blows wither. Purgatory was all it had for
@@ -68,6 +82,14 @@ particles at the final Tier, the list of who got furthest, and more help in figh
   changed little, because an attacker has to wait for their next blow anyway. That is why blows from behind hurt more. The
   attacker can be 12 blocks away, less than what the rift reaches, so that an arrow does not bring a player back who has just
   got away. Whoever sneaks stays where they are, for example on a bridge.
+- **The End can take its step back.** The owner wanted it to be able to get away from fast Paths such as the Storm. A longer
+  step alone did not help, because whoever follows is there a moment later. Now the follower has to guess whether the
+  player returns. The way back is marked, works once, begins the cooldown again, and not while somebody holds the player.
+- **The rift turns around a corner, and blinds.** In the open, somebody fast had the player again within a second. Whoever is
+  blind cannot start to sprint, which is what the dashes of the Storm need. Each part of the way around the corner is in sight
+  of the one before, so the rift never leads through walls.
+- **The End strikes harder after every teleport,** because the owner asked for more damage as well. 15% and 25% made it win
+  nearly every simulated duel at Tier 4, so it became 10% and 15%.
 - **Tide and Void only became a little stronger,** as the owner wanted, but both had nothing for a normal fight on land. Now
   their blows do something: they crash like a wave, or darken the eyes. The Void hits harder whoever is in the dark. In water,
   the Tide wins about three of four duels at Tier 3 and all of them at Tier 5.
@@ -77,11 +99,11 @@ particles at the final Tier, the list of who got furthest, and more help in figh
 
   | Tier | Sun | Tide, on land | Echo | End | Nether | Wild | Stone | Storm | Frost | Void |
   |---|---|---|---|---|---|---|---|---|---|---|
-  | 1 | 45 | 36 | 44 | 34 | 52 | 72 | 59 | 65 | 48 | 45 |
-  | 2 | 50 | 53 | 36 | 51 | 54 | 52 | 68 | 64 | 26 | 47 |
-  | 3 | 44 | 37 | 58 | 64 | 66 | 40 | 65 | 58 | 22 | 49 |
-  | 4 | 39 | 46 | 56 | 57 | 63 | 34 | 69 | 59 | 18 | 61 |
-  | 5 | 51 | 26 | 82 | 58 | 56 | 52 | 52 | 26 | 56 | 41 |
+  | 1 | 42 | 36 | 54 | 31 | 52 | 72 | 59 | 66 | 44 | 44 |
+  | 2 | 50 | 48 | 39 | 64 | 53 | 47 | 63 | 70 | 25 | 40 |
+  | 3 | 43 | 38 | 60 | 67 | 63 | 34 | 64 | 66 | 19 | 46 |
+  | 4 | 38 | 38 | 60 | 61 | 66 | 30 | 75 | 65 | 14 | 53 |
+  | 5 | 46 | 23 | 84 | 64 | 56 | 50 | 55 | 38 | 51 | 33 |
 
   Before the End, Nether, Tide and Void became stronger, the End won 8 to 20 percent, the Tide 3 at Tier 5 and the Void 11.
   Everybody else wins less often than before because of that, above all the Frost at Tiers 3 and 4.
@@ -89,8 +111,15 @@ particles at the final Tier, the list of who got furthest, and more help in figh
   The Echo won 53 percent at Tier 5 before Dead Silence became a second longer. The owner knows the difference and wants to
   keep it every 6 seconds. With `interval: 8s` it would win about 58 percent.
 
-  The simulation knows no terrain, no bows and no skill, and a few percent more or less are chance. It only shows large
-  differences.
+  Before the Echo, End and Storm were reworked, they won 44, 36, 58, 56 and 82, 34, 51, 64, 57 and 58, and 65, 64, 58, 59 and
+  26 percent from Tier 1 to 5. They should play differently and not simply be stronger. The End gained most at Tier 2, where
+  its blade is new, and the Storm at Tier 5, where it is still one of the weakest.
+
+  The same simulation let the End flee from the Storm at Tier 5 for 30 seconds on open ground. With half of its health left
+  it got away in 98 of 100 chases instead of 73, and with about a third in 83 instead of 39.
+
+  The simulation knows no terrain, no bows, no elytra and no skill, and a few percent more or less are chance. It only shows
+  large differences.
 - **The Stone was measured too well at first.** In the first simulation, everybody kept hitting it during Bulwark, which
   strikes back. When most of them back off, as players do, it lost nearly all duels at Tier 5 against the Paths that are
   strong there. Worldshaker, Living Mountain and Unbroken became stronger because of that.

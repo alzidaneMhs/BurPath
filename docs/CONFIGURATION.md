@@ -249,7 +249,8 @@ abilities:
 teleport, and `follows: true` if they go with the player or the creature.
 
 Paths have `advance`, `final` and `fight`, which is shown when a player begins to fight. Abilities have `cast`, `hit`, and
-`charge`, which is shown each time that an ability with `every` comes closer to working.
+`charge`, which is shown each time that an ability with `every` comes closer to working. For an ability with `way-back`, it
+marks the place where the player can return to.
 
 **Shapes of particles** need `paint`:
 

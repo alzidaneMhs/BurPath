@@ -623,13 +623,17 @@ echo-shatter-note:
   tier: 1
   type: active
   name: Shatter Note
-  description: Creatures around you die. Players and bosses are badly wounded.
+  description: Creatures near you die, players are stunned. Fliers within 20 blocks fall.
   cooldown: 40s
   sound: entity.warden.sonic_boom 1.5 1
   particle: SCULK_SOUL
   effects:
     - type: aura
       radius: 8
+      # Whoever flies is hard to get close to, but hears it from further away, falls, and cannot fly again at once.
+      radius-fliers: 20
+      grounded: 4s
+      hold: 1.5s
       players: all
       damage-type: sonic-boom
       # One blow for everything that is not a boss.
@@ -686,7 +690,7 @@ echo-resounding-blow:
   tier: 3
   type: triggered
   name: Resounding Blow
-  description: Your hit is followed by a boom that no armor stops.
+  description: Your hit booms through any armor, and brings fliers down.
   trigger: hit
   cooldown: 5s
   sound: entity.warden.sonic_charge 0.4 1.8
@@ -697,6 +701,8 @@ echo-resounding-blow:
       damage-type: sonic-boom
       damage: 5
       damage-players: 2
+      # Arrows count as hits, so this is an answer to wings as well.
+      grounded: 2s
       bolt: sonic-boom
 
 echo-resonance:
@@ -750,28 +756,32 @@ echo-dead-silence:
   tier: 5
   type: periodic
   name: Dead Silence
-  description: In a fight, creatures around you stand still for 5 seconds, players for 3.
+  description: In a fight, creatures stand still for 5 seconds, players for 3. Fliers fall.
   interval: 6s
   sound: block.sculk_shrieker.shriek 0.4 1.6
   effects:
     - type: aura
       radius: 5
+      radius-fliers: 16
       players: none
       hold: 5s
       wave: SCULK_SOUL
     # Whoever cannot move for most of a fight has none.
     - type: aura
       radius: 5
+      radius-fliers: 16
       creatures: none
       players: all
       hold: 3s
+      # A little longer than the hold, so that they do not fly on right away, but not until the next time.
+      grounded: 4s
 
 echo-crescendo:
   path: echo
   tier: 5
   type: triggered
   name: Crescendo
-  description: Your hit booms through any armor and hurts everybody around you as well.
+  description: Your hits boom through armor, hurt all around you and bring fliers down.
   replaces: [echo-resounding-blow]
   trigger: hit
   cooldown: 4s
@@ -783,6 +793,7 @@ echo-crescendo:
       damage-type: sonic-boom
       damage: 8
       damage-players: 2.5
+      grounded: 2s
       bolt: sonic-boom
     - type: aura
       radius: 5
@@ -867,7 +878,7 @@ end-far-step:
   tier: 1
   type: active
   name: Far Step
-  description: Teleport up to 12 blocks ahead. Whoever was around you loses 5 hearts.
+  description: Teleport 12 blocks ahead, hurting all you leave. Press again to return.
   cooldown: 8s
   sound: entity.enderman.teleport 1 1.2
   particle: PORTAL
@@ -881,6 +892,9 @@ end-far-step:
       radius: 5
       players: all
       damage: 10
+    # Whoever has followed the player is then as far away as before. The cooldown begins again.
+    - type: way-back
+      duration: 5s
 
 end-backstep:
   path: end
@@ -940,6 +954,18 @@ end-half-here:
       damage-types: [mob_attack, mob_attack_no_aggro, mob_projectile, player_attack, mace_smash, spear, arrow, trident]
       amount: 0.15
 
+end-folded-blade:
+  path: end
+  tier: 2
+  type: passive
+  name: Folded Blade
+  description: For 3 seconds after you teleport, you deal %amount% more damage.
+  effects:
+    # Every teleport of this Path counts, and every ender pearl.
+    - type: damage-bonus
+      after-teleport: 3s
+      amount: 0.1
+
 end-phantom-step:
   path: end
   tier: 3
@@ -968,7 +994,7 @@ end-rift-step:
   tier: 3
   type: triggered
   name: Rift Step
-  description: Badly hurt by an attack, you slip away to a safe spot.
+  description: Badly hurt by an attack, you slip out of sight and blind whoever is near.
   trigger: attacked
   below-health: 0.35
   cooldown: 1m
@@ -978,13 +1004,60 @@ end-rift-step:
     - type: blink
       # Further than the attacker can be for Backstep, which would bring the player back.
       distance: 12
+      # Around a corner if there is one. Creatures lose the player in any case.
+      out-of-sight: true
+    - type: aura
+      at: start
+      radius: 6
+      players: all
+      potions:
+        # Nobody can start to sprint while they are blind, so the fastest ones cannot follow at once either.
+        - {effect: blindness, level: 1, duration: 50t}
+
+end-long-step:
+  path: end
+  tier: 4
+  type: active
+  name: Long Step
+  description: Teleport 18 blocks, hurt and blind all you leave. Press again to return.
+  replaces: [end-far-step]
+  # Longer than the one of the short step, because nobody can follow this one.
+  cooldown: 10s
+  sound: entity.enderman.teleport 1 1
+  particle: PORTAL
+  effects:
+    - type: blink
+      distance: 18
+      ahead: true
+    - type: aura
+      at: start
+      radius: 5
+      players: all
+      damage: 10
+      potions:
+        # Without it, the dashes of the Storm would catch up with every step.
+        - {effect: blindness, level: 1, duration: 2s}
+    - type: way-back
+      duration: 6s
+
+end-rift-edge:
+  path: end
+  tier: 4
+  type: passive
+  name: Rift Edge
+  description: For 3 seconds after you teleport, you deal %amount% more damage.
+  replaces: [end-folded-blade]
+  effects:
+    - type: damage-bonus
+      after-teleport: 3s
+      amount: 0.15
 
 end-rift-stride:
   path: end
   tier: 4
   type: triggered
   name: Rift Stride
-  description: The rift reaches further and is ready sooner.
+  description: The rift reaches further, blinds longer and is ready sooner.
   replaces: [end-rift-step]
   trigger: attacked
   below-health: 0.35
@@ -994,6 +1067,13 @@ end-rift-stride:
   effects:
     - type: blink
       distance: 14
+      out-of-sight: true
+    - type: aura
+      at: start
+      radius: 6
+      players: all
+      potions:
+        - {effect: blindness, level: 1, duration: 3s}
 
 end-elsewhere:
   path: end
@@ -1012,7 +1092,7 @@ end-riftborn:
   tier: 5
   type: triggered
   name: Riftborn
-  description: The rift reaches even further. It protects you, and you heal very fast.
+  description: The rift reaches even further, protects you and heals you very fast.
   replaces: [end-rift-stride]
   trigger: attacked
   below-health: 0.4
@@ -1022,6 +1102,13 @@ end-riftborn:
   effects:
     - type: blink
       distance: 16
+      out-of-sight: true
+    - type: aura
+      at: start
+      radius: 7
+      players: all
+      potions:
+        - {effect: blindness, level: 1, duration: 3s}
     - type: potion-burst
       effect: resistance
       level: 1
@@ -1875,26 +1962,40 @@ storm-thunder-leap:
   tier: 1
   type: active
   name: Thunder Leap
-  description: Lightning strikes around you, you leap ahead, and it strikes again.
+  description: Leap ahead. Wind throws up all you leave, and lightning strikes twice.
   cooldown: 15s
   sound: entity.breeze.jump 1 1
-  particle: ELECTRIC_SPARK
+  particle: GUST
   effects:
+    # The wind throws them into the air, and there the lightning is stronger. Knockback resistance helps against both.
     - type: aura
       radius: 5
       players: all
-      damage: 8
-      damage-players: 8
+      damage: 3
+      damage-players: 3
+      lift: 0.8
     - type: leap
       strength: 1.6
+    - type: later
+      delay: 0.5s
+      effects:
+        - type: aura
+          at: start
+          radius: 5
+          players: all
+          damage: 4
+          damage-players: 4
+          more-in-the-air: 0.3
+          bolt: lightning
     - type: later
       delay: 0.8s
       effects:
         - type: aura
           radius: 5
           players: all
-          damage: 8
-          damage-players: 8
+          damage: 7
+          damage-players: 7
+          more-in-the-air: 0.3
           bolt: lightning
           wave: ELECTRIC_SPARK
     - type: potion-burst
@@ -1917,7 +2018,8 @@ storm-static-charge:
       who: victim
       players: all
       damage: 10
-      damage-players: 4.5
+      damage-players: 4
+      more-in-the-air: 0.3
 
 # The permanent Speed effect of Tier 2 is a reward for every Path, see tiers.yml. This comes on top of it.
 storm-gale-stride:
@@ -1940,6 +2042,25 @@ storm-gale-stride:
       attribute: attack_speed
       operation: share
       amount: 0.15
+
+storm-updraft:
+  path: storm
+  tier: 2
+  type: triggered
+  name: Updraft
+  description: Your second hit throws the target into the air, where lightning hurts more.
+  trigger: hit
+  # So that the third hit, which is lightning, finds them in the air.
+  every: 2
+  cooldown: 5s
+  sound: entity.breeze.wind_burst 0.7 1.2
+  effects:
+    - type: aura
+      who: victim
+      players: all
+      damage: 3
+      damage-players: 1
+      lift: 0.7
 
 storm-feather-fall:
   path: storm
@@ -1971,19 +2092,77 @@ storm-chain-lightning:
       who: victim
       players: all
       damage: 12
-      damage-players: 4
+      damage-players: 3.5
+      more-in-the-air: 0.3
     - type: aura
       radius: 6
       players: all
       damage: 5
       damage-players: 0.5
+      more-in-the-air: 0.3
+
+storm-cyclone:
+  path: storm
+  tier: 4
+  type: active
+  name: Cyclone
+  description: Leap into a whirlwind. For 3 seconds it pulls all in, and lightning strikes.
+  replaces: [storm-thunder-leap]
+  # Longer than the one of the leap, because whoever is caught can hardly strike back.
+  cooldown: 20s
+  sound: entity.breeze.jump 1 0.8
+  particle: GUST
+  effects:
+    - type: aura
+      radius: 5
+      players: all
+      damage: 3
+      damage-players: 3
+      lift: 0.8
+    - type: leap
+      strength: 1.6
+    - type: later
+      delay: 0.8s
+      effects:
+        # The wind carries them to the middle and keeps them in the air,
+        - type: zone
+          radius: 6
+          duration: 3s
+          interval: 10t
+          edge: CLOUD
+          mist: CLOUD
+          effects:
+            - type: aura
+              radius: 6
+              players: all
+              damage: 1
+              damage-players: 0.25
+              pull: 0.5
+              lift: 0.5
+        # and the lightning strikes them there.
+        - type: zone
+          radius: 6
+          duration: 3s
+          interval: 1s
+          effects:
+            - type: aura
+              radius: 6
+              players: all
+              damage: 5
+              damage-players: 1.5
+              more-in-the-air: 0.3
+              bolt: lightning
+    - type: potion-burst
+      effect: slow_falling
+      level: 1
+      duration: 3s
 
 storm-slipstream:
   path: storm
   tier: 4
   type: triggered
   name: Slipstream
-  description: Sprint to dash ahead. In a fight, lightning strikes whoever you pass.
+  description: Sprint to dash ahead. In a fight, wind throws aside whoever you pass.
   trigger: sprint
   cooldown: 20s
   sound: entity.breeze.jump 0.7 1.2
@@ -2000,6 +2179,8 @@ storm-slipstream:
           players: all
           damage: 8
           damage-players: 1
+          knockback: 1
+          lift: 0.5
     - type: potion-burst
       effect: speed
       level: 4
@@ -2010,7 +2191,7 @@ storm-thunderhead:
   tier: 5
   type: triggered
   name: Thunderhead
-  description: Sprint to dash far ahead. In a fight, lightning strikes whoever you pass.
+  description: Sprint to dash far ahead. In a fight, wind and lightning hit all you pass.
   replaces: [storm-slipstream]
   trigger: sprint
   cooldown: 15s
@@ -2028,6 +2209,8 @@ storm-thunderhead:
           players: all
           damage: 12
           damage-players: 2
+          knockback: 1
+          lift: 0.6
     - type: potion-burst
       effect: speed
       level: 6
@@ -2050,29 +2233,43 @@ storm-tempest:
       players: all
       damage: 14
       damage-players: 3.5
+      more-in-the-air: 0.3
     - type: aura
       radius: 7
       players: all
       damage: 6
       damage-players: 0.5
+      more-in-the-air: 0.3
 
 storm-storm-king:
   path: storm
   tier: 5
   type: triggered
   name: Storm King
-  description: Lightning strikes whoever hits you and everybody around you.
+  description: When hit, wind throws up your attacker and all around. Lightning follows.
   trigger: attacked
   cooldown: 10s
+  sound: entity.breeze.wind_burst 1 0.8
   effects:
     - type: aura
       who: both
       radius: 7
       players: all
-      damage: 14
-      damage-players: 3
-      bolt: lightning
-      wave: ELECTRIC_SPARK
+      damage: 4
+      damage-players: 1
+      lift: 0.8
+    - type: later
+      delay: 0.5s
+      effects:
+        - type: aura
+          who: both
+          radius: 7
+          players: all
+          damage: 10
+          damage-players: 2.5
+          more-in-the-air: 0.3
+          bolt: lightning
+          wave: ELECTRIC_SPARK
 
 storm-eye-of-the-storm:
   path: storm

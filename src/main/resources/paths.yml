@@ -49,7 +49,7 @@ echo:
   tier-icons: [NOTE_BLOCK, AMETHYST_SHARD, SCULK, SCULK_SENSOR, SCULK_CATALYST, RECOVERY_COMPASS]
   theme: Sound, vibration and awareness
   strongest: Mid to late game
-  style: Hear every blow coming, and answer with booms that no armor stops.
+  style: Nobody gets away. Your booms stun, and bring down whoever flies.
   description: Sculk listens, and it taught you how.
   particle: SCULK_SOUL
   melee-multiplier: 1.0
@@ -62,7 +62,7 @@ end:
   tier-icons: [END_STONE, CHORUS_FRUIT, ENDER_EYE, SHULKER_SHELL, END_CRYSTAL, DRAGON_EGG]
   theme: Pearls, rifts and folded space
   strongest: Mid to late game, and getting away
-  style: Let them hit you, step behind them, and strike where they do not look.
+  style: Step behind them, strike, and be gone before they have turned around.
   description: Pearls stop biting, and you are somewhere else when it matters.
   particle: PORTAL
   melee-multiplier: 1.0
@@ -112,9 +112,9 @@ storm:
   color: '#F2E85C'
   icon: LIGHTNING_ROD
   tier-icons: [FEATHER, WIND_CHARGE, BREEZE_ROD, FIREWORK_ROCKET, ELYTRA, MACE]
-  theme: Lightning, wind and speed
+  theme: Wind, lightning and speed
   strongest: Early game
-  style: Hit fast and often. Every third blow calls lightning.
+  style: Throw them into the air with your wind, and let lightning strike them there.
   description: You were on the hill when the lightning came down, and kept running.
   particle: ELECTRIC_SPARK
   melee-multiplier: 1.0

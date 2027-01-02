@@ -11,6 +11,7 @@ import org.bukkit.Tag;
 import org.bukkit.damage.DamageType;
 import org.bukkit.entity.Enemy;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.util.Vector;
@@ -60,20 +61,40 @@ public record Aura(double radius, Who who, Creatures creatures, Rivals rivals, b
      * @param untilWater whether they burn until something puts the fire out
      * @param hold       how long they cannot move, in ticks
      * @param drowning   damage per second while they cannot move
+     * @param air        what it has to do with the air
      */
     public record Harm(double damage, double toPlayers, double toBosses, DamageType type, List<PotionEffect> potions,
                        int ignite, boolean untilWater, int freeze, double knockback, int hold, Look look,
-                       double drowning) {
+                       double drowning, Air air) {
 
         private double damageTo(LivingEntity target) {
-            return target instanceof Player ? toPlayers : Powers.isBoss(target) ? toBosses : damage;
+            double base = target instanceof Player ? toPlayers : Powers.isBoss(target) ? toBosses : damage;
+            // Not with every hop: a blow alone lifts them by less than a block.
+            return air.bonus() > 0 && Fliers.isAbove(target, 1) ? base * (1 + air.bonus()) : base;
         }
 
         /** Calm creatures only mind this. Potion effects do not make them angry. */
         private boolean isOnlyPotions() {
-            return damage == 0 && ignite == 0 && !untilWater && freeze == 0 && knockback == 0 && hold == 0;
+            return damage == 0 && ignite == 0 && !untilWater && freeze == 0 && knockback == 0 && hold == 0
+                    && air.isCalm();
         }
+    }
 
+    /**
+     * What it does to whoever flies, and how it moves everybody like wind.
+     *
+     * @param reach    how far away it reaches players and hostile creatures who fly. Everybody else has to be within
+     *                 the radius
+     * @param grounded how long nobody can fly, in ticks. Whoever does is brought down
+     * @param pull     how fast they are drawn to the middle
+     * @param lift     how fast they are thrown up
+     * @param bonus    share of damage that is added for whoever is a block or more above the ground
+     */
+    public record Air(double reach, int grounded, double pull, double lift, double bonus) {
+
+        private boolean isCalm() {
+            return grounded == 0 && pull == 0 && lift == 0;
+        }
     }
 
     @Override
@@ -146,8 +167,10 @@ public record Aura(double radius, Who who, Creatures creatures, Rivals rivals, b
         if (who == Who.REACHED) {
             context.reached().stream().filter(target -> !target.isDead() && target.isValid()).forEach(targets::add);
         } else if (who == Who.AROUND || who == Who.BOTH) {
-            targets.addAll(Powers.around(player, center, radius,
-                    target -> powers.isEnemy(player, target, creatures, reached)));
+            double reach = Math.max(radius, harm.air().reach());
+            targets.addAll(Powers.around(player, center, reach, target -> (reach == radius
+                    || target.getLocation().distanceSquared(center) <= radius * radius || isFoeAloft(player, target))
+                    && powers.isEnemy(player, target, creatures, reached)));
         }
         if (who != Who.AROUND && who != Who.REACHED && context.cause() instanceof LivingEntity attacker
                 && !attacker.isDead() && !targets.contains(attacker) && attacker.getWorld().equals(center.getWorld())
@@ -158,6 +181,11 @@ public record Aura(double radius, Who who, Creatures creatures, Rivals rivals, b
         targets.removeIf(target -> undeadOnly && !Tag.ENTITY_TYPES_SENSITIVE_TO_SMITE.isTagged(target.getType())
                 || !harm.isOnlyPotions() && target != context.cause() && powers.isCalm(target, creatures));
         return targets;
+    }
+
+    /** Nobody means the bees and parrots far away when they bring an enemy down. */
+    private static boolean isFoeAloft(Player player, LivingEntity target) {
+        return Fliers.isAloft(target) && (!(target instanceof Mob mob) || Powers.isHostile(player, mob));
     }
 
     private boolean affect(Context context, Location center, LivingEntity target, int before) {
@@ -193,6 +221,13 @@ public record Aura(double radius, Who who, Creatures creatures, Rivals rivals, b
         Vector way = target.getLocation().toVector().subtract(center.toVector()).setY(0);
         if (harm.knockback() > 0 && way.lengthSquared() > 0.01) {
             context.platform().push(target, way.normalize(), harm.knockback());
+        }
+        Air air = harm.air();
+        if ((air.pull() > 0 || air.lift() > 0) && !Powers.isBoss(target) && !powers.holds().isHeld(target)) {
+            Wind.carry(target, center, air.pull(), air.lift());
+        }
+        if (air.grounded() > 0) {
+            powers.fliers().bringDown(target, air.grounded());
         }
         if (harm.hold() > 0) {
             powers.holds().hold(target, player, harm.hold(), harm.look(), harm.drowning());
