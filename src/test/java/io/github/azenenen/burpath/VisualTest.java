@@ -101,7 +101,9 @@ class VisualTest extends PluginTestBase {
     void everyActiveAbilityHasASigil() {
         for (Ability ability : configuration().abilities().values()) {
             if (ability.type() == AbilityType.ACTIVE) {
-                List<Cue> cast = configuration().looks().get(ability.id()).cast();
+                List<Cue> cast = new ArrayList<>(configuration().looks().get(ability.id()).cast());
+                // That of a tornado is where it stands.
+                cast.addAll(configuration().looks().get(ability.id()).charge());
                 assertTrue(cast.stream().anyMatch(cue -> cue.toString().contains("Sigil")), ability.id());
                 assertTrue(cast.size() >= 8, ability.id());
             }
@@ -169,6 +171,30 @@ class VisualTest extends PluginTestBase {
         }
         int crowded = movements(block, 30, 0.2);
         assertTrue(crowded >= 4 && crowded <= walking / 2 + 1, walking + " and " + crowded);
+    }
+
+    /** From bottom to top, and only for as long as it stays. */
+    @Test
+    void theTornadoIsSeenWhereItStands() {
+        give(player, "storm", 1);
+        Location foot = player.getLocation();
+        press();
+        player.teleport(foot.clone().add(12, 0, 0));
+        plugin.platform.dots.clear();
+        ticks(40);
+        List<Location> wind = plugin.platform.dots.stream().filter(dot -> dot.particle() == Particle.CLOUD)
+                .map(FakePlatform.Dot::place).filter(place -> place.getY() > foot.getY() + 2).toList();
+        assertTrue(wind.stream().allMatch(place -> Math.hypot(place.getX() - foot.getX(),
+                place.getZ() - foot.getZ()) < 6));
+        for (int floor = 2; floor < 20; floor += 3) {
+            int low = floor;
+            assertTrue(wind.stream().anyMatch(place -> place.getY() >= foot.getY() + low
+                    && place.getY() < foot.getY() + low + 3), "Nothing at " + floor);
+        }
+        ticks(30);
+        plugin.platform.dots.clear();
+        ticks(10);
+        assertTrue(plugin.platform.dots.stream().noneMatch(dot -> dot.place().getY() > foot.getY() + 2));
     }
 
     @Test

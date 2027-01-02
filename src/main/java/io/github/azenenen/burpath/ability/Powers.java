@@ -63,6 +63,7 @@ public final class Powers {
     private final Stage stage;
     private final Holds holds = new Holds(this);
     private final Fliers fliers = new Fliers(this);
+    private final Whirls whirls = new Whirls(this);
     private final Zones zones = new Zones(this);
     private final WaysBack waysBack = new WaysBack(this);
     private final Embers embers;
@@ -118,6 +119,10 @@ public final class Powers {
         return fliers;
     }
 
+    public Whirls whirls() {
+        return whirls;
+    }
+
     public Zones zones() {
         return zones;
     }
@@ -159,6 +164,7 @@ public final class Powers {
         fliers.tick();
         holds.tick();
         zones.tick();
+        whirls.tick();
         embers.tick();
         magma.tick();
         outlines.tick();
@@ -171,6 +177,7 @@ public final class Powers {
         zones.closeAll();
         holds.releaseAll();
         fliers.clear();
+        whirls.clear();
         waysBack.clear();
         magma.restoreAll();
         outlines.clear();

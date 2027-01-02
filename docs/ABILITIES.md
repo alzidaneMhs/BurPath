@@ -150,7 +150,7 @@ Several damage reductions multiply: 50% and 20% leave 40% of the damage. Togethe
 | `blink` | `distance`, 2 to 32. A safe place in sight, away from the attacker if possible. With `ahead: true` it goes where the player looks. With `out-of-sight: true` it turns around a corner, if there is one, to where the attacker cannot see the player, and creatures within 40 blocks lose the player |
 | `way-back` | `duration`, at least a second. Only after a teleport of the same `active` ability that has worked: until then, the same keys bring the player back to where it began, and the cooldown begins again. Not while they are held or ride, if the place is no longer safe, or from more than 64 blocks away |
 | `step-behind` | Only for `attacked` and other triggers with somebody behind them. A safe place in sight, `distance` blocks behind them, 1 to 8, or beside them if there is no room. They can be up to `reach` blocks away, 2 to 64. Not while the player is held, rides or glides. An `aura` with `who: reached` after it is for them, but only if the step has worked |
-| `leap` | `strength`, 0.1 to 4. Throws the player to where they look, always a little upwards. With `flat: true` it goes straight ahead, however high the player looks, and with `up: true` straight up |
+| `leap` | `strength`, 0.1 to 4. Throws the player to where they look, always a little upwards. With `flat: true` it goes straight ahead, however high the player looks, and with `up: true` straight up. With `soft: true` the fall after it does not hurt, however long it is |
 | `break-free` | No settings. Nobody holds the player any longer. An active ability with it can be used while the player is frozen |
 | `extinguish` | No settings. The player stops burning |
 | `aura` | Does something to everybody around, see [below](#auras) |
@@ -190,7 +190,7 @@ all.
 | Setting | Meaning | If missing |
 |---|---|---|
 | `radius` | How far it reaches | required, except for `attacker`, `victim` and `reached` |
-| `who` | `around`, `attacker`: whoever set the ability off, wherever they are, `victim`: whoever the player has hit, for the trigger `hit`, `both`, which is `around` and `attacker`, or `reached`: everybody whom earlier effects of this ability have reached | `around` |
+| `who` | `around`, `attacker`: whoever set the ability off, wherever they are, `victim`: whoever the player has hit, for the trigger `hit`, `both`, which is `around` and `attacker`, `reached`: everybody whom earlier effects of this ability have reached, or `new`, which is `around` without those | `around` |
 | `creatures` | `all`, `hostile`: only monsters and whatever hunts the player, or `none` | `all` |
 | `players` | `all`, `foes`: only those who fought with the player within `abilities.combat-time` of `config.yml`, or `none` | `all` |
 | `at` | `here`, or `start`: where the player was when the ability began, for example before a `blink` | `here` |
@@ -203,7 +203,7 @@ all.
 | `ignite`, `freeze` | How long | none |
 | `until-water` | `true`: they burn until something puts the fire out. Leaving the server does not help | `false` |
 | `knockback` | 0 to 5, away from the middle | 0 |
-| `pull`, `lift` | 0 to 2 blocks per tick. Wind that draws them to the middle, or throws them up, at most 3 blocks above it. Knockback resistance helps against both. It does not move bosses, whoever is held or whoever rides, and does not lift whoever glides | 0 |
+| `pull`, `lift` | 0 to 2 blocks per tick. Wind that draws them to the middle, or throws them up, at most 3 blocks above it. Players with knockback resistance resist it, creatures such as golems do not. It does not move bosses, whoever is held or whoever rides, and does not lift whoever glides | 0 |
 | `more-in-the-air` | `0.3` is 30% more damage to whoever has at least one empty block below them | 0 |
 | `radius-fliers` | How far it reaches players and hostile creatures in the air, if that is further than `radius`: whoever glides or flies, and whoever is too high for a jump | `radius` |
 | `grounded` | For how long players cannot glide, fly or use Riptide. Whoever does falls down without getting hurt, and is no longer pulled down when they land or the time is over. Creatures in the air are only pushed down once | none |
@@ -211,7 +211,7 @@ all.
 | `hold-look` | `none`, `ice`, `thorns`, `rock` or `water`. With `none` and `ice` they cannot hit or use anything either | `none` |
 | `drowning` | Damage per second while they cannot move | 0 |
 | `wave` | A growing ring as wide as the aura. A particle, a color or [other paint](CONFIGURATION.md#looks): `FLAME` or `'#FFB627'`. `size` changes how large its colored particles are | none |
-| `bolt` | `sonic-boom` or `lightning`, drawn for up to ten who are reached. It does no damage itself. Only the first two bolts of lightning can be heard | none |
+| `bolt` | `sonic-boom` or `lightning`, drawn for up to ten who are reached. It does no damage itself. Only the first two bolts of lightning can be heard, and with `who: reached` only the first one | none |
 
 `balance.pvp.area-abilities: false` in `config.yml` keeps all auras away from players. To be harder on creatures than on
 players, use two auras, one with `players: none` and one with `creatures: none`, as Eternal Dawn does.
@@ -228,12 +228,34 @@ Minecraft itself lets the Wither and the Ender Dragon ignore potion effects. Dam
 | `only-if-needed` | `true`: it does not even start if its effects find nothing to do | `false` |
 | `damage-reduction`, `against` | How much less the player is hurt inside, and by which creatures only | 0, all |
 | `damage-reduction-others` | With `against`: how much less all other creatures and players hurt | 0 |
+| `tornado` | `{height: 18, fall-damage-players: 4}`: it carries everybody whom its `effects` have reached so many blocks up, 2 to 64, and around its middle, see [below](#tornadoes) | none |
 | `strikes-back` | Damage to whoever hits the player with their hands | 0 |
 | `stops-projectiles` | `true`: whatever flies stops in the air. Those of the player fly on | `false` |
 | `edge`, `mist` | A particle, a color or [other paint](CONFIGURATION.md#looks) for the edge and for the inside, and `size` | none |
 | `ground` | `{block: soul_fire, on-top: true, share: 0.35}`: what the ground looks like, on it or instead of it, and how much of it | none |
 
 The ground and the water around somebody who is held are only shown to players nearby. The world itself never changes.
+
+### Tornadoes
+
+```yaml
+- type: zone
+  radius: 5
+  duration: 3s
+  interval: 10t
+  tornado: {height: 18, fall-damage-players: 3}
+  effects:
+    - {type: aura, who: new, radius: 5, damage: 2}
+    - {type: aura, who: reached, damage: 2.5, bolt: lightning}
+```
+
+- The first aura catches whoever comes near, the second one strikes everybody who is up there, however high that is.
+- It stands on the ground, up to 8 blocks below the player.
+- It moves no bosses, nobody who is held, and no players with full knockback resistance. Their own damage they get anyway.
+- Players and monsters fall out of boats and minecarts, villagers and animals stay in them. Riders go along with their mount.
+- Players in it cannot glide, fly, use Riptide or mount anything. An ender pearl or a teleport gets them out.
+- When it ends, everybody falls. For players, that fall does at most `fall-damage-players`. Creatures fall like from
+  anywhere else, and golems take no damage from falls in Minecraft.
 
 ## Names
 

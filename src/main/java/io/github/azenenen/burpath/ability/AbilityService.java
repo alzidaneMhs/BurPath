@@ -162,6 +162,7 @@ public final class AbilityService {
     public void leave(Player player) {
         powers.holds().forget(player);
         powers.fliers().forget(player);
+        powers.whirls().forget(player);
         powers.waysBack().forget(player);
         powers.ground().forget(player);
         powers.fights().forget(player);

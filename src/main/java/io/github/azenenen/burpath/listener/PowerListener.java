@@ -7,11 +7,13 @@ import io.github.azenenen.burpath.ability.Holds;
 import io.github.azenenen.burpath.ability.Lasting;
 import io.github.azenenen.burpath.ability.MagmaPath;
 import io.github.azenenen.burpath.ability.Packs;
+import io.github.azenenen.burpath.ability.Whirls;
 import io.papermc.paper.event.entity.TameableDeathMessageEvent;
 import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
 import java.util.List;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -45,6 +47,7 @@ public final class PowerListener implements Listener {
     private final AbilityService abilities;
     private final Holds holds;
     private final Fliers fliers;
+    private final Whirls whirls;
     private final MagmaPath magma;
     private final Packs packs;
 
@@ -52,6 +55,7 @@ public final class PowerListener implements Listener {
         this.abilities = abilities;
         this.holds = abilities.powers().holds();
         this.fliers = abilities.powers().fliers();
+        this.whirls = abilities.powers().whirls();
         this.magma = abilities.powers().magma();
         this.packs = abilities.powers().packs();
     }
@@ -78,32 +82,37 @@ public final class PowerListener implements Listener {
     /** Nobody can ride away. */
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onMount(EntityMountEvent event) {
-        if (holds.isHeld(event.getEntity()) || fliers.isSinking(event.getEntity())) {
+        if (holds.isHeld(event.getEntity()) || fliers.isSinking(event.getEntity())
+                || whirls.isCarried(event.getEntity())) {
             event.setCancelled(true);
         }
     }
 
-    // Whoever was brought down from the air cannot fly again at once.
+    // Whoever was brought down from the air cannot fly again at once, and nobody can fly in a tornado.
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onGlide(EntityToggleGlideEvent event) {
-        if (event.isGliding() && fliers.refuses(event.getEntity())) {
+        if (event.isGliding() && mustNotFly(event.getEntity())) {
             event.setCancelled(true);
         }
     }
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onFly(PlayerToggleFlightEvent event) {
-        if (event.isFlying() && fliers.refuses(event.getPlayer())) {
+        if (event.isFlying() && mustNotFly(event.getPlayer())) {
             event.setCancelled(true);
         }
     }
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onRiptide(PlayerRiptideEvent event) {
-        if (fliers.refuses(event.getPlayer())) {
+        if (mustNotFly(event.getPlayer())) {
             event.setCancelled(true);
         }
+    }
+
+    private boolean mustNotFly(Entity entity) {
+        return fliers.refuses(entity) || whirls.isCarried(entity);
     }
 
     /** They did not choose to fall. */
@@ -112,6 +121,13 @@ public final class PowerListener implements Listener {
         if ((event.getCause() == DamageCause.FALL || event.getCause() == DamageCause.FLY_INTO_WALL)
                 && fliers.isSinking(event.getEntity())) {
             event.setCancelled(true);
+        } else if (event.getCause() == DamageCause.FALL) {
+            double hardest = whirls.hardestFall(event.getEntity());
+            if (hardest == 0) {
+                event.setCancelled(true);
+            } else if (event.getDamage() > hardest) {
+                event.setDamage(hardest);
+            }
         }
     }
 
@@ -157,6 +173,7 @@ public final class PowerListener implements Listener {
     public void onDeath(EntityDeathEvent event) {
         holds.forget(event.getEntity());
         fliers.forget(event.getEntity());
+        whirls.forget(event.getEntity());
         abilities.powers().waysBack().forget(event.getEntity());
         abilities.powers().embers().forget(event.getEntity());
         abilities.powers().fights().forget(event.getEntity());

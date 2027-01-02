@@ -101,6 +101,47 @@ final class Strokes {
         }
     }
 
+    /**
+     * A whirlwind that turns and sways. It stands at the place and is as wide as it gets at the top.
+     *
+     * @param end     the radius at the top
+     * @param points  in every tick
+     * @param strands how many lines the wind seems to have
+     * @param spin    how often it turns in a second
+     */
+    record Funnel(Brush brush, double radius, double end, double height, int points, int strands, double spin,
+                  int duration) implements Shape {
+
+        /** How long it takes to rise, in ticks. */
+        private static final double RISE = 12;
+        /** How often each line winds around it on the way up. */
+        private static final double TURNS = 1.5;
+        /** With every tick, the particles are at other heights, so that few of them are enough for all of it. */
+        private static final double SHIFT = 0.618;
+        private static final double SWAY = 0.9;
+
+        @Override
+        public Scene open(Stage stage, Supplier<Location> place, Spot spot) {
+            return age -> {
+                Location foot = place.get();
+                Canvas canvas = stage.canvas(foot, spot.owner());
+                double grown = Math.min(1, (age + 1) / RISE);
+                int amount = canvas.amount(points * grown);
+                for (int i = 0; i < amount; i++) {
+                    double share = (i + age * SHIFT % 1) / amount * grown;
+                    double width = radius + (end - radius) * share * share;
+                    double angle = 2 * Math.PI * ((double) ((i + age) % strands) / strands + TURNS * share
+                            - spin * age / 20);
+                    double lean = SWAY * share;
+                    canvas.dot(brush, foot.getX() + Math.cos(angle) * width + Math.sin(age * 0.12 + share * 3) * lean,
+                            foot.getY() + height * share,
+                            foot.getZ() + Math.sin(angle) * width + Math.cos(age * 0.1 + share * 3) * lean);
+                }
+                return age + 1 < duration;
+            };
+        }
+    }
+
     /** The upper half of a ball around the place. */
     record Dome(Brush brush, double radius, int points, int duration) implements Shape {
 

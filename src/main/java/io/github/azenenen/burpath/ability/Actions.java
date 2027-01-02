@@ -59,8 +59,9 @@ public final class Actions {
      *
      * @param flat whether it goes straight ahead, however high the player looks
      * @param up   whether it goes straight up instead
+     * @param soft whether the fall after it does not hurt
      */
-    public record Leap(double strength, boolean flat, boolean up) implements Action {
+    public record Leap(double strength, boolean flat, boolean up, boolean soft) implements Action {
 
         private static final double LEAST_LIFT = 0.35;
 
@@ -77,6 +78,9 @@ public final class Actions {
             Vector way = up ? new Vector(0, strength, 0) : view.getDirection().multiply(strength);
             player.setVelocity(way.setY(Math.max(LEAST_LIFT, way.getY())));
             player.setFallDistance(0);
+            if (soft) {
+                context.powers().whirls().leap(player);
+            }
             return true;
         }
     }

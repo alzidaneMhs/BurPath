@@ -3,7 +3,7 @@
 Supernatural Paths for Paper and Purpur survival servers. Every player chooses one of ten Paths, gets an
 ability right away, and grows with the experience they collect until they are a Beyonder.
 
-> **Status: hardly tried on a real server.** Version 1.0.0 is covered by 424 automated tests on a simulated
+> **Status: hardly tried on a real server.** Version 1.0.0 is covered by 435 automated tests on a simulated
 > server. The owner has tried an earlier build on a real one, but not yet the stronger abilities of this build.
 > The tests cannot show how it looks, sounds and feels, and they do not run other plugins. Use a test server
 > first and go through [Testing](docs/TESTING.md).

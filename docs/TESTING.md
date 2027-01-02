@@ -5,7 +5,7 @@ active abilities in part 4.
 
 ## What has been tested so far
 
-424 automated tests run the plugin with its real files and a real database on a simulated server (MockBukkit). **On a
+435 automated tests run the plugin with its real files and a real database on a simulated server (MockBukkit). **On a
 real server, only earlier builds have been started.** One of them loaded on 1.21.11 and showed the selection and the
 introduction, and the owner has tried abilities of an earlier build. The abilities of this build, with their ice, thorns,
 water, zones and dashes, have never run on a real server, and neither have the effects of `visuals.yml`. The simulation
@@ -138,9 +138,10 @@ second press shows the remaining time, the items in your hands do not swap, and 
       lean towards it, and hold it for 6 seconds.
 - [ ] Stone, Bulwark: monsters are thrown back and then all come to you, also those that hunted somebody else. You lose half
       as much for 8 seconds, and whoever hits you loses 3 hearts.
-- [ ] Storm, Thunder Leap: the wind throws everybody within 5 blocks into the air, and you fly where you look. Lightning
-      strikes them while they are in the air, and a moment later whoever is around you. You land softly. An anti-cheat plugin
-      does not complain, neither about you nor about a second player who was thrown up.
+- [ ] Storm, Thunder Leap: you fly far to where you look, and a tornado stays where you were for 3 seconds. Everybody within 5
+      blocks of it goes up about 18 blocks and is struck by lightning there, again and again. Try zombies, skeletons, an
+      iron golem, a spider and a horse. Nothing happens where you land, and you land without damage, also after a leap
+      straight up. An anti-cheat plugin does not complain, neither about you nor about a second player who was carried.
 - [ ] Frost, Frost Nova: every monster is in a block of ice that fits its size, does not move for 5 seconds, and moves as
       always afterwards. Try a zombie, a spider, a slime, a creeper about to explode and a flying phantom.
 - [ ] Void, Abyssal Domain: the ground turns black. It stays there for 10 seconds when you walk away, and is as before
@@ -285,9 +286,14 @@ second press shows the remaining time, the items in your hands do not swap, and 
       with netherite armor, who should rise less, and the Warden, who stays where it is.
 - [ ] Many blows in a row do not sound like a thunderstorm to players far away. Only Thunder Leap, Cyclone and Storm King make
       real thunder.
-- [ ] Tier 4, Cyclone: where you land, a whirlwind stays for 3 seconds. Monsters and players are pulled to its middle and float
-      up and down, and lightning strikes them every second. Afterwards everybody moves as always. It feels fair to the
-      second player: they can still hit, shoot and get out with an ender pearl.
+- [ ] Tier 4, Cyclone: the same as Thunder Leap, but the tornado is much wider and 24 blocks high, and you fly further.
+      Afterwards everybody moves as always.
+- [ ] Either tornado with a second player: they turn around its middle without their view shaking. They lose about 4 hearts in
+      all, at Tier 4 about 6, landing included. They can still hit, shoot and get out with an ender pearl, but not open an
+      elytra. It feels fair to them.
+- [ ] Press the keys in the air, on a slope, in a cave with a low ceiling, and close to a wall. The tornado stands on the
+      ground, and nobody gets stuck or ends up inside of blocks.
+- [ ] The Warden is struck, but stays on the ground.
 - [ ] Tier 4: rush past a zombie in a fight. The wind throws it aside. Tier 5: lightning strikes it as well.
 - [ ] Tier 4: starting to sprint throws you forward and makes you faster. Speed II is there again right after it.
 - [ ] Tier 5: the same, clearly further, every 15 seconds.

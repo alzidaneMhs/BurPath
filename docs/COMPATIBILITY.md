@@ -46,7 +46,7 @@ villagers have to protect them; if in doubt, put them into a region that denies 
 then do not reach them. `balance.pvp.spare-teams: false` helps.
 
 **Anti-cheat plugins:** dashes, leaps, knockback, wind, being held and being brought down from the air move players in ways
-that such plugins may not expect.
+that such plugins may not expect. The tornado of the Storm carries them 18 to 24 blocks up, which looks like flying.
 If one complains, look for an exception for velocity and teleports by plugins.
 
 **Anti-Xray:** Sixth Sense shows ores through walls on purpose, also if the server hides them.
@@ -63,6 +63,9 @@ happens.
 - Abilities that hurt animals and villagers have the consequences that Minecraft knows: golems get angry, prices rise, and
   one calm zombified piglin or Enderman that is hit fights back, the piglins all together.
 - The Wither and the Ender Dragon ignore potion effects, and no boss can be held or moved by wind.
+- Shulkers cannot be carried by a tornado, because Minecraft does not let them move. Lightning strikes them anyway.
+- Villagers and animals that a tornado has carried fall like from anywhere else, which often kills them. Pets of the player,
+  players of the same team and protected regions are spared as always.
 - Whoever the Echo brings down falls with the speed that the server sends, and can steer a little if nobody holds them. With a
   bad connection, it can take a moment until their own game closes the wings. Plugins that let players fly with `/fly` are
   respected again when the time is over, but players have to start to fly themselves.

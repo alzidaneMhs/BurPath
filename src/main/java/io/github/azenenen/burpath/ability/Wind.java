@@ -7,7 +7,10 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 
-/** Moves creatures and players through the air. Whoever resists knockback resists the wind as well. */
+/**
+ * Moves creatures and players through the air. Players who resist knockback resist the wind as well. Creatures do not,
+ * because iron golems would not even notice it.
+ */
 final class Wind {
 
     /** Nobody is thrown past the middle and out again on the other side, even if it pulls twice a second. */
@@ -24,8 +27,7 @@ final class Wind {
      * @param lift   how fast they rise
      */
     static void carry(LivingEntity target, Location center, double pull, double lift) {
-        AttributeInstance resistance = target.getAttribute(Attribute.KNOCKBACK_RESISTANCE);
-        double left = resistance == null ? 1 : 1 - Math.clamp(resistance.getValue(), 0, 1);
+        double left = strength(target);
         if (left == 0 || target.isInsideVehicle()) {
             return;
         }
@@ -42,5 +44,12 @@ final class Wind {
             velocity.setY(Math.max(velocity.getY(), lift * left));
         }
         target.setVelocity(velocity);
+    }
+
+    /** How much of the wind somebody feels, from 0 to 1. */
+    static double strength(LivingEntity target) {
+        AttributeInstance resistance = target instanceof Player
+                ? target.getAttribute(Attribute.KNOCKBACK_RESISTANCE) : null;
+        return resistance == null ? 1 : 1 - Math.clamp(resistance.getValue(), 0, 1);
     }
 }

@@ -134,18 +134,18 @@ class ActiveAbilityTest extends PluginTestBase {
     }
 
     @Test
-    void lightningStrikesBeforeAndAfterTheLeap() {
+    void theLeapLeavesATornadoBehind() {
         give(player, "storm", 1);
         Zombie left = spawn(Zombie.class, 3);
         Zombie landing = spawn(Zombie.class, 12);
         press(true);
-        assertEquals(17, left.getHealth(), "Only wind at first");
-        assertTrue(left.getVelocity().getY() > 0.7);
-        assertEquals(20, landing.getHealth());
+        assertEquals(20 - 2 - 2.5, left.getHealth(), "At once");
         player.teleport(player.getLocation().add(10, 0, 0));
         ticks(17);
-        assertEquals(13, left.getHealth());
-        assertEquals(13, landing.getHealth());
+        assertTrue(left.getVelocity().getY() > 0.7);
+        assertEquals(20 - 2 - 2 * 2.5, left.getHealth());
+        assertEquals(20, landing.getHealth());
+        assertEquals(0, landing.getVelocity().length());
     }
 
     @Test

@@ -250,7 +250,7 @@ teleport, and `follows: true` if they go with the player or the creature.
 
 Paths have `advance`, `final` and `fight`, which is shown when a player begins to fight. Abilities have `cast`, `hit`, and
 `charge`, which is shown each time that an ability with `every` comes closer to working. For an ability with `way-back`, it
-marks the place where the player can return to.
+marks the place where the player can return to, and for a zone with a `tornado` the place where that one stands.
 
 **Shapes of particles** need `paint`:
 
@@ -269,6 +269,7 @@ With colors, `size` is how large the particles are, from 0.1 to 4. The same pain
 | `ring` | A circle that grows | `radius` 4, `from` 0.5, `height` 0.2, `rise` 0: how much higher it ends, `duration` 8t |
 | `burst` | Particles that fly away from the middle | `points` 40, `speed` 0.4, `lift` 0: how much they go up, `ball` false: in all directions, `height` 0.3 |
 | `helix` | Lines that wind upwards | `radius` 1, `end-radius` as `radius`, `height` 2.4, `strands` 2, `turns` 1.5, `duration` 20t |
+| `funnel` | A tornado that turns and sways | `radius` 1: at the ground, `end-radius` 5: at the top, `height` 12, `points` 10 per tick, `strands` 3, `spin` 1.5 turns per second, `duration` 60t |
 | `dome` | Half a ball around the place | `radius` 4, `points` 40, `duration` 20t |
 | `fall` | Falls from above like snow | `radius` 4, `height` 4, `points` 40 per second, `duration` 40t |
 | `gather` | Streaks of light that fly to the middle | `radius` 4, `points` 30, `duration` 16t, `outward` false. Its paint is one color |

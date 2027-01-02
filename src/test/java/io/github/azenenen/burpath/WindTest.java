@@ -1,16 +1,23 @@
 package io.github.azenenen.burpath;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
 import java.util.Objects;
+import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.attribute.Attribute;
+import org.bukkit.damage.DamageSource;
 import org.bukkit.damage.DamageType;
+import org.bukkit.entity.IronGolem;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Warden;
 import org.bukkit.entity.Zombie;
+import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
+import org.bukkit.event.entity.EntityToggleGlideEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Vector;
@@ -21,6 +28,9 @@ import org.mockbukkit.mockbukkit.entity.PlayerMock;
 /** The Storm is more than lightning: its wind moves others, and lightning is stronger in the air. */
 class WindTest extends PluginTestBase {
 
+    /** Where everybody stands at first. */
+    private static final double FLOOR = 5;
+
     private void press() {
         player.setSneaking(true);
         new PlayerSwapHandItemsEvent(player, ItemStack.empty(), ItemStack.empty()).callEvent();
@@ -28,11 +38,15 @@ class WindTest extends PluginTestBase {
     }
 
     private Zombie zombie(double distance) {
-        Zombie zombie = spawn(Zombie.class, distance);
-        Objects.requireNonNull(zombie.getAttribute(Attribute.MAX_HEALTH)).setBaseValue(200);
-        zombie.setHealth(200);
-        ((EntityMock) zombie).setOnGround(true);
-        return zombie;
+        return sturdy(Zombie.class, distance);
+    }
+
+    private <T extends LivingEntity> T sturdy(Class<T> type, double distance) {
+        T one = spawn(type, distance);
+        Objects.requireNonNull(one.getAttribute(Attribute.MAX_HEALTH)).setBaseValue(200);
+        one.setHealth(200);
+        ((EntityMock) one).setOnGround(true);
+        return one;
     }
 
     private static void raise(LivingEntity one, double height) {
@@ -97,79 +111,267 @@ class WindTest extends PluginTestBase {
         assertEquals(200 - 3 - 10, low.getHealth(), 1e-9);
     }
 
-    @Test
-    void whoeverStandsFirmResistsTheWind() {
-        give(player, "storm", 1);
-        Zombie heavy = zombie(3);
-        resist(heavy, 1);
-        Zombie half = zombie(4);
-        resist(half, 0.5);
-        Zombie light = zombie(2);
-        Warden boss = spawn(Warden.class, 3);
+    /** Moves everybody like Minecraft does, because the simulated server does not. */
+    private void drift(int ticks, LivingEntity... all) {
+        for (int i = 0; i < ticks; i++) {
+            ticks(1);
+            for (LivingEntity one : all) {
+                Vector way = one.getVelocity();
+                Location place = one.getLocation().add(way);
+                boolean lands = place.getY() <= FLOOR;
+                place.setY(Math.max(FLOOR, place.getY()));
+                one.teleport(place);
+                ((EntityMock) one).setOnGround(lands);
+                one.setVelocity(new Vector(way.getX() * 0.91, lands ? 0 : (way.getY() - 0.08) * 0.98,
+                        way.getZ() * 0.91));
+            }
+        }
+    }
+
+    private static double height(LivingEntity one) {
+        return one.getLocation().getY() - FLOOR;
+    }
+
+    private PlayerMock rival(double distance) {
+        PlayerMock rival = join("Rival" + server.getOnlinePlayers().size());
+        rival.teleport(player.getLocation().add(0, 0, distance));
+        rival.setOnGround(true);
+        return rival;
+    }
+
+    /** Presses the key and lands far away. */
+    private void leap() {
         press();
-        assertEquals(0, lift(heavy));
-        assertEquals(0.4, lift(half), 1e-9);
-        assertEquals(0.8, lift(light), 1e-9);
+        player.teleport(player.getLocation().add(25, 0, 0));
+    }
+
+    @Test
+    void theTornadoLiftsEverybody() {
+        give(player, "storm", 1);
+        Location start = player.getLocation();
+        Zombie zombie = zombie(2);
+        // Nothing else can push it.
+        IronGolem golem = sturdy(IronGolem.class, 4);
+        resist(golem, 1);
+        PlayerMock rival = rival(3);
+        Warden boss = spawn(Warden.class, 3);
+        leap();
+        for (int i = 0; i < 35; i++) {
+            drift(1, zombie, golem, rival);
+        }
+        double lowest = 0;
+        for (int i = 35; i < 59; i++) {
+            double before = height(rival);
+            drift(1, zombie, golem, rival);
+            lowest = Math.min(lowest, height(rival) - before);
+            for (LivingEntity one : List.of(zombie, golem, rival)) {
+                assertTrue(height(one) > 15 && height(one) < 19, one.getType() + " at " + height(one));
+                assertTrue(one.getLocation().distance(start.clone().add(0, height(one), 0)) < 5);
+            }
+        }
+        assertTrue(lowest < -0.04, "Minecraft throws out whoever only hangs in the air: " + lowest);
         assertEquals(0, lift(boss), "Not a boss");
         assertTrue(boss.getHealth() < 500);
+        drift(60, zombie, golem, rival);
+        assertEquals(0, height(zombie));
+        assertEquals(0, height(golem));
+        assertEquals(0, height(rival));
     }
 
     @Test
-    void theWindGivesNobodyWings() {
+    void lightningStrikesWhereThePlayerWas() {
         give(player, "storm", 1);
-        PlayerMock glider = join("Glider");
-        glider.teleport(player.getLocation().add(2, 2, 0));
-        glider.setOnGround(false);
-        glider.setGliding(true);
-        press();
-        assertEquals(17, glider.getHealth());
-        assertEquals(0, lift(glider));
-        player.teleport(player.getLocation().add(-10, 0, 0));
-        ticks(10);
-        assertEquals(17 - 4 * 1.3, glider.getHealth(), 1e-9, "But lightning finds them");
+        Zombie caught = zombie(3);
+        Zombie there = zombie(25);
+        leap();
+        drift(59, caught, there);
+        // On the ground, and then five times in the air.
+        assertEquals(200 - 2 - 2.5 - 5 * 2.5 * 1.3, caught.getHealth(), 1e-9);
+        assertEquals(6, plugin.platform.lightning);
+        assertEquals(200, there.getHealth(), "Nothing happens where the player lands");
+        assertEquals(0, height(there));
+        // It is over.
+        drift(40, caught);
+        assertEquals(200 - 2 - 2.5 - 5 * 2.5 * 1.3, caught.getHealth(), 1e-9);
+        assertEquals(0, height(caught));
     }
 
     @Test
-    void theWhirlwindPullsEverybodyIn() {
-        give(player, "storm", 4);
-        Zombie near = zombie(10 + 4);
-        Zombie far = zombie(10 + 8);
-        press();
-        player.teleport(player.getLocation().add(10, 0, 0));
-        ticks(17);
-        assertTrue(near.getVelocity().getX() < -0.4, "To the middle");
-        assertEquals(0.5, lift(near), 1e-9);
-        assertEquals(0, far.getVelocity().length());
-        double health = near.getHealth();
-        assertEquals(200 - 1 - 5, health, 1e-9);
-        // The player can go on, and the whirlwind stays.
-        player.teleport(player.getLocation().add(30, 0, 0));
-        raise(near, 4);
-        near.setVelocity(new Vector());
-        ticks(20);
-        assertEquals(0, lift(near), "High enough");
-        assertTrue(near.getVelocity().getX() < -0.4);
-        assertTrue(near.getHealth() <= health - 5 * 1.3);
-        ticks(2 * 20);
-        near.setVelocity(new Vector());
-        health = near.getHealth();
-        ticks(20);
-        assertEquals(0, near.getVelocity().length(), "It is over");
-        assertEquals(health, near.getHealth());
+    void whoeverRunsIntoTheTornadoIsCaughtAsWell() {
+        give(player, "storm", 1);
+        Zombie late = zombie(12);
+        leap();
+        drift(20, late);
+        assertEquals(0, height(late));
+        assertEquals(200, late.getHealth());
+        late.teleport(late.getLocation().add(-9, 0, 0));
+        drift(35, late);
+        assertTrue(height(late) > 12);
+        assertTrue(late.getHealth() < 200 - 2 - 2.5 * 3);
     }
 
     @Test
-    void theWhirlwindEndsWithThePlayer() {
+    void theCycloneIsLarger() {
         give(player, "storm", 4);
-        Zombie zombie = zombie(4);
-        press();
-        ticks(17);
+        Zombie zombie = zombie(7);
+        leap();
+        drift(50, zombie);
+        assertTrue(height(zombie) > 21, "At " + height(zombie));
+        assertTrue(Math.hypot(zombie.getLocation().getX() - player.getLocation().getX() + 25,
+                zombie.getLocation().getZ() - player.getLocation().getZ()) < 4, "To the middle");
+    }
+
+    @Test
+    void theTornadoStandsOnTheGround() {
+        give(player, "storm", 1);
+        Zombie zombie = zombie(2);
+        raise(player, 4);
+        leap();
+        drift(50, zombie);
+        assertTrue(height(zombie) > 15 && height(zombie) < 19, "At " + height(zombie));
+    }
+
+    @Test
+    void theTornadoEndsWithThePlayer() {
+        give(player, "storm", 1);
+        Zombie zombie = zombie(3);
+        leap();
+        drift(20, zombie);
         leave(player);
-        zombie.setVelocity(new Vector());
         double health = zombie.getHealth();
-        ticks(20);
-        assertEquals(0, zombie.getVelocity().length());
+        drift(60, zombie);
+        assertEquals(0, height(zombie));
         assertEquals(health, zombie.getHealth());
+    }
+
+    @Test
+    void whoeverStandsFirmResistsTheTornado() {
+        give(player, "storm", 1);
+        PlayerMock heavy = rival(3);
+        resist(heavy, 1);
+        PlayerMock half = rival(2);
+        resist(half, 0.5);
+        leap();
+        drift(8, heavy, half);
+        assertEquals(0, height(heavy));
+        assertTrue(heavy.getHealth() < 20, "Lightning strikes them all the same");
+        assertTrue(height(half) > 2 && height(half) < 5, "At " + height(half));
+        // They fall like everybody else if it is not because of the tornado.
+        assertEquals(12, fall(heavy, 12));
+    }
+
+    private static double fall(LivingEntity one, double damage) {
+        return land(one, null, DamageCause.FALL, DamageSource.builder(DamageType.FALL).build(), damage).getDamage();
+    }
+
+    @Test
+    void playersFallOutOfItWithoutDying() {
+        give(player, "storm", 1);
+        PlayerMock rival = rival(3);
+        Zombie zombie = zombie(3);
+        leap();
+        drift(59, rival, zombie);
+        drift(5, rival, zombie);
+        assertTrue(height(rival) > 5);
+        assertEquals(3, fall(rival, 15));
+        assertEquals(1, fall(rival, 1));
+        assertEquals(15, fall(zombie, 15), "Creatures fall like always");
+        drift(60, rival);
+        assertEquals(15, fall(rival, 15), "Only the fall out of it");
+    }
+
+    /** Also if it went straight up, and slow falling is over long before. */
+    @Test
+    void theLeapEndsSoftly() {
+        give(player, "storm", 1);
+        player.setOnGround(true);
+        player.setRotation(0, -90);
+        press();
+        assertEquals(2.2, lift(player), 1e-9);
+        drift(35, player);
+        assertTrue(height(player) > 10, "At " + height(player));
+        assertTrue(new EntityToggleGlideEvent(player, true).callEvent(), "The player can open their wings");
+        assertFalse(plugin.abilities().powers().whirls().isCarried(player));
+        assertTrue(land(player, null, DamageCause.FALL, DamageSource.builder(DamageType.FALL).build(), 18)
+                .isCancelled());
+        drift(40, player);
+        assertEquals(0, height(player));
+        assertEquals(18, fall(player, 18), "Only after the leap");
+    }
+
+    @Test
+    void nobodyFliesInTheTornado() {
+        give(player, "storm", 1);
+        PlayerMock glider = rival(3);
+        raise(glider, 2);
+        glider.setGliding(true);
+        leap();
+        drift(10, glider);
+        assertFalse(glider.isGliding());
+        assertTrue(glider.getHealth() < 20 - 1, "Lightning finds them");
+        assertFalse(new EntityToggleGlideEvent(glider, true).callEvent());
+        drift(60, glider);
+        assertTrue(new EntityToggleGlideEvent(glider, true).callEvent(), "It is over");
+    }
+
+    @Test
+    void whoeverGetsAwayIsFree() {
+        give(player, "storm", 1);
+        PlayerMock pearl = rival(3);
+        PlayerMock creative = rival(2);
+        Zombie dead = zombie(2);
+        leap();
+        drift(20, pearl, creative, dead);
+        pearl.teleport(pearl.getLocation().add(0, 0, 15));
+        creative.setGameMode(GameMode.CREATIVE);
+        dead.setHealth(0);
+        double health = pearl.getHealth();
+        drift(10, pearl, creative);
+        assertTrue(lift(pearl) < 0);
+        assertTrue(lift(creative) < 0);
+        assertEquals(health, pearl.getHealth());
+        // Its wind does not leave anything behind, whatever happens to whom it has carried.
+        leave(pearl);
+        plugin.abilities().powers().clear();
+        assertFalse(plugin.abilities().powers().whirls().isCarried(creative));
+    }
+
+    /** They only go along, or they would fall off. */
+    @Test
+    void ridersStayOnTheirMount() {
+        give(player, "storm", 1);
+        Zombie rider = zombie(2);
+        Zombie mount = zombie(2);
+        mount.addPassenger(rider);
+        leap();
+        ticks(4);
+        assertEquals(1, lift(mount), 1e-9);
+        assertEquals(mount, rider.getVehicle());
+        assertEquals(0, rider.getVelocity().length());
+    }
+
+    @Test
+    void mistakesInTheTornadoAreReported() throws Exception {
+        change("abilities.yml", "tornado: {height: 18, fall-damage-players: 3}", "tornado: {height: 100, speed: 3}");
+        console("burpath admin reload");
+        String all = String.join("\n", warnings);
+        for (String part : List.of("height must be a number from 2 to 64", "speed is not a known setting")) {
+            assertTrue(all.replace(": ", " ").contains(part), part + " in\n" + all);
+        }
+        warnings.clear();
+        change("abilities.yml", "tornado: {height: 100, speed: 3}\n      effects:", "tornado: {height: 18}\n      x:");
+        console("burpath admin reload");
+        assertTrue(String.join("\n", warnings).contains("nothing else tells the tornado whom to carry"));
+    }
+
+    /** Every wind of the Storm moves them, and not only the one of the tornado. */
+    @Test
+    void golemsFeelTheWind() {
+        give(player, "storm", 2);
+        IronGolem golem = sturdy(IronGolem.class, 2);
+        resist(golem, 1);
+        hit(golem, 2);
+        assertEquals(0.7, lift(golem), 1e-9);
     }
 
     /** They are held by ice or sound, and the wind must not free them. */
@@ -185,6 +387,7 @@ class WindTest extends PluginTestBase {
         frost.setSneaking(false);
         assertTrue(plugin.abilities().powers().holds().isHeld(zombie));
         press();
+        ticks(5);
         assertEquals(0, lift(zombie));
     }
 
@@ -216,6 +419,7 @@ class WindTest extends PluginTestBase {
         team.addEntry(friend.getName());
         Location place = friend.getLocation();
         press();
+        ticks(5);
         assertEquals(0, lift(friend));
         assertEquals(20, friend.getHealth());
         assertEquals(place, friend.getLocation());

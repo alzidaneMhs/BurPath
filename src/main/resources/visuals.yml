@@ -6,12 +6,13 @@
 #   cast    around the player when the ability works. For the type "conditional", when it begins to work
 #   hit     at everybody that the ability reaches
 #   charge  around the player each time that the ability comes closer to working, if it has "every" in abilities.yml.
-#           For an ability with "way-back", it is where the player can return to
+#           For an ability with "way-back", it is where the player can return to, and for one with a "tornado" where
+#           that stands
 #
 #   shape     sigil, spikes, surge, orbit, wings, pillar,
 #             debris                                        built from "blocks"
-#             ring, burst, helix, dome, fall, streak,
-#             trail, arc, puff, gather                      drawn with "paint"
+#             ring, burst, helix, funnel, dome, fall,
+#             streak, trail, arc, puff, gather              drawn with "paint"
 #             sound                                         only heard
 #   paint     a particle, a color, two colors that blend, "flash" with a color, or "block" with a block
 #   delay     how much later it begins. 20t are a second
@@ -641,22 +642,26 @@ abilities:
   # ---------------------------------------------------------------------------------------- Path of the Storm
   storm-thunder-leap:
     cast:
-      - {shape: sigil, blocks: [yellow_concrete, white_concrete], radius: 2.8, rings: 1, corners: 8, skip: 3, spin: 160, duration: 26t, at-start: true}
       - {shape: arc, paint: '#FFFFFF #F2E85C', from-sky: true, jag: 0.9, duration: 7t, size: 1.4, at-start: true}
-      - {shape: puff, paint: 'flash #FFFFFF'}
+      - {shape: puff, paint: 'flash #FFFFFF', at-start: true}
       - {shape: puff, paint: GUST, points: 1, height: 0.4, at-start: true}
       - {shape: burst, paint: CLOUD, points: 40, speed: 0.35, height: 0.2, at-start: true}
-      - {shape: ring, paint: '#FFFFFF #7FD4FF', radius: 4, duration: 7t, size: 1.8, at-start: true}
-      # The wind turns around whoever it carries.
-      - {shape: helix, paint: CLOUD, radius: 2.6, height: 3.6, strands: 3, turns: 1.5, duration: 12t, at-start: true}
-      - {shape: helix, paint: '#FFFFFF #BFEFFF', radius: 1.4, height: 4, strands: 2, turns: 2, duration: 12t, size: 1.4, at-start: true}
-      - {shape: trail, paint: ELECTRIC_SPARK, points: 5, duration: 26t, follows: true}
-      - {shape: trail, paint: '#FFFBD0 #7FD4FF', points: 3, duration: 26t, size: 1.4, follows: true}
+      - {shape: ring, paint: '#FFFFFF #7FD4FF', radius: 5, duration: 8t, size: 1.8, at-start: true}
+      - {shape: trail, paint: ELECTRIC_SPARK, points: 5, duration: 36t, follows: true}
+      - {shape: trail, paint: '#FFFBD0 #7FD4FF', points: 3, duration: 36t, size: 1.4, follows: true}
       - {shape: sound, sound: item.trident.thunder 0.35 1.6}
-      - {shape: sigil, blocks: [yellow_concrete, white_concrete], radius: 4.4, rings: 2, corners: 8, skip: 3, spin: 200, duration: 18t, delay: 14t}
-      - {shape: puff, paint: 'flash #FFFBD0', delay: 16t}
-      - {shape: ring, paint: '#FFFFFF #F2E85C', radius: 5, duration: 7t, size: 2, delay: 16t}
-      - {shape: burst, paint: ELECTRIC_SPARK, points: 60, speed: 0.8, height: 0.5, delay: 16t}
+    # The tornado, for as long as it stays
+    charge:
+      - {shape: funnel, paint: CLOUD, radius: 0.8, end-radius: 4.5, height: 20, points: 11, strands: 3, spin: 1.5, duration: 60t}
+      - {shape: funnel, paint: '#FFFFFF #BFEFFF', radius: 0.4, end-radius: 3.2, height: 19, points: 6, strands: 2, spin: 2, duration: 60t, size: 2}
+      - {shape: funnel, paint: ELECTRIC_SPARK, radius: 1, end-radius: 4.8, height: 20, points: 2, strands: 2, spin: 2.5, duration: 60t}
+      - {shape: sigil, blocks: [yellow_concrete, white_concrete], radius: 4.8, rings: 2, corners: 8, skip: 3, spin: 260, duration: 60t}
+      # What it has torn out of the ground
+      - {shape: orbit, blocks: [dirt, cobblestone, oak_leaves], radius: 2, count: 4, height: 3, block-size: 0.4, spin: 360, duration: 58t}
+      - {shape: orbit, blocks: [oak_leaves, dirt, oak_planks], radius: 3.6, count: 5, height: 11, block-size: 0.45, spin: 300, duration: 58t}
+      - {shape: sound, sound: entity.breeze.wind_burst 1.2 0.6}
+      - {shape: sound, sound: entity.breeze.whirl 1.5 0.6, delay: 4t}
+      - {shape: sound, sound: entity.breeze.whirl 1.5 0.7, delay: 30t}
     hit:
       - {shape: arc, paint: '#FFFFFF #F2E85C', from-sky: true, jag: 0.8, duration: 8t, size: 1.4}
       - {shape: puff, paint: ELECTRIC_SPARK, points: 20, spread: 0.4, speed: 0.4}
@@ -705,19 +710,31 @@ abilities:
       - {shape: ring, paint: '#FFFFFF #BFEFFF', from: 0.3, radius: 1.8, duration: 6t, size: 1.3}
   storm-cyclone:
     cast:
-      - {shape: sigil, blocks: [white_concrete, light_blue_concrete], radius: 3, rings: 1, corners: 8, skip: 3, spin: 220, duration: 26t, at-start: true}
-      - {shape: helix, paint: CLOUD, radius: 2.6, height: 3.6, strands: 3, turns: 1.5, duration: 12t, at-start: true}
+      - {shape: arc, paint: '#FFFFFF #F2E85C', from-sky: true, jag: 1.1, duration: 9t, size: 1.7, at-start: true}
+      - {shape: puff, paint: 'flash #FFFFFF', at-start: true}
       - {shape: puff, paint: GUST, points: 1, height: 0.4, at-start: true}
-      - {shape: burst, paint: CLOUD, points: 40, speed: 0.35, height: 0.2, at-start: true}
-      - {shape: trail, paint: '#FFFFFF #7FD4FF', points: 4, duration: 20t, size: 1.4, follows: true}
-      - {shape: sigil, blocks: [white_concrete, light_blue_concrete, yellow_concrete], radius: 5.6, rings: 2, corners: 8, skip: 3, spin: 320, duration: 62t, delay: 15t}
-      # Three turns of the same whirlwind
-      - {shape: helix, paint: CLOUD, radius: 4.5, height: 6, strands: 4, turns: 2, duration: 20t, delay: 16t}
-      - {shape: helix, paint: '#FFFFFF #7FD4FF', radius: 3.5, height: 7, strands: 4, turns: 2, duration: 20t, size: 1.5, delay: 34t}
-      - {shape: helix, paint: CLOUD, radius: 4.5, height: 6, strands: 4, turns: 2, duration: 20t, delay: 52t}
-      - {shape: sound, sound: entity.breeze.wind_burst 1 0.6, delay: 16t}
+      - {shape: burst, paint: CLOUD, points: 60, speed: 0.5, height: 0.2, at-start: true}
+      - {shape: ring, paint: '#FFFFFF #7FD4FF', radius: 8, duration: 9t, size: 2, at-start: true}
+      - {shape: trail, paint: ELECTRIC_SPARK, points: 5, duration: 40t, follows: true}
+      - {shape: trail, paint: '#FFFFFF #7FD4FF', points: 4, duration: 40t, size: 1.5, follows: true}
+      - {shape: sound, sound: item.trident.thunder 0.45 1.3}
+    # The tornado, for as long as it stays
+    charge:
+      - {shape: funnel, paint: CLOUD, radius: 1.2, end-radius: 7, height: 27, points: 15, strands: 4, spin: 1.5, duration: 60t}
+      - {shape: funnel, paint: '#FFFFFF #7FD4FF', radius: 0.6, end-radius: 4.8, height: 26, points: 8, strands: 3, spin: 2, duration: 60t, size: 2.6}
+      - {shape: funnel, paint: ELECTRIC_SPARK, radius: 1.4, end-radius: 7.4, height: 27, points: 3, strands: 2, spin: 2.5, duration: 60t}
+      - {shape: sigil, blocks: [white_concrete, light_blue_concrete, yellow_concrete], radius: 7.6, rings: 3, corners: 8, skip: 3, spin: 320, duration: 60t}
+      # What it has torn out of the ground
+      - {shape: orbit, blocks: [dirt, cobblestone, oak_leaves], radius: 2.4, count: 5, height: 3, block-size: 0.5, spin: 360, duration: 58t}
+      - {shape: orbit, blocks: [oak_leaves, dirt, oak_planks], radius: 4, count: 6, height: 11, block-size: 0.5, spin: 330, duration: 58t}
+      - {shape: orbit, blocks: [cobblestone, oak_leaves, oak_planks], radius: 6, count: 7, height: 20, block-size: 0.55, spin: 280, duration: 58t}
+      - {shape: sound, sound: entity.breeze.wind_burst 1.6 0.5}
+      - {shape: sound, sound: entity.breeze.whirl 2 0.5, delay: 4t}
+      - {shape: sound, sound: entity.breeze.whirl 2 0.6, delay: 30t}
     hit:
-      - {shape: puff, paint: CLOUD, points: 4, spread: 0.4, speed: 0.1}
+      - {shape: arc, paint: '#FFFFFF #F2E85C', from-sky: true, jag: 0.9, duration: 9t, size: 1.5}
+      - {shape: puff, paint: ELECTRIC_SPARK, points: 24, spread: 0.5, speed: 0.5}
+      - {shape: puff, paint: 'flash #FFFBD0'}
   storm-slipstream:
     cast:
       - {shape: puff, paint: GUST, points: 1, height: 0.6}

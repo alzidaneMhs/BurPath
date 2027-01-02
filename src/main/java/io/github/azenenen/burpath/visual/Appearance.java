@@ -7,7 +7,7 @@ import java.util.List;
  *
  * @param cast   around the player
  * @param hit    at everybody that it reaches
- * @param charge around the player, each time that the ability comes closer to working
+ * @param charge around the player, each time that the ability comes closer to working. Also where a tornado begins
  */
 public record Appearance(List<Cue> cast, List<Cue> hit, List<Cue> charge) {
 

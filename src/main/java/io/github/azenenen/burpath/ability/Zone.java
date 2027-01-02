@@ -29,10 +29,12 @@ import org.bukkit.entity.Player;
  * @param edge             drawn around it, or {@code null}
  * @param mist             drawn inside it, or {@code null}
  * @param ground           what the ground looks like, or {@code null}
+ * @param whirl            carries everybody whom its actions have reached up into the air, or {@code null}
  */
 public record Zone(double radius, int duration, int interval, boolean follows, boolean onlyIfNeeded,
                    boolean stopsProjectiles, double reduction, Set<EntityType> against, double reductionOthers,
-                   double strikesBack, List<Action> actions, Brush edge, Brush mist, Ground ground)
+                   double strikesBack, List<Action> actions, Brush edge, Brush mist, Ground ground,
+                   Whirls.Whirl whirl)
         implements Action {
 
     /**

@@ -32,17 +32,31 @@ public record Aura(double radius, Who who, Creatures creatures, Rivals rivals, b
     private static final int MOST_SHOWN = 10;
     /** Thunder can be heard very far away, and many at once are only loud. */
     private static final int MOST_THUNDER = 2;
+    /** The same for lightning that strikes them again and again. */
+    private static final int MOST_THUNDER_AGAIN = 1;
 
     public enum Who {
         /** Everybody around. */
         AROUND,
+        /** The same, but only whoever the ability has not reached yet. */
+        NEW,
         /** Whoever has hit the player, wherever they are. */
         ATTACKER,
         /** Whoever was hit by the player. */
         VICTIM,
         BOTH,
         /** Everybody that the ability has already reached. */
-        REACHED
+        REACHED;
+
+        /** Whether it looks for somebody within the radius. */
+        boolean isAround() {
+            return this == AROUND || this == NEW || this == BOTH;
+        }
+
+        /** Whether it is about whoever set the ability off. */
+        private boolean isCause() {
+            return this == ATTACKER || this == VICTIM || this == BOTH;
+        }
     }
 
     public enum Bolt {
@@ -147,7 +161,7 @@ public record Aura(double radius, Who who, Creatures creatures, Rivals rivals, b
 
     @Override
     public double reach() {
-        return !atStart && (who == Who.AROUND || who == Who.BOTH) ? radius : 0;
+        return !atStart && who.isAround() ? radius : 0;
     }
 
     /** Whoever did not survive it is still shown where they were. */
@@ -166,13 +180,14 @@ public record Aura(double radius, Who who, Creatures creatures, Rivals rivals, b
         List<LivingEntity> targets = new ArrayList<>();
         if (who == Who.REACHED) {
             context.reached().stream().filter(target -> !target.isDead() && target.isValid()).forEach(targets::add);
-        } else if (who == Who.AROUND || who == Who.BOTH) {
+        } else if (who.isAround()) {
             double reach = Math.max(radius, harm.air().reach());
             targets.addAll(Powers.around(player, center, reach, target -> (reach == radius
                     || target.getLocation().distanceSquared(center) <= radius * radius || isFoeAloft(player, target))
+                    && (who != Who.NEW || !context.reached().contains(target))
                     && powers.isEnemy(player, target, creatures, reached)));
         }
-        if (who != Who.AROUND && who != Who.REACHED && context.cause() instanceof LivingEntity attacker
+        if (who.isCause() && context.cause() instanceof LivingEntity attacker
                 && !attacker.isDead() && !targets.contains(attacker) && attacker.getWorld().equals(center.getWorld())
                 && (attacker instanceof Player ? powers.isEnemy(player, attacker, creatures, reached)
                 : powers.allowed(creatures) != Creatures.NONE)) {
@@ -193,7 +208,8 @@ public record Aura(double radius, Who who, Creatures creatures, Rivals rivals, b
         Player player = context.player();
         if (before < MOST_SHOWN && bolt == Bolt.SONIC_BOOM) {
             powers.stage().sonicBoom(player.getEyeLocation(), target.getEyeLocation(), player);
-        } else if (before < MOST_THUNDER && bolt == Bolt.LIGHTNING && context.settings().particles()) {
+        } else if (before < (who == Who.REACHED ? MOST_THUNDER_AGAIN : MOST_THUNDER) && bolt == Bolt.LIGHTNING
+                && context.settings().particles()) {
             context.platform().lightning(target.getLocation());
         } else if (before < MOST_SHOWN && bolt == Bolt.LIGHTNING) {
             powers.stage().bolt(target, player);

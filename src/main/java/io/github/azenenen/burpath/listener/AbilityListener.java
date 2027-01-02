@@ -262,8 +262,9 @@ public final class AbilityListener implements Listener {
 
     @EventHandler
     public void onWorldChange(PlayerChangedWorldEvent event) {
-        // Neither of them means anything in another world.
+        // None of them means anything in another world.
         abilities.powers().fliers().forget(event.getPlayer());
+        abilities.powers().whirls().forget(event.getPlayer());
         abilities.powers().waysBack().forget(event.getPlayer());
         abilities.refresh(event.getPlayer());
     }

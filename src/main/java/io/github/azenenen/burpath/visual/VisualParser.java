@@ -104,6 +104,9 @@ public final class VisualParser {
                         node.number("height", 2.4, 0, FURTHEST), node.whole("strands", 2, 1, 8),
                         node.number("turns", 1.5, -10, 10), duration(node, 20));
             });
+            case "funnel" -> painted(node, brush -> new Strokes.Funnel(brush, length(node, "radius", 1),
+                    length(node, "end-radius", 5), height(node, 12), points(node, 10), node.whole("strands", 3, 1, 8),
+                    node.number("spin", 1.5, -10, 10), duration(node, 60)));
             case "dome" -> painted(node, brush -> new Strokes.Dome(brush, length(node, "radius", 4),
                     points(node, 40), duration(node, 20)));
             case "fall" -> painted(node, brush -> new Strokes.Fall(brush, length(node, "radius", 4),
@@ -152,9 +155,9 @@ public final class VisualParser {
                     node.number("block-size", 0.35, 0.02, 4), duration(node, 18), node.flag("bright", false)));
             default -> {
                 if (!name.isBlank()) {
-                    node.problem("shape", "\"" + name + "\" is not a shape. Those are: ring, burst, helix, dome, fall, "
-                            + "streak, trail, arc, puff, gather, sound, sigil, spikes, surge, orbit, wings, pillar, "
-                            + "debris");
+                    node.problem("shape", "\"" + name + "\" is not a shape. Those are: ring, burst, helix, funnel, "
+                            + "dome, fall, streak, trail, arc, puff, gather, sound, sigil, spikes, surge, orbit, wings, "
+                            + "pillar, debris");
                 }
                 yield null;
             }

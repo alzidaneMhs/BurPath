@@ -69,11 +69,20 @@ particles at the final Tier, the list of who got furthest, and more help in figh
 - **Far away, the Echo only reaches enemies in the air.** Shatter Note kills creatures with one blow. With 20 blocks for
   everything that flies, it would empty the next bee farm.
 - **The Storm is for the early game.** It had nothing to hurt anybody with before Tier 5. Now every third blow is lightning
-  from Tier 1 on, and Thunder Leap strikes twice. Most of it does not grow with the Tiers, while other Paths catch up.
+  from Tier 1 on, and Thunder Leap does as well. Most of it does not grow with the Tiers, while other Paths catch up.
 - **The Storm is wind first, and lightning after it.** The owner found it too much like a Path of thunder. The wind throws
   others into the air, and lightning hurts 30% more there, so that one leads to the other. To pay for it, its lightning
-  became weaker on the ground. Knockback resistance, such as that of netherite, helps against the wind and with it against
-  the additional damage, and Cyclone has a longer break than Thunder Leap.
+  became weaker on the ground. Knockback resistance, such as that of netherite, helps players against the wind and with it
+  against the additional damage, and Cyclone has a longer break than Thunder Leap.
+- **The leap of the Storm leaves a tornado behind.** Lightning used to strike where the player lands, which nobody can aim
+  well, and the wind was one short push of about 4 blocks. Golems did not move at all, because Minecraft gives them full
+  knockback resistance. The owner wanted everybody to go up more than 15 blocks, with lightning again and again. Now all of it
+  happens where the player was, and the resistance of creatures no longer counts for any wind of the Storm.
+- **A tornado hurts players much less than creatures.** They cannot do anything for 3 seconds, and a fall from 18 blocks would
+  do 15 damage. So its lightning is weak against them and the fall is limited to 3 damage, at Tier 4 to 4. With the full
+  damage, the Storm won more than 80 percent of the simulated duels from Tier 1 to 3.
+- **Nobody hangs still in a tornado.** They go up and down a little, because Minecraft throws players out of the server who
+  float in one place for four seconds.
 - **The lightning of the Storm ignores armor.** With the damage of real lightning, diamond armor left almost nothing of it,
   and numbers that are felt through diamond would kill a player without armor with one key press.
 - **The Nether is about wounds.** It hits harder the less health is left, and its blows wither. Purgatory was all it had for
@@ -115,6 +124,9 @@ particles at the final Tier, the list of who got furthest, and more help in figh
   26 percent from Tier 1 to 5. They should play differently and not simply be stronger. The End gained most at Tier 2, where
   its blade is new, and the Storm at Tier 5, where it is still one of the weakest.
 
+  The table is from before the tornado. With it, the Storm wins about 69, 73, 68, 79 and 44 percent from Tier 1 to 5. In the
+  same simulation it won 64, 72, 66, 73 and 44 before, so it is a little stronger early and still weak at Tier 5.
+
   The same simulation let the End flee from the Storm at Tier 5 for 30 seconds on open ground. With half of its health left
   it got away in 98 of 100 chases instead of 73, and with about a third in 83 instead of 39.
 
@@ -148,7 +160,8 @@ particles at the final Tier, the list of who got furthest, and more help in figh
 - **Large shapes are block displays, not particles.** The game of every player moves them on its own, so a pillar or a
   magic circle needs a few packets instead of hundreds per second, and it looks solid. They are never saved with the world.
 - **Effects are only sent to players nearby,** and not forced on them: the particle setting of Minecraft counts.
-- **At most two bolts of lightning make thunder** when an ability strikes many. Ten at once were only loud.
+- **At most two bolts of lightning make thunder** when an ability strikes many. Ten at once were only loud. In a tornado, which
+  strikes twice a second, it is one.
 - **Quests count from zero for every Tier** and only in survival and adventure mode. Mining with Silk Touch does not
   count, because the same block could be used again and again.
 

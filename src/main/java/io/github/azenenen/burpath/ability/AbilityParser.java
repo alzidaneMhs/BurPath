@@ -26,6 +26,8 @@ public final class AbilityParser {
     /** Looking through more blocks than this would be felt by everybody. */
     private static final double MAX_ORE_RADIUS = 16;
 
+    /** Of a tornado, in blocks. */
+    private static final double MAX_HEIGHT = 64;
     private static final int MOST_WOLVES = 8;
     private static final int MOST_BLOWS = 20;
 
@@ -308,7 +310,7 @@ public final class AbilityParser {
             case "step-behind" -> actions.add(new Actions.StepBehind(node.number("distance", 2, 1, 8),
                     node.number("reach", 16, 2, 64)));
             case "leap" -> actions.add(new Actions.Leap(node.requiredNumber("strength", 0.1, 4),
-                    node.flag("flat", false), node.flag("up", false)));
+                    node.flag("flat", false), node.flag("up", false), node.flag("soft", false)));
             case "break-free" -> actions.add(new Actions.BreakFree());
             case "pack" -> {
                 double damage = node.number("damage", 4, 0, 100);
@@ -346,7 +348,7 @@ public final class AbilityParser {
 
     private Aura aura(Node node) {
         Aura.Who who = node.option("who", Aura.Who.class, Aura.Who.AROUND);
-        boolean around = who == Aura.Who.AROUND || who == Aura.Who.BOTH;
+        boolean around = who.isAround();
         double damage = node.number("damage", 0, 0, 10_000);
         Aura.Harm harm = new Aura.Harm(damage, node.number("damage-players", damage, 0, 10_000),
                 node.number("damage-bosses", damage, 0, 10_000),
@@ -378,6 +380,16 @@ public final class AbilityParser {
             }
             ground.reportUnknown();
         }
+        Node tornado = node.child("tornado");
+        Whirls.Whirl whirl = null;
+        if (node.has("tornado")) {
+            whirl = new Whirls.Whirl(tornado.requiredNumber("height", 2, MAX_HEIGHT),
+                    tornado.number("fall-damage-players", 4, 0, 10_000));
+            tornado.reportUnknown();
+            if (!node.has("effects")) {
+                node.problem("effects", "is missing, and nothing else tells the tornado whom to carry");
+            }
+        }
         int duration = node.ticks("duration", 0);
         if (duration <= 0) {
             node.problem("duration", "is missing");
@@ -391,7 +403,7 @@ public final class AbilityParser {
                 node.number("damage-reduction", 0, 0, 1), node.each("against", lookup::entity, "an entity"),
                 node.number("damage-reduction-others", 0, 0, 1),
                 node.number("strikes-back", 0, 0, 100), actions(node), Brushes.read(node, "edge", lookup),
-                Brushes.read(node, "mist", lookup), look);
+                Brushes.read(node, "mist", lookup), look, whirl);
     }
 
     private List<PotionEffect> potions(Node node) {

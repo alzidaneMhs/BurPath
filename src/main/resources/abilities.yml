@@ -1962,42 +1962,37 @@ storm-thunder-leap:
   tier: 1
   type: active
   name: Thunder Leap
-  description: Leap ahead. Wind throws up all you leave, and lightning strikes twice.
+  description: Leap far and leave a tornado. It lifts all, and lightning strikes them.
   cooldown: 15s
   sound: entity.breeze.jump 1 1
   particle: GUST
   effects:
-    # The wind throws them into the air, and there the lightning is stronger. Knockback resistance helps against both.
-    - type: aura
+    # It stays where the player was, so that nothing depends on where they land.
+    - type: zone
       radius: 5
-      players: all
-      damage: 3
-      damage-players: 3
-      lift: 0.8
+      duration: 3s
+      interval: 10t
+      edge: CLOUD
+      # Carries everybody whom the effects below have reached, except for bosses.
+      tornado: {height: 18, fall-damage-players: 3}
+      effects:
+        # Whoever runs into it later is caught as well.
+        - type: aura
+          who: new
+          radius: 5
+          players: all
+          damage: 2
+          damage-players: 1
+        - type: aura
+          who: reached
+          players: all
+          damage: 2.5
+          damage-players: 0.5
+          more-in-the-air: 0.3
+          bolt: lightning
     - type: leap
-      strength: 1.6
-    - type: later
-      delay: 0.5s
-      effects:
-        - type: aura
-          at: start
-          radius: 5
-          players: all
-          damage: 4
-          damage-players: 4
-          more-in-the-air: 0.3
-          bolt: lightning
-    - type: later
-      delay: 0.8s
-      effects:
-        - type: aura
-          radius: 5
-          players: all
-          damage: 7
-          damage-players: 7
-          more-in-the-air: 0.3
-          bolt: lightning
-          wave: ELECTRIC_SPARK
+      strength: 2.2
+      soft: true
     - type: potion-burst
       effect: slow_falling
       level: 1
@@ -2106,52 +2101,37 @@ storm-cyclone:
   tier: 4
   type: active
   name: Cyclone
-  description: Leap into a whirlwind. For 3 seconds it pulls all in, and lightning strikes.
+  description: Leap far and leave a huge tornado. Lightning strikes all that it lifts.
   replaces: [storm-thunder-leap]
   # Longer than the one of the leap, because whoever is caught can hardly strike back.
   cooldown: 20s
   sound: entity.breeze.jump 1 0.8
   particle: GUST
   effects:
-    - type: aura
-      radius: 5
-      players: all
-      damage: 3
-      damage-players: 3
-      lift: 0.8
-    - type: leap
-      strength: 1.6
-    - type: later
-      delay: 0.8s
+    - type: zone
+      radius: 8
+      duration: 3s
+      interval: 10t
+      edge: CLOUD
+      mist: CLOUD
+      tornado: {height: 24, fall-damage-players: 4}
       effects:
-        # The wind carries them to the middle and keeps them in the air,
-        - type: zone
-          radius: 6
-          duration: 3s
-          interval: 10t
-          edge: CLOUD
-          mist: CLOUD
-          effects:
-            - type: aura
-              radius: 6
-              players: all
-              damage: 1
-              damage-players: 0.25
-              pull: 0.5
-              lift: 0.5
-        # and the lightning strikes them there.
-        - type: zone
-          radius: 6
-          duration: 3s
-          interval: 1s
-          effects:
-            - type: aura
-              radius: 6
-              players: all
-              damage: 5
-              damage-players: 1.5
-              more-in-the-air: 0.3
-              bolt: lightning
+        - type: aura
+          who: new
+          radius: 8
+          players: all
+          damage: 3
+          damage-players: 1
+        - type: aura
+          who: reached
+          players: all
+          damage: 4
+          damage-players: 1
+          more-in-the-air: 0.3
+          bolt: lightning
+    - type: leap
+      strength: 2.5
+      soft: true
     - type: potion-burst
       effect: slow_falling
       level: 1

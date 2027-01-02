@@ -161,7 +161,7 @@ public final class Fliers {
     }
 
     /** Somebody who changes to another game mode on the way down is no longer part of the fight. */
-    private static boolean canFall(Player player) {
+    static boolean canFall(Player player) {
         return player.getGameMode() == GameMode.SURVIVAL || player.getGameMode() == GameMode.ADVENTURE;
     }
 

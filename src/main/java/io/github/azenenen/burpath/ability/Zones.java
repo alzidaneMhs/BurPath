@@ -1,5 +1,6 @@
 package io.github.azenenen.burpath.ability;
 
+import io.github.azenenen.burpath.visual.Spot;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -7,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.damage.DamageSource;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Fireball;
@@ -20,6 +22,8 @@ public final class Zones {
 
     private static final int DRAW_INTERVAL = 5;
     private static final int WELCOME_INTERVAL = 20;
+    /** So many blocks below the player, a tornado still finds the ground. */
+    private static final int DEEPEST = 8;
 
     private static final class Open {
         private final Zone shape;
@@ -62,8 +66,28 @@ public final class Zones {
     void open(Zone shape, Action.Context context) {
         Open zone = new Open(shape, context, powers.now());
         open.add(zone);
+        if (shape.whirl() != null) {
+            zone.center = foot(zone.center);
+            powers.stage().play(powers.stage().look(context.ability().id()).charge(),
+                    Spot.at(zone.center, zone.owner));
+        }
         // Not only with the next tick, so that whoever presses the key sees it at once.
         update(zone);
+    }
+
+    /** A tornado stands on the ground, also if the player was in the air. */
+    private Location foot(Location place) {
+        Block block = place.getBlock();
+        for (int i = 0; i < DEEPEST; i++) {
+            Block below = block.getRelative(BlockFace.DOWN);
+            if (below.isLiquid() || !powers.platform().isPassable(below)) {
+                Location foot = place.clone();
+                foot.setY(Math.min(place.getY(), block.getY()));
+                return foot;
+            }
+            block = below;
+        }
+        return place;
     }
 
     void tick() {
@@ -96,6 +120,9 @@ public final class Zones {
         if (powers.now() >= zone.nextRun) {
             zone.nextRun = powers.now() + shape.interval();
             Action.runAll(shape.actions(), zone.context);
+        }
+        if (shape.whirl() != null) {
+            powers.whirls().carry(zone.context.reached(), zone.center, shape.radius(), shape.whirl());
         }
         if (shape.stopsProjectiles()) {
             stopProjectiles(zone);
